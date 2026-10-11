@@ -72,6 +72,12 @@ python -m drffr2.n0 --tarea estado            # paridad con los autores: 26 esta
 python -m drffr2.n0 --tarea modelo            # identificación del modelo de dron (sin potencia absoluta)
 ```
 
+```
+python -m drffr2.n1 --tarea estado --dir-rapida <carpeta en un SSD>   # CNN 1D (N1) sobre I/Q crudo, 20 épocas
+```
+
+N1 usa tres bloques Conv1D (stride 2, BatchNorm, ReLU y MaxPool) y una capa densa, con 437 194 parámetros para 26 clases. Consolida las ventanas en `--dir-rapida` y las lee con `mmap` para no ocupar la RAM. Si `codecarbon` está instalado, registra la energía estimada del entrenamiento (una estimación a partir de la potencia nominal de la CPU, no una medición). Hay checkpoints por época y el entrenamiento se reanuda si se interrumpe.
+
 `rasgos.npy` queda alineado fila a fila con `manifiesto_cortes.csv`. `drffr2.n0` elige la configuración con la validación y mira la prueba una sola vez; escribe `reports/protocolo_A/n0_<tarea>.json` y la matriz de confusión normalizada. La tarea `estado` usa `potencia_dB` porque la potencia informa la altura y la distancia; la tarea `modelo` la excluye.
 
 ## Estructura del repositorio

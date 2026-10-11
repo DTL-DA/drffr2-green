@@ -1,0 +1,138 @@
+{
+  "tarea": "estado",
+  "clases": [
+    "c1",
+    "c2",
+    "c3",
+    "c4",
+    "c5",
+    "c6",
+    "c7",
+    "c8",
+    "c9",
+    "c10",
+    "c11",
+    "c12",
+    "c13",
+    "c14",
+    "c15",
+    "c16",
+    "c17",
+    "c18",
+    "c19",
+    "c20",
+    "c21",
+    "c22",
+    "c23",
+    "c24",
+    "c25",
+    "c26"
+  ],
+  "columnas": [
+    "papr_dB",
+    "curtosis_amplitud",
+    "desbalance_IQ_dB",
+    "C20",
+    "C40",
+    "C41",
+    "C42",
+    "C60",
+    "C63",
+    "centroide_MHz",
+    "ancho_banda_99_MHz",
+    "planitud",
+    "entropia_espectral",
+    "potencia_dB"
+  ],
+  "candidatos": {
+    "goat_protocolo_B": {
+      "hiperparametros": {
+        "learning_rate": 0.1,
+        "max_iter": 200,
+        "max_leaf_nodes": 7,
+        "min_samples_leaf": 100,
+        "l2_regularization": 0.0,
+        "max_features": 0.5
+      },
+      "segundos_entrenamiento": 22.36664259999816,
+      "validacion": {
+        "accuracy": 0.5082692307692308,
+        "f1_macro": 0.5088330933838796,
+        "recall_medio": 0.5082692307692308,
+        "recall_minimo": 0.32
+      },
+      "accuracy_entrenamiento": 0.5836217948717949
+    },
+    "medio": {
+      "hiperparametros": {
+        "learning_rate": 0.1,
+        "max_iter": 200,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 20,
+        "l2_regularization": 0.0,
+        "max_features": 1.0
+      },
+      "segundos_entrenamiento": 41.164669299992966,
+      "validacion": {
+        "accuracy": 0.5732692307692308,
+        "f1_macro": 0.5732417947937128,
+        "recall_medio": 0.5732692307692308,
+        "recall_minimo": 0.44875
+      },
+      "accuracy_entrenamiento": 0.9563782051282051
+    },
+    "amplio": {
+      "hiperparametros": {
+        "learning_rate": 0.1,
+        "max_iter": 300,
+        "max_leaf_nodes": 63,
+        "min_samples_leaf": 20,
+        "l2_regularization": 0.0,
+        "max_features": 1.0
+      },
+      "segundos_entrenamiento": 86.01209499999823,
+      "validacion": {
+        "accuracy": 0.588076923076923,
+        "f1_macro": 0.5901805549692946,
+        "recall_medio": 0.5880769230769232,
+        "recall_minimo": 0.47375
+      },
+      "accuracy_entrenamiento": 1.0
+    }
+  },
+  "elegida": "amplio",
+  "prueba": {
+    "accuracy": 0.5865865384615384,
+    "f1_macro": 0.5881567325891581,
+    "recall_medio": 0.5865865384615385,
+    "recall_minimo": 0.4475,
+    "recall_por_clase": {
+      "c1": 0.54125,
+      "c2": 0.50625,
+      "c3": 0.50125,
+      "c4": 0.50375,
+      "c5": 0.65,
+      "c6": 0.49375,
+      "c7": 0.5875,
+      "c8": 0.4475,
+      "c9": 0.4525,
+      "c10": 0.475,
+      "c11": 0.625,
+      "c12": 0.46375,
+      "c13": 0.665,
+      "c14": 0.6275,
+      "c15": 0.62,
+      "c16": 0.66,
+      "c17": 0.75125,
+      "c18": 0.63,
+      "c19": 0.7275,
+      "c20": 0.5875,
+      "c21": 0.65625,
+      "c22": 0.6875,
+      "c23": 0.63125,
+      "c24": 0.61875,
+      "c25": 0.63625,
+      "c26": 0.505
+    }
+  }
+}
