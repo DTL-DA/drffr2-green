@@ -1,0 +1,12 @@
+services:
+  drffr2:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    image: drffr2-green:0.1.0
+    environment:
+      DRFFR2_DATA: /datos
+    volumes:
+      # Carpeta local que contiene dataset1-... a dataset7-... (se define DRFFR2_DATA en el equipo anfitrión)
+      - ${DRFFR2_DATA:-./data/raw}:/datos:ro
+      - ./reports:/app/reports

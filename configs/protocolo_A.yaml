@@ -1,0 +1,27 @@
+# Protocolo A: partición de los autores de DRFF-R2 sobre dataset1 (reconocimiento del estado de vuelo)
+# Reproduce la lógica de process.py del código público de los autores, para comparar sin correr su modelo.
+nombre: protocolo_A
+estado: por_implementar
+semilla: 42
+
+datos:
+  raiz: ${DRFFR2_DATA}
+  subconjunto: dataset1-single_drone_states     # 208 archivos: 8 modelos x 26 estados
+  etiqueta: estado_de_vuelo                     # c1 a c26
+
+cortes:
+  fs_hz: 100000000
+  duracion_s: 0.001                             # 100 000 muestras por corte
+  max_cortes_por_archivo: 500                   # muestreo sin reemplazo con semilla 42
+  particion: {entrenamiento: 0.6, validacion: 0.2, prueba: 0.2}
+  random_state_particion: 42
+
+entrada_modelo:
+  muestras_por_corte: 16384                     # decisión de diseño: solo las primeras muestras del corte
+  nota: "El modelo liviano ve 0,16 ms de cada corte de 1 ms; se declara así en los resultados."
+
+referencia_autores:
+  modelo: EfficientNet-B0
+  fuente: confusion_matrix.png del código público de los autores
+  recall_promedio_diagonal: 0.96                # promedio leído de la diagonal; los autores no publican tabla de métricas
+  advertencia: "La partición por defecto reparte cortes al azar dentro del mismo archivo (fuga intra-archivo)."

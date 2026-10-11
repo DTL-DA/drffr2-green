@@ -1,0 +1,5 @@
+,características (ms),predicción (ms),total por ventana (ms),señal por ventana (µs)
+"Pipeline afinado, una ventana aislada",10.631799988914281,20.548950007651,31.180749996565282,163.84
+"Pipeline afinado, captura en lote (200 ventanas)",2.6538859997526743,0.08096825011307374,2.734854249865748,163.84
+"CNN 1D del cuaderno SSL, una ventana (sin normalización)",,,0.736250018235296,10.24
+"EfficientNet-B0 de los autores, una imagen (sin STFT)",,,29.826599988155067,

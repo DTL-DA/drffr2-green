@@ -1,0 +1,21 @@
+# Medición de costo con una sola herramienta para todos los modelos
+nombre: costo
+estado: por_implementar
+
+metricas: [parametros, flops, tamano_fp32_kb, tamano_int8_kb, latencia_cpu_ms, energia_estimada]
+
+contador_flops: torch.utils.flop_counter   # FLOPs = 2 por multiplicación-acumulación
+
+modelos:
+  n0_boosting: {entrada: "14 rasgos de 16384 muestras"}
+  n1_cnn1d:    {entrada: "I/Q de 2 x 16384", cuantizacion: INT8}
+
+referencia_autores:
+  modelo: EfficientNet-B0 (26 clases, entrada 3 x 224 x 224)
+  parametros: 4011391
+  flops: 769077184
+  latencia_cpu_ms: 29.83     # medida en este equipo, sin contar la STFT
+
+energia:
+  portatil: estimada con CodeCarbon (valor de referencia, no medida en el dispositivo)
+  placa_arm: medida con medidor USB (opcional)
