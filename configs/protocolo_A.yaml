@@ -17,11 +17,15 @@ cortes:
   random_state_particion: 42
 
 entrada_modelo:
-  muestras_por_corte: 16384                     # decisión de diseño: solo las primeras muestras del corte
-  nota: "El modelo liviano ve 0,16 ms de cada corte de 1 ms; se declara así en los resultados."
+  muestras_por_corte: 16384                     # el modelo liviano ve 0,16 ms de cada corte de 1 ms
+  nota: "Ventana de 0,16 ms elegida dentro del corte de 1 ms por un detector de energía; se declara así en los resultados."
+
+seleccion_ventana:
+  metodo: max_energia      # v2: ventana de mayor energía del corte (la v1 tomaba las primeras muestras y el 41 % caía en huecos)
+  tam_bin: 1024            # bloques para la energía y el piso de ruido (sección 9 de la bitácora)
 
 cache:
-  subcarpeta: protocolo_A                       # dentro de DRFFR2_CACHE (fuera de carpetas sincronizadas en la nube)
+  subcarpeta: protocolo_A_v2                    # dentro de DRFFR2_CACHE; la v1 (protocolo_A) se conserva como registro (fuera de carpetas sincronizadas en la nube)
   dtype: float16                                # una matriz (n, 2, 16384) por archivo
   procesos: 4
 

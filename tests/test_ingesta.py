@@ -110,3 +110,53 @@ def test_extraer_cache_y_reanudacion(tmp_path):
     tarea = (rutas[archivos["archivo"][0]], archivos["archivo"][0], m["inicio_muestra"].to_numpy()[:5], 256,
              str(salida / f"{archivos['archivo'][0][:-3]}.npy"))
     assert ingesta._procesar_archivo(tarea)[2] is True    # segunda corrida: omite lo ya hecho
+
+
+def _h5_con_rafagas(ruta, desplazamientos, corte=100_000, longitud=16384):
+    """Ruido débil con una ráfaga fuerte de `longitud` muestras en un desplazamiento conocido de cada corte."""
+    rng = np.random.default_rng(1)
+    n = len(desplazamientos) * corte
+    i, q = 0.01 * rng.normal(size=n), 0.01 * rng.normal(size=n)
+    for c, d in enumerate(desplazamientos):
+        s = c * corte + d
+        i[s:s + longitud] += 0.5
+        q[s:s + longitud] -= 0.5
+    with h5py.File(ruta, "w") as f:
+        f.create_dataset("RF0_I", data=i[:, None].astype("f4"), chunks=(16383, 1), compression="gzip")
+        f.create_dataset("RF0_Q", data=q[:, None].astype("f4"), chunks=(16383, 1), compression="gzip")
+    return i.astype("f4"), q.astype("f4")
+
+
+def test_detector_de_energia_encuentra_la_rafaga():
+    rng = np.random.default_rng(2)
+    i, q = 0.01 * rng.normal(size=100_000), 0.01 * rng.normal(size=100_000)
+    i[40960:40960 + 16384] += 0.5
+    d, pot, piso = ingesta.seleccionar_rafaga(i, q)
+    assert d == 40960 and pot - piso > 20
+    assert d + 16384 <= 100_000
+
+
+def test_leer_ventanas_rafaga_y_metadatos(tmp_path):
+    desp = [(c * 7 % 80) * 1024 for c in range(10)]
+    i, q = _h5_con_rafagas(tmp_path / "r.h5", desp)
+    inicios = [300_000, 0, 700_000]
+    v, meta = ingesta.leer_ventanas_rafaga(tmp_path / "r.h5", inicios)
+    for k, s in enumerate(inicios):
+        d = desp[s // 100_000]
+        assert meta[k, 0] == d
+        assert np.array_equal(v[k, 0], i[s + d:s + d + 16384].astype(np.float16))
+        assert np.array_equal(v[k, 1], q[s + d:s + d + 16384].astype(np.float16))
+
+
+def test_extraer_cache_con_seleccion_agrega_metadatos(tmp_path):
+    desp = [(c * 7 % 80) * 1024 for c in range(10)]
+    _h5_con_rafagas(tmp_path / "mavic3_1_Cruise_c1_u1_d2.h5", desp)
+    archivos = pd.DataFrame([{"archivo": "mavic3_1_Cruise_c1_u1_d2.h5", "ruta": str(tmp_path / "mavic3_1_Cruise_c1_u1_d2.h5"),
+                              "modelo": "mavic3", "unidad": "mavic3_1", "fase": "Cruise", "estado": "c1"}])
+    m = ingesta.construir_manifiesto(archivos, {"mavic3_1_Cruise_c1_u1_d2.h5": 1_000_000}, max_cortes=5)
+    m2 = ingesta.extraer_cache(m, {"mavic3_1_Cruise_c1_u1_d2.h5": archivos["ruta"][0]}, tmp_path / "cache",
+                               procesos=1, seleccion={"muestras_corte": 100_000, "tam_bin": 1024})
+    assert list(m2["desplazamiento_muestras"]) == [desp[c] for c in m2["indice_corte"]]
+    assert (m2["potencia_ventana_dB"] - m2["piso_corte_dB"]).min() > 20
+    assert "desplazamiento_muestras" in pd.read_csv(tmp_path / "cache" / "manifiesto_cortes.csv")
+    assert "Ventanas débiles" in ingesta.resumen_senal(m2)

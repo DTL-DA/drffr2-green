@@ -91,10 +91,11 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description="Entrena y evalúa N0 sobre la caché de rasgos del protocolo A")
     ap.add_argument("--tarea", choices=["estado", "modelo"], default="estado")
     ap.add_argument("--config", default="configs/protocolo_A.yaml")
-    ap.add_argument("--reportes", default="reports/protocolo_A")
+    ap.add_argument("--reportes", default=None, help="por defecto reports/<subcarpeta de la caché>")
     a = ap.parse_args(argv)
     cfg = cargar_config(a.config)
-    correr(dir_cache() / cfg["cache"]["subcarpeta"], a.tarea, a.reportes, semilla=cfg["semilla"])
+    correr(dir_cache() / cfg["cache"]["subcarpeta"], a.tarea, a.reportes or f"reports/{cfg['cache']['subcarpeta']}",
+           semilla=cfg["semilla"])
 
 
 if __name__ == "__main__":

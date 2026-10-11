@@ -217,7 +217,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description="Entrena y evalúa la CNN 1D (N1) sobre la caché del protocolo A")
     ap.add_argument("--tarea", choices=["estado", "modelo"], default="estado")
     ap.add_argument("--config", default="configs/protocolo_A.yaml")
-    ap.add_argument("--reportes", default="reports/protocolo_A")
+    ap.add_argument("--reportes", default=None, help="por defecto reports/<subcarpeta de la caché>")
     ap.add_argument("--dir-rapida", default=None, help="carpeta en un disco rápido para las ventanas consolidadas")
     ap.add_argument("--epocas", type=int, default=20)
     ap.add_argument("--lote", type=int, default=128)
@@ -229,7 +229,7 @@ def main(argv=None):
     a = ap.parse_args(argv)
     cfg = cargar_config(a.config)
     base = dir_cache() / cfg["cache"]["subcarpeta"]
-    correr(base, a.tarea, a.reportes, a.dir_rapida or base / "consolidado", epocas=a.epocas, lote=a.lote, lr=a.lr,
+    correr(base, a.tarea, a.reportes or f"reports/{cfg['cache']['subcarpeta']}", a.dir_rapida or base / "consolidado", epocas=a.epocas, lote=a.lote, lr=a.lr,
            semilla=cfg["semilla"], hilos=a.hilos, max_ventanas=a.max_ventanas, reanudar=not a.no_reanudar, paciencia=a.paciencia)
 
 

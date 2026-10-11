@@ -56,13 +56,13 @@ export PYTHONPATH=src
 
 ## Protocolo A: generar la caché
 
-Reproduce la selección y la partición de cortes de `process.py` de los autores (500 cortes de 1 ms por archivo con semilla 42, partición 60/20/20 con `random_state=42`) y guarda las primeras 16 384 muestras de cada corte:
+Reproduce la selección y la partición de cortes de `process.py` de los autores (500 cortes de 1 ms por archivo con semilla 42, partición 60/20/20 con `random_state=42`) y, dentro de cada corte de 1 ms, guarda la ventana de 16 384 muestras de mayor energía, elegida por un detector de energía en bloques de 1024 muestras (caché v2, subcarpeta `protocolo_A_v2`). La caché v1 tomaba las primeras 16 384 muestras del corte y el 41 % de sus ventanas cayó en huecos entre ráfagas; se conserva como registro (sus reportes están en `reports/protocolo_A/`):
 
 ```
 python -m drffr2.ingesta --config configs/protocolo_A.yaml
 ```
 
-Genera `manifiesto_cortes.csv` (104 000 cortes: 62 400 de entrenamiento, 20 800 de validación y 20 800 de prueba) y un archivo `.npy` por captura con forma (500, 2, 16384) en float16 (32,8 MB cada uno, unos 6,8 GB en total). La conversión a float16 introduce un error de cuantización de 73,9 dB de relación señal a ruido, medido en 10 ventanas. El proceso retoma lo ya extraído si se interrumpe. Con `--max-archivos 2` se hace una prueba rápida.
+Genera `manifiesto_cortes.csv` (104 000 cortes: 62 400 de entrenamiento, 20 800 de validación y 20 800 de prueba) y un archivo `.npy` por captura con forma (500, 2, 16384) en float16 (32,8 MB cada uno, unos 6,8 GB en total). La conversión a float16 introduce un error de cuantización de 73,9 dB de relación señal a ruido, medido en 10 ventanas. En la v2, el manifiesto agrega por corte el desplazamiento de la ventana elegida, su potencia y el piso de ruido del corte, y al terminar se imprime la fracción de ventanas débiles (diagnóstico obligatorio antes de entrenar). El proceso retoma lo ya extraído si se interrumpe. Con `--max-archivos 2` se hace una prueba rápida.
 
 ## Rasgos y modelo N0 sobre la caché
 
