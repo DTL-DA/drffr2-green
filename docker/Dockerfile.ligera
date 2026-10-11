@@ -1,0 +1,23 @@
+# Imagen ligera (sin torch) para inferir con N0 en placas ARM de 64 bits (por ejemplo, Raspberry Pi Zero 2 W).
+# Construir para ARM64:  docker buildx build --platform linux/arm64 -f docker/Dockerfile.ligera -t drffr2-green:ligera-arm64 --load .
+# Bajo emulación (QEMU) valida que los paquetes instalan y que los resultados coinciden; NO sirve para medir latencia ni energía.
+ARG PYTHON_VERSION=3.14
+FROM python:${PYTHON_VERSION}-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PYTHONPATH=/app/src
+
+WORKDIR /app
+
+COPY requirements-ci.txt ./
+RUN pip install --no-cache-dir -r requirements-ci.txt
+
+COPY pytest.ini ./
+COPY configs ./configs
+COPY data/manifests ./data/manifests
+COPY models ./models
+COPY src ./src
+COPY tests ./tests
+
+CMD ["python", "-m", "pytest", "-q"]

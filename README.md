@@ -115,6 +115,17 @@ Las pruebas verifican los hashes de los modelos, que el modelo N0 carga con 14 e
 - El modelo `models/n0_boosting.joblib` se serializó con scikit-learn 1.9.1; con otra versión puede no cargar.
 - Todas las corridas se hicieron en CPU, sin GPU (Intel Core i5-1235U, 15,7 GB de RAM).
 
+## Compatibilidad con ARM64 (placas como la Raspberry Pi Zero 2 W con sistema de 64 bits)
+
+La inferencia con N0 solo necesita NumPy, SciPy y scikit-learn (`requirements-ci.txt`), sin torch. La imagen ligera se construye y se prueba así:
+
+```
+docker buildx build --platform linux/arm64 -f docker/Dockerfile.ligera -t drffr2-green:ligera-arm64 --load .
+docker run --rm --platform linux/arm64 drffr2-green:ligera-arm64
+```
+
+Bajo emulación (QEMU) en un portátil x86, con Python 3.14.8, numpy 2.5.3, scipy 1.18.1 y scikit-learn 1.9.1 instalados desde paquetes precompilados para `aarch64`, pasan las 24 pruebas aplicables (una se omite porque exige torch): el modelo `n0_boosting.joblib` carga y predice en ARM64 y los rasgos coinciden con los valores de referencia del cuaderno GOAT. **La emulación valida compatibilidad y resultados, no latencia ni consumo de energía**: esas mediciones requieren la placa real.
+
 ## Resultados de referencia (protocolo B, seis unidades de prueba no vistas)
 
 Fuente: `reports/protocolo_B_goat/`.
