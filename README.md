@@ -45,7 +45,7 @@ Tras descargar, se define la variable de entorno `DRFFR2_DATA` con la carpeta qu
 ```
 # Windows (PowerShell)
 $env:DRFFR2_DATA = "D:\ruta\a\DRFFR2"
-$env:DRFFR2_CACHE = "D:\ruta\a\cache"     # cachés generadas; fuera de OneDrive y con unos 7 GB libres
+$env:DRFFR2_CACHE = "D:\ruta\a\cache"     # cachés generadas; fuera de carpetas sincronizadas en la nube y con unos 7 GB libres
 $env:PYTHONPATH = "src"
 
 # Linux o macOS

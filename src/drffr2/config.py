@@ -34,5 +34,5 @@ def dir_datos() -> Path:
 
 
 def dir_cache() -> Path:
-    """Carpeta para las cachés (fuera de OneDrive, con decenas de GB libres)."""
-    return _variable_obligatoria("DRFFR2_CACHE", "carpeta local fuera de OneDrive para las cachés")
+    """Carpeta para las cachés (fuera de carpetas sincronizadas en la nube, con decenas de GB libres)."""
+    return _variable_obligatoria("DRFFR2_CACHE", "carpeta local fuera de carpetas sincronizadas en la nube para las cachés")

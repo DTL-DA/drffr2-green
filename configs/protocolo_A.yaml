@@ -21,7 +21,7 @@ entrada_modelo:
   nota: "El modelo liviano ve 0,16 ms de cada corte de 1 ms; se declara así en los resultados."
 
 cache:
-  subcarpeta: protocolo_A                       # dentro de DRFFR2_CACHE (fuera de OneDrive)
+  subcarpeta: protocolo_A                       # dentro de DRFFR2_CACHE (fuera de carpetas sincronizadas en la nube)
   dtype: float16                                # una matriz (n, 2, 16384) por archivo
   procesos: 4
 
