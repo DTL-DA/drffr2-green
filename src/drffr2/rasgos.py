@@ -60,6 +60,13 @@ def rasgos_escalares(ventanas, fs=100e6, bandas=128) -> np.ndarray:
     return np.column_stack([tiempo, espectrales]).astype(np.float32)
 
 
+def potencia_dB(ventanas) -> np.ndarray:
+    """Potencia media absoluta de cada ventana (n, 2, L) en dB. No es parte de los 13 rasgos: depende de la
+    distancia y del canal, así que no se usa para identificar el modelo, pero sí informa el estado de vuelo."""
+    v = ventanas.astype(np.float32)
+    return (10 * np.log10(np.mean(v[:, 0] ** 2 + v[:, 1] ** 2, axis=1) + 1e-20)).astype(np.float32)
+
+
 def rasgos_en_lotes(ventanas, lote=500, **parametros) -> np.ndarray:
     """Igual que `rasgos_escalares`, por lotes, para acotar la memoria (cada ventana ocupa ~0,3 MB en complex128)."""
     return np.concatenate([rasgos_escalares(ventanas[i:i + lote], **parametros)

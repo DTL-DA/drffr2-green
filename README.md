@@ -64,6 +64,16 @@ python -m drffr2.ingesta --config configs/protocolo_A.yaml
 
 Genera `manifiesto_cortes.csv` (104 000 cortes: 62 400 de entrenamiento, 20 800 de validación y 20 800 de prueba) y un archivo `.npy` por captura con forma (500, 2, 16384) en float16 (32,8 MB cada uno, unos 6,8 GB en total). La conversión a float16 introduce un error de cuantización de 73,9 dB de relación señal a ruido, medido en 10 ventanas. El proceso retoma lo ya extraído si se interrumpe. Con `--max-archivos 2` se hace una prueba rápida.
 
+## Rasgos y modelo N0 sobre la caché
+
+```
+python -m drffr2.rasgos_cache                 # 13 rasgos + potencia_dB de las 104 000 ventanas (unos 3 min)
+python -m drffr2.n0 --tarea estado            # paridad con los autores: 26 estados de vuelo, su partición
+python -m drffr2.n0 --tarea modelo            # identificación del modelo de dron (sin potencia absoluta)
+```
+
+`rasgos.npy` queda alineado fila a fila con `manifiesto_cortes.csv`. `drffr2.n0` elige la configuración con la validación y mira la prueba una sola vez; escribe `reports/protocolo_A/n0_<tarea>.json` y la matriz de confusión normalizada. La tarea `estado` usa `potencia_dB` porque la potencia informa la altura y la distancia; la tarea `modelo` la excluye.
+
 ## Estructura del repositorio
 
 ```
