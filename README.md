@@ -13,7 +13,7 @@ Este trabajo se cataloga como una prueba de concepto con validación experimenta
 
 | Componente | Estado |
 |---|---|
-| Rasgos de 14 escalares y clasificador *gradient boosting* (N0), protocolo B | Hecho (en cuadernos; portado a `src/` pendiente) |
+| Rasgos escalares y clasificador *gradient boosting* (N0), protocolo B | Hecho en cuadernos (14 rasgos); rasgos portados a `src/drffr2/rasgos.py` (13, sin SNR) y verificados contra el original; entrenamiento en `src/` pendiente |
 | Afinamiento con arreglos ortogonales de Taguchi (GOAT) | Hecho (resultados en `reports/protocolo_B_goat/`) |
 | Protocolo A: ingesta y manifiesto de los 104 000 cortes de los autores sobre `dataset1` | Hecho y probado |
 | Protocolo A: caché de ventanas I/Q (`python -m drffr2.ingesta`) | Se genera en local; modelos del protocolo A pendientes |
