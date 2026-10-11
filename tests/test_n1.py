@@ -58,3 +58,9 @@ def test_entrena_y_resuelve_la_tarea_de_modelo(tmp_path):
     resumen = json.loads((tmp_path / "rep" / "n1_modelo.json").read_text(encoding="utf-8"))
     assert resumen["parametros"] > 0 and len(resumen["historia"]) == 3
     assert (tmp_path / "modelos" / "n1_modelo.pt").exists()
+
+
+def test_parada_temprana():
+    h = [{"val_f1": f} for f in (0.3, 0.5, 0.4, 0.45, 0.49)]    # la mejor es la época 2 y pasaron 3
+    assert n1._debe_parar(h, 3) and not n1._debe_parar(h, 4) and not n1._debe_parar(h, None)
+    assert not n1._debe_parar([], 3)

@@ -49,6 +49,14 @@ class CNN1D(nn.Module):
         return self.cabeza(h)
 
 
+def _debe_parar(historia, paciencia):
+    """Parada temprana: la mejor época por F1 de validación quedó `paciencia` épocas atrás o más."""
+    if not paciencia or not historia:
+        return False
+    mejor = max(range(len(historia)), key=lambda i: historia[i]["val_f1"])
+    return len(historia) - 1 - mejor >= paciencia
+
+
 def consolidar_ventanas(dir_protocolo, manifiesto, dir_rapida):
     """Une los .npy por captura en un archivo por partición (float16) dentro de `dir_rapida`; no repite si ya existe."""
     dir_rapida = Path(dir_rapida)
@@ -106,7 +114,7 @@ def metricas(logits, y, clases):
 
 
 def correr(dir_protocolo, tarea, dir_reportes, dir_rapida, epocas=20, lote=128, lr=1e-3, semilla=42, hilos=8,
-           max_ventanas=None, reanudar=True):
+           max_ventanas=None, reanudar=True, paciencia=None):
     torch.set_num_threads(hilos)
     torch.manual_seed(semilla)
     dir_protocolo, dir_reportes = Path(dir_protocolo), Path(dir_reportes)
@@ -144,12 +152,16 @@ def correr(dir_protocolo, tarea, dir_reportes, dir_rapida, epocas=20, lote=128, 
           f"{n_ent}, validación {len(datos['validacion']['y'])}, prueba {len(datos['prueba']['y'])}", flush=True)
     rastreador = None
     dir_reportes.mkdir(parents=True, exist_ok=True)
-    if EmissionsTracker is not None:
+    if EmissionsTracker is not None and epoca0 == 0:    # si se reanuda, la energía previa no se conoce
         rastreador = EmissionsTracker(project_name=f"n1_{tarea}", output_dir=str(dir_reportes), log_level="error",
                                       save_to_file=False, country_iso_code="COL", measure_power_secs=30)
         rastreador.start()
     t_inicio = time.perf_counter()
     for epoca in range(epoca0, epocas):
+        if _debe_parar(historia, paciencia):
+            print(f"Parada temprana: la mejor época fue la {max(range(len(historia)), key=lambda i: historia[i]['val_f1']) + 1} "
+                  f"y pasaron {paciencia} épocas sin mejorar", flush=True)
+            break
         t0 = time.perf_counter()
         modelo.train()
         orden = np.random.default_rng(semilla + epoca).permutation(n_ent)
@@ -192,7 +204,8 @@ def correr(dir_protocolo, tarea, dir_reportes, dir_rapida, epocas=20, lote=128, 
     dir_reportes.mkdir(parents=True, exist_ok=True)
     (dir_reportes / f"n1_{tarea}.json").write_text(json.dumps(
         {"tarea": tarea, "clases": clases, "parametros": n_parametros, "epocas": epocas, "lote": lote, "lr": lr,
-         "semilla": semilla, "segundos_entrenamiento": time.perf_counter() - t_inicio,
+         "semilla": semilla, "epocas_entrenadas": len(historia), "paciencia": paciencia,
+         "segundos_entrenamiento": sum(h["segundos"] for h in historia),
          "energia_estimada_kwh": energia_kwh, "historia": historia, "validacion": m_val, "prueba": m_pru},
         indent=2, ensure_ascii=False), encoding="utf-8")
     pd.DataFrame(confusion_matrix(pr["y"], logits.argmax(1), normalize="true"), index=clases, columns=clases).round(
@@ -211,12 +224,13 @@ def main(argv=None):
     ap.add_argument("--lr", type=float, default=1e-3)
     ap.add_argument("--hilos", type=int, default=8)
     ap.add_argument("--max-ventanas", type=int, default=None)
+    ap.add_argument("--paciencia", type=int, default=3, help="épocas sin mejorar la validación antes de parar")
     ap.add_argument("--no-reanudar", action="store_true")
     a = ap.parse_args(argv)
     cfg = cargar_config(a.config)
     base = dir_cache() / cfg["cache"]["subcarpeta"]
     correr(base, a.tarea, a.reportes, a.dir_rapida or base / "consolidado", epocas=a.epocas, lote=a.lote, lr=a.lr,
-           semilla=cfg["semilla"], hilos=a.hilos, max_ventanas=a.max_ventanas, reanudar=not a.no_reanudar)
+           semilla=cfg["semilla"], hilos=a.hilos, max_ventanas=a.max_ventanas, reanudar=not a.no_reanudar, paciencia=a.paciencia)
 
 
 if __name__ == "__main__":
