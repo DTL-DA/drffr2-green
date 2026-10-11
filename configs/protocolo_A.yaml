@@ -1,12 +1,12 @@
 # Protocolo A: partición de los autores de DRFF-R2 sobre dataset1 (reconocimiento del estado de vuelo)
 # Reproduce la lógica de process.py del código público de los autores, para comparar sin correr su modelo.
 nombre: protocolo_A
-estado: por_implementar
-semilla: 42
+estado: ingesta_implementada   # extracción de la caché y modelos pendientes
+semilla: 42                    # muestreo de los 500 cortes por archivo
 
 datos:
   raiz: ${DRFFR2_DATA}
-  subconjunto: dataset1-single_drone_states     # 208 archivos: 8 modelos x 26 estados
+  subconjunto: dataset1-single_drone_states     # 208 archivos: 8 modelos x 26 estados, 140 M de muestras cada uno
   etiqueta: estado_de_vuelo                     # c1 a c26
 
 cortes:
@@ -19,6 +19,11 @@ cortes:
 entrada_modelo:
   muestras_por_corte: 16384                     # decisión de diseño: solo las primeras muestras del corte
   nota: "El modelo liviano ve 0,16 ms de cada corte de 1 ms; se declara así en los resultados."
+
+cache:
+  subcarpeta: protocolo_A                       # dentro de DRFFR2_CACHE (fuera de OneDrive)
+  dtype: float16                                # una matriz (n, 2, 16384) por archivo
+  procesos: 4
 
 referencia_autores:
   modelo: EfficientNet-B0

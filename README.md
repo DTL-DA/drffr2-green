@@ -15,7 +15,8 @@ Este trabajo se cataloga como una prueba de concepto con validación experimenta
 |---|---|
 | Rasgos de 14 escalares y clasificador *gradient boosting* (N0), protocolo B | Hecho (en cuadernos; portado a `src/` pendiente) |
 | Afinamiento con arreglos ortogonales de Taguchi (GOAT) | Hecho (resultados en `reports/protocolo_B_goat/`) |
-| Protocolo A: partición de los autores sobre `dataset1` | Pendiente |
+| Protocolo A: ingesta y manifiesto de los 104 000 cortes de los autores sobre `dataset1` | Hecho y probado |
+| Protocolo A: caché de ventanas I/Q (`python -m drffr2.ingesta`) | Se genera en local; modelos del protocolo A pendientes |
 | CNN 1D cuantizada a INT8 (N1) | Pendiente |
 | Medición de costo con una sola herramienta (parámetros, FLOPs, latencia, energía) | Pendiente |
 | Validación en placa ARM (latencia y energía medidas) | Opcional, pendiente |
@@ -44,10 +45,24 @@ Tras descargar, se define la variable de entorno `DRFFR2_DATA` con la carpeta qu
 ```
 # Windows (PowerShell)
 $env:DRFFR2_DATA = "D:\ruta\a\DRFFR2"
+$env:DRFFR2_CACHE = "D:\ruta\a\cache"     # cachés generadas; fuera de OneDrive y con unos 7 GB libres
+$env:PYTHONPATH = "src"
 
 # Linux o macOS
 export DRFFR2_DATA=/ruta/a/DRFFR2
+export DRFFR2_CACHE=/ruta/a/cache
+export PYTHONPATH=src
 ```
+
+## Protocolo A: generar la caché
+
+Reproduce la selección y la partición de cortes de `process.py` de los autores (500 cortes de 1 ms por archivo con semilla 42, partición 60/20/20 con `random_state=42`) y guarda las primeras 16 384 muestras de cada corte:
+
+```
+python -m drffr2.ingesta --config configs/protocolo_A.yaml
+```
+
+Genera `manifiesto_cortes.csv` (104 000 cortes: 62 400 de entrenamiento, 20 800 de validación y 20 800 de prueba) y un archivo `.npy` por captura con forma (500, 2, 16384) en float16 (32,8 MB cada uno, unos 6,8 GB en total). La conversión a float16 introduce un error de cuantización de 73,9 dB de relación señal a ruido, medido en 10 ventanas. El proceso retoma lo ya extraído si se interrumpe. Con `--max-archivos 2` se hace una prueba rápida.
 
 ## Estructura del repositorio
 
@@ -76,7 +91,7 @@ pip install -r requirements-ci.txt
 pytest -q
 ```
 
-Las pruebas verifican los hashes de los modelos, que el modelo N0 carga con 14 entradas y 3 clases, y que la partición por unidad no mezcla unidades entre entrenamiento y prueba.
+Las pruebas verifican los hashes de los modelos, que el modelo N0 carga con 14 entradas y 3 clases, que la partición por unidad no mezcla unidades entre entrenamiento y prueba, y que la selección de cortes del protocolo A es idéntica a la lógica de `process.py` de los autores.
 
 ## Entorno
 
