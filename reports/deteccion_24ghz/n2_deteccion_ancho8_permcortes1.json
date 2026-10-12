@@ -1,0 +1,83 @@
+{
+  "tarea": "deteccion",
+  "clases": [
+    "dron",
+    "no_dron"
+  ],
+  "parametros": 24754,
+  "ancho": 8,
+  "normalizacion_por_corte": true,
+  "pesos_balanceados": true,
+  "mu": 3.432244355394687e-08,
+  "sd": 12.148136138916016,
+  "epocas_entrenadas": 6,
+  "paciencia": 4,
+  "lote": 128,
+  "lr": 0.001,
+  "semilla": 42,
+  "segundos_entrenamiento": 83.67734949997975,
+  "historia": [
+    {
+      "epoca": 1,
+      "perdida": 0.6996371898753727,
+      "val_accuracy": 0.7089887640449438,
+      "val_f1": 0.4148586456278764,
+      "segundos": 13.683927899997798
+    },
+    {
+      "epoca": 2,
+      "perdida": 0.6957603182150041,
+      "val_accuracy": 0.8404494382022472,
+      "val_f1": 0.45665445665445664,
+      "segundos": 13.059015200007707
+    },
+    {
+      "epoca": 3,
+      "perdida": 0.6888877517909723,
+      "val_accuracy": 0.5044943820224719,
+      "val_f1": 0.39845807209797796,
+      "segundos": 13.345177999988664
+    },
+    {
+      "epoca": 4,
+      "perdida": 0.6820592477529532,
+      "val_accuracy": 0.3823970037453184,
+      "val_f1": 0.3583387341544136,
+      "segundos": 14.876563499987242
+    },
+    {
+      "epoca": 5,
+      "perdida": 0.6716348991253638,
+      "val_accuracy": 0.5176029962546816,
+      "val_f1": 0.3505985364409289,
+      "segundos": 14.494566900000791
+    },
+    {
+      "epoca": 6,
+      "perdida": 0.6628108494819088,
+      "val_accuracy": 0.5408239700374532,
+      "val_f1": 0.3590096059854125,
+      "segundos": 14.218097999997553
+    }
+  ],
+  "validacion": {
+    "accuracy": 0.8404494382022472,
+    "f1_macro": 0.45665445665445664,
+    "recall_medio": 0.4675,
+    "recall_minimo": 0.0,
+    "recall_por_clase": {
+      "dron": 0.935,
+      "no_dron": 0.0
+    }
+  },
+  "prueba": {
+    "accuracy": 0.9128504672897196,
+    "f1_macro": 0.4798810832824272,
+    "recall_medio": 0.4900357142857143,
+    "recall_minimo": 0.0035714285714285713,
+    "recall_por_clase": {
+      "dron": 0.9765,
+      "no_dron": 0.0035714285714285713
+    }
+  }
+}
