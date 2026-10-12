@@ -1,0 +1,154 @@
+{
+  "archivos": {
+    "Fs_distinta_de_100_MS/s": 0,
+    "frecuencia_central_distinta_de_5,745_GHz": 0,
+    "I_y_Q_de_distinto_largo": 0,
+    "estado_distinto_de_hover": 0,
+    "canal_distinto_del_nombre": 0,
+    "receptor_distinto_del_nombre": 0
+  },
+  "valores_de_encabezado": {
+    "Fs": [
+      "100000000.0"
+    ],
+    "frecuencia_central": [
+      "5745000000.0"
+    ],
+    "muestras_I": [
+      "140000000"
+    ],
+    "tipo_I": [
+      "float32"
+    ],
+    "estado": [
+      "hover"
+    ],
+    "distancia": [
+      "d1",
+      "d2",
+      "d3"
+    ],
+    "altura": [
+      "10",
+      "30",
+      "50"
+    ]
+  },
+  "rasgos": {
+    "1024": {
+      "ventanas": 22600,
+      "no_finitos": 0,
+      "filas_duplicadas": 0,
+      "fuera_de_rango": {
+        "snr_dB": 0,
+        "papr_dB": 0,
+        "curtosis_amplitud": 0,
+        "C20": 0,
+        "C40": 0,
+        "C41": 0,
+        "C60": 0,
+        "C63": 0,
+        "centroide_MHz": 0,
+        "ancho_banda_99_MHz": 0,
+        "planitud": 0,
+        "entropia_espectral": 0
+      },
+      "capturas_con_menos_de_200_ventanas": {}
+    },
+    "4096": {
+      "ventanas": 22539,
+      "no_finitos": 0,
+      "filas_duplicadas": 0,
+      "fuera_de_rango": {
+        "snr_dB": 0,
+        "papr_dB": 0,
+        "curtosis_amplitud": 0,
+        "C20": 0,
+        "C40": 0,
+        "C41": 0,
+        "C60": 0,
+        "C63": 0,
+        "centroide_MHz": 0,
+        "ancho_banda_99_MHz": 0,
+        "planitud": 0,
+        "entropia_espectral": 0
+      },
+      "capturas_con_menos_de_200_ventanas": {
+        "mavicAir2_1_hover_c3_u2_d1.mat": 183,
+        "mini4PRO_1_hover_c3_u2_d1.mat": 178,
+        "mini4PRO_2_hover_c2_u2_d1.mat": 182,
+        "mini4PRO_4_hover_c3_u2_d1.mat": 196
+      }
+    },
+    "16384": {
+      "ventanas": 21187,
+      "no_finitos": 0,
+      "filas_duplicadas": 0,
+      "fuera_de_rango": {
+        "snr_dB": 0,
+        "papr_dB": 0,
+        "curtosis_amplitud": 0,
+        "C20": 0,
+        "C40": 0,
+        "C41": 0,
+        "C60": 0,
+        "C63": 0,
+        "centroide_MHz": 0,
+        "ancho_banda_99_MHz": 0,
+        "planitud": 0,
+        "entropia_espectral": 0
+      },
+      "capturas_con_menos_de_200_ventanas": {
+        "mavicAir2_1_hover_c3_u2_d1.mat": 50,
+        "mavicAir2_1_hover_c3_u2_d2.mat": 73,
+        "mavicAir2_1_hover_c3_u2_d3.mat": 73,
+        "mavicAir2_2_hover_c3_u2_d1.mat": 77,
+        "mavicAir2_3_hover_c3_u2_d3.mat": 180,
+        "mavicAir2_6_hover_c3_u2_d1.mat": 100,
+        "mini4PRO_1_hover_c3_u2_d1.mat": 38,
+        "mini4PRO_1_hover_c3_u2_d2.mat": 60,
+        "mini4PRO_2_hover_c2_u2_d1.mat": 39,
+        "mini4PRO_2_hover_c3_u2_d1.mat": 54,
+        "mini4PRO_4_hover_c3_u2_d1.mat": 43
+      }
+    }
+  },
+  "tamano_efectivo": {
+    "capturas": 113,
+    "unidades": 20,
+    "capturas_por_unidad": {
+      "min": 3.0,
+      "50%": 3.0,
+      "max": 12.0
+    },
+    "ventanas_por_particion_y_modelo": {
+      "mavicAir2": {
+        "entrenamiento": 5757,
+        "prueba": 2596
+      },
+      "mavicAir2s": {
+        "entrenamiento": 5200,
+        "prueba": 2400
+      },
+      "mini4PRO": {
+        "entrenamiento": 2693,
+        "prueba": 2541
+      }
+    },
+    "unidades_por_particion_y_modelo": {
+      "mavicAir2": {
+        "entrenamiento": 6,
+        "prueba": 2
+      },
+      "mavicAir2s": {
+        "entrenamiento": 5,
+        "prueba": 2
+      },
+      "mini4PRO": {
+        "entrenamiento": 3,
+        "prueba": 2
+      }
+    },
+    "n_entrenamiento_sobre_p_N0": 975.0
+  }
+}

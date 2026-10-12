@@ -1,0 +1,111 @@
+{
+  "factores": [
+    "A_snr",
+    "B_longitud",
+    "C_bandas_welch",
+    "D_espectrales",
+    "E_cumulantes",
+    "F_amplitud",
+    "G_arboles"
+  ],
+  "optimo_gra": {
+    "A_snr": "no",
+    "B_longitud": 1024,
+    "C_bandas_welch": 128,
+    "D_espectrales": "ninguno",
+    "E_cumulantes": "los_6",
+    "F_amplitud": "papr_curtosis",
+    "G_arboles": 100
+  },
+  "prediccion_aditiva_optimo": {
+    "sn_exactitud": -5.1363180679122395,
+    "sn_costo": 23.959322090990383,
+    "grado": 0.7764425957624005
+  },
+  "confirmacion": {
+    "optimo": {
+      "configuracion": {
+        "A_snr": "no",
+        "B_longitud": 1024,
+        "C_bandas_welch": 128,
+        "D_espectrales": "ninguno",
+        "E_cumulantes": "los_6",
+        "F_amplitud": "papr_curtosis",
+        "G_arboles": 100
+      },
+      "f1": [
+        0.38553196885568336,
+        0.4819833282108186,
+        0.49301236503354096
+      ],
+      "costo_ms": [
+        0.07224205571994238,
+        0.0728499784283642,
+        0.07290378587813809
+      ],
+      "ms_rasgos": 0.0689730001613496,
+      "rasgos": 8,
+      "s_entrenamiento": 1.1744585999695119,
+      "sn_exactitud": -7.03197248654715,
+      "sn_costo": 22.77338771318217,
+      "f1_medio": 0.45350922070001426,
+      "costo_ms_medio": 0.07266527334214821,
+      "grado": 0.5755153955768051
+    },
+    "N0": {
+      "configuracion": {
+        "A_snr": "si",
+        "B_longitud": 16384,
+        "C_bandas_welch": 128,
+        "D_espectrales": "los_4",
+        "E_cumulantes": "los_6",
+        "F_amplitud": "los_3",
+        "G_arboles": 200
+      },
+      "f1": [
+        0.5113473734704094,
+        0.6882062985253827,
+        0.5234047337943443
+      ],
+      "costo_ms": [
+        2.2371382347442386,
+        2.2377773375081937,
+        2.2375628302598196
+      ],
+      "ms_rasgos": 2.230113500118023,
+      "rasgos": 14,
+      "s_entrenamiento": 2.4756465000100434,
+      "sn_exactitud": -5.045193630999181,
+      "sn_costo": -6.995232994020909,
+      "f1_medio": 0.5743194685967121,
+      "costo_ms_medio": 2.2374928008374173,
+      "grado": 0.5263516700178333
+    }
+  },
+  "minmax_sn": [
+    [
+      -8.450855804112514,
+      -4.259968320840999
+    ],
+    [
+      -5.685358827983901,
+      29.620383469388017
+    ]
+  ],
+  "decision": {
+    "elegido": {
+      "A_snr": "si",
+      "B_longitud": 4096,
+      "C_bandas_welch": 64,
+      "D_espectrales": "planitud_entropia",
+      "E_cumulantes": "los_6",
+      "F_amplitud": "papr_curtosis",
+      "G_arboles": 200
+    },
+    "motivo": "la configuración más barata que cumple la tolerancia",
+    "tolerancia_f1": 0.01,
+    "f1_validacion_N0": 0.5743194685967121,
+    "costo_ms_N0": 2.2374928008374173
+  },
+  "tiempo_entrenamiento_total_s": 22.705775200069183
+}

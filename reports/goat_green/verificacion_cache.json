@@ -1,0 +1,26 @@
+{
+  "1024": {
+    "ventanas": 22600,
+    "mismos_archivos_y_orden": true,
+    "tiempo": 0.0,
+    "esp64": 0.0,
+    "esp128": 0.0,
+    "esp256": 0.0
+  },
+  "4096": {
+    "ventanas": 22539,
+    "mismos_archivos_y_orden": true,
+    "tiempo": 0.0,
+    "esp64": 0.0,
+    "esp128": 0.0,
+    "esp256": 0.0
+  },
+  "16384": {
+    "ventanas": 21187,
+    "mismos_archivos_y_orden": true,
+    "tiempo": 0.0,
+    "esp64": 0.0,
+    "esp128": 0.0,
+    "esp256": 0.0
+  }
+}

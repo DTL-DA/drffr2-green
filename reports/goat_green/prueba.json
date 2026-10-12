@@ -1,0 +1,94 @@
+{
+  "N0": {
+    "configuracion": {
+      "A_snr": "si",
+      "B_longitud": 16384,
+      "C_bandas_welch": 128,
+      "D_espectrales": "los_4",
+      "E_cumulantes": "los_6",
+      "F_amplitud": "los_3",
+      "G_arboles": 200
+    },
+    "rasgos": 14,
+    "ms_rasgos_por_ventana": 2.230113500118023,
+    "por_ventana": {
+      "accuracy": 0.6701605413294415,
+      "precision_macro": 0.6711502623767832,
+      "recall_macro": 0.6685593692816343,
+      "f1_macro": 0.6620389308482789,
+      "accuracy_IC95": [
+        0.571,
+        0.762
+      ],
+      "f1_IC95": [
+        0.561,
+        0.746
+      ]
+    },
+    "por_captura": {
+      "accuracy": 0.8095238095238095,
+      "precision_macro": 0.8163398692810456,
+      "recall_macro": 0.8111111111111112,
+      "f1_macro": 0.7994135802469136,
+      "accuracy_IC95": [
+        0.69,
+        0.929
+      ],
+      "f1_IC95": [
+        0.654,
+        0.905
+      ]
+    }
+  },
+  "elegido": {
+    "configuracion": {
+      "A_snr": "si",
+      "B_longitud": 4096,
+      "C_bandas_welch": 64,
+      "D_espectrales": "planitud_entropia",
+      "E_cumulantes": "los_6",
+      "F_amplitud": "papr_curtosis",
+      "G_arboles": 200
+    },
+    "rasgos": 11,
+    "ms_rasgos_por_ventana": 0.47540250001475204,
+    "por_ventana": {
+      "accuracy": 0.6003350484623668,
+      "precision_macro": 0.6001912998329889,
+      "recall_macro": 0.5989684264407072,
+      "f1_macro": 0.5860671815500273,
+      "accuracy_IC95": [
+        0.514,
+        0.696
+      ],
+      "f1_IC95": [
+        0.498,
+        0.667
+      ]
+    },
+    "por_captura": {
+      "accuracy": 0.6904761904761905,
+      "precision_macro": 0.7085769980506823,
+      "recall_macro": 0.6833333333333332,
+      "f1_macro": 0.6762192056309703,
+      "accuracy_IC95": [
+        0.548,
+        0.833
+      ],
+      "f1_IC95": [
+        0.529,
+        0.818
+      ]
+    }
+  },
+  "mcnemar_elegido_vs_N0": {
+    "solo_acierta_a": 0,
+    "solo_acierta_b": 5,
+    "p_valor": 0.0625
+  },
+  "mcnemar_elegido_vs_swinney": {
+    "solo_acierta_a": 2,
+    "solo_acierta_b": 12,
+    "p_valor": 0.012939453125
+  }
+}
