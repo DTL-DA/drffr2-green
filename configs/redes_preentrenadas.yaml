@@ -1,0 +1,46 @@
+# Redes preentrenadas livianas para ARM (MobileNetV3) frente a la VGG16 de Swinney y Woods (2022), protocolo B.
+# Mismo método del artículo (imágenes de 80 ms, red de ImageNet congelada, kNN o logística), evaluado con la validación
+# anidada sobre los 20 drones (113 capturas), con la selección dentro de cada pliegue. Registrado antes de correr.
+nombre: redes_preentrenadas
+semilla: 42
+
+datos:
+  particion: data/manifests/particion_por_unidad.csv
+
+imagenes:
+  cache: referencia_swinney        # imágenes RGB de 224 x 224 (espectrograma y PSD de 80 ms) ya extraídas
+
+redes:                             # GFLOPs por imagen de la documentación de torchvision (se miden en la tabla de costo)
+  mobilenet_v3_small: {pesos: IMAGENET1K_V1, gflops_documentados: 0.06}
+  mobilenet_v3_large: {pesos: IMAGENET1K_V1, gflops_documentados: 0.22}
+  vgg16: {pesos: IMAGENET1K_V1, gflops_documentados: 15.47}   # rasgos ya extraídos por drffr2.referencia_swinney
+representaciones: [espectrograma, psd]
+variantes:                         # agregación de la salida convolucional (C x 7 x 7) y clasificador
+  - {agregacion: global, clasificador: knn}        # promedio de la cuadrícula: C rasgos
+  - {agregacion: global, clasificador: logistica}
+  - {agregacion: plano, clasificador: knn}         # cuadrícula completa (conserva la posición tiempo-frecuencia), como Swinney
+hiperparametros:
+  knn: [3, 5, 7, 9]
+  logistica: [0.01, 0.1, 1, 10, 100]                # con estandarización ajustada en el entrenamiento de cada pliegue
+
+interno:
+  pliegues: 3                      # los mismos pliegues internos por dron de drffr2.goat_anidado
+
+decision:
+  tolerancia_f1: 0.02
+  regla: >
+    En cada pliegue externo, cada combinación usa su mejor hiperparámetro en la validación interna (F1 macro por captura
+    fuera de pliegue, decisión = promedio de log-probabilidades de los 17 segmentos). Gana la combinación más barata cuyo
+    F1 interno esté a no más de la tolerancia del mejor. Orden de costo: GFLOPs documentados de la red; luego agregación
+    global antes que plano (memoria); luego logística antes que kNN; los empates se resuelven por el mayor F1 interno.
+    Además se reporta, sin regla de costo, la mejor combinación de cada red para comparar las tres redes.
+
+costo_frontal_estimado_gflops: 0.45  # FFT del espectrograma o la PSD de 80 ms (8 850 FFT de 1 024 puntos, 5 N log2 N); se mide después
+curva_segmentos: [1, 2, 4, 8, 17]    # tiempo de observación por decisión: de 80 ms a la captura completa (1,36 s)
+permutaciones: 10                    # nota crítica: etiquetas barajadas entre drones de entrenamiento
+comparacion:
+  anidado: reports/goat_anidado/por_captura.csv   # modelo de 3 rasgos, N0 y Swinney con los mismos 20 pliegues
+
+cache:
+  subcarpeta: redes_preentrenadas
+reportes: reports/redes_preentrenadas
