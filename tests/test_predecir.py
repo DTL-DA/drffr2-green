@@ -1,0 +1,60 @@
+"""predecir: carga con huella, ráfagas, captura sin señal y archivo .mat."""
+import shutil
+from pathlib import Path
+
+import h5py
+import numpy as np
+import pytest
+
+from drffr2 import predecir as pr
+
+DIR_MODELOS = Path(__file__).resolve().parents[1] / "models"
+
+
+def _captura_con_rafagas(rng, n=32 * 2 ** 18):
+    iq = ((rng.normal(size=n) + 1j * rng.normal(size=n)) * 0.01).astype(np.complex64)
+    t = np.arange(16384 * 3) / 100e6
+    for inicio in range(0, n - 16384 * 3, 16384 * 40):      # ráfagas de ~30 dB sobre el ruido
+        iq[inicio:inicio + len(t)] += (0.3 * np.exp(2j * np.pi * 7e6 * t)).astype(np.complex64)
+    return iq
+
+
+def test_carga_con_huella_y_metadatos():
+    modelo, meta = pr.cargar_n0()
+    assert meta["clases"] == ["mavicAir2", "mavicAir2s", "mini4PRO"] and len(meta["rasgos"]) == modelo.n_features_in_ == 14
+
+
+def test_huella_alterada_se_rechaza(tmp_path):
+    for f in ("n0_boosting.joblib", "n0_boosting.json", "SHA256SUMS"):
+        shutil.copy(DIR_MODELOS / f, tmp_path / f)
+    with open(tmp_path / "n0_boosting.joblib", "ab") as f:
+        f.write(b"\0")
+    with pytest.raises(ValueError):
+        pr.cargar_n0(tmp_path)
+
+
+def test_captura_con_rafagas_da_respuesta_determinista():
+    modelo, meta = pr.cargar_n0()
+    iq = _captura_con_rafagas(np.random.default_rng(0))
+    r1, r2 = pr.predecir(iq, modelo, meta), pr.predecir(iq, modelo, meta)
+    assert r1["estado"] == "ok" and r1["modelo"] in meta["clases"] and 0 < r1["ventanas_usadas"] <= 200
+    assert abs(sum(r1["probabilidades"].values()) - 1) < 1e-6 and r1["probabilidades"] == r2["probabilidades"]
+    assert r1["snr_mediana_dB"] > 10
+
+
+def test_ruido_sin_rafagas_no_adivina():
+    rng = np.random.default_rng(1)
+    n = 32 * 2 ** 18
+    r = pr.predecir(((rng.normal(size=n) + 1j * rng.normal(size=n)) * 0.01).astype(np.complex64))
+    assert r["estado"] == "sin_rafagas" and r["modelo"] is None
+
+
+def test_leer_captura_de_un_mat(tmp_path):
+    iq = _captura_con_rafagas(np.random.default_rng(2), n=40 * 2 ** 18)
+    with h5py.File(tmp_path / "c.mat", "w") as f:
+        f.create_dataset("RF0_I", data=iq.real[:, None].astype("f4"))
+        f.create_dataset("RF0_Q", data=iq.imag[:, None].astype("f4"))
+    leida = pr.leer_captura(tmp_path / "c.mat")
+    assert leida.shape == (32 * 2 ** 18,) and leida.dtype == np.complex64
+    assert np.array_equal(leida[:2 ** 18], iq[:2 ** 18])                  # el primer bloque empieza en la muestra 0
+    assert pr.predecir_archivo(tmp_path / "c.mat")["estado"] == "ok"

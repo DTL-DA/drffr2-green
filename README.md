@@ -13,15 +13,26 @@ Este trabajo se cataloga como una prueba de concepto con validación experimenta
 
 | Componente | Estado |
 |---|---|
-| Rasgos escalares y clasificador *gradient boosting* (N0), protocolo B | Hecho en cuadernos (14 rasgos); rasgos portados a `src/drffr2/rasgos.py` (13, sin SNR) y verificados contra el original; entrenamiento en `src/` pendiente |
-| Afinamiento con arreglos ortogonales de Taguchi (GOAT) | Hecho (resultados en `reports/protocolo_B_goat/`) |
-| Protocolo A: ingesta y manifiesto de los 104 000 cortes de los autores sobre `dataset1` | Hecho y probado |
-| Protocolo A: caché de ventanas I/Q (`python -m drffr2.ingesta`) | Se genera en local; modelos del protocolo A pendientes |
-| CNN 1D cuantizada a INT8 (N1) | Pendiente |
-| Medición de costo con una sola herramienta (parámetros, FLOPs, latencia, energía) | Pendiente |
+| **N0: identificación del modelo de dron** (14 rasgos y *gradient boosting*, afinado con GOAT; protocolo B, 3 modelos en hover) | **Hecho.** 67,0 % por ventana y 81,0 % por captura en 6 unidades no vistas |
+| **Inferencia `predecir(captura_iq)` y `python -m drffr2.predecir`** | **Hecho y verificado:** reproduce exactamente las 42 capturas de prueba de GOAT (`reports/protocolo_B_goat/verificacion_predecir.json`) |
+| Afinamiento con arreglos ortogonales de Taguchi (GOAT) | Hecho (`reports/protocolo_B_goat/`) |
+| Protocolo A (estado de vuelo, partición de los autores): N0, N1 y N2 | Hecho. Mejor: N2, 0,629 frente al ≈0,96 de los autores; con un dron fuera, N0 cae de 0,593 a 0,077 |
+| Detección dron / no dron, v1 (2,4 GHz, `configs/deteccion_24ghz.yaml`) | **Descartada:** no pasó las sondas de atajos (`reports/deteccion_24ghz/sondas_atajos_*.json`) |
+| Detección dron / no dron, v2 (`configs/deteccion_v2.yaml`) | En curso |
+| Cuantización INT8 y poda estructurada | Pendiente (después de tener un detector válido) |
+| Medición de costo con una sola herramienta (parámetros, FLOPs, latencia, energía) | Parcial |
+| Imágenes de Docker x86 y ARM64 (emulada) | Hechas y probadas |
 | Validación en placa ARM (latencia y energía medidas) | Opcional, pendiente |
-| Función de inferencia `predecir(captura_iq)` | Pendiente |
-| Imagen de Docker verificada | Pendiente |
+
+## Identificar una captura
+
+```
+python -m drffr2.predecir ruta/a/captura.mat
+# captura.mat: es un mavicAir2 con 98 % (mavicAir2 98 %, mavicAir2s 1 %, mini4PRO 1 %) | 200 ventanas con ráfaga, ...
+python -m drffr2.predecir --verificar     # reproduce las 42 capturas de prueba (requiere DRFFR2_DATA)
+```
+
+Desde Python: `from drffr2.predecir import predecir` recibe un arreglo I/Q complejo a 100 MS/s y devuelve el modelo, su confianza, las probabilidades y datos para auditar la decisión. Antes de cargar el modelo se comprueba su huella SHA-256. Si no hay ráfagas, responde `sin_rafagas` en lugar de adivinar. Solo usa numpy, scipy, scikit-learn y h5py, así que corre en la imagen ligera para ARM64. **Limitaciones:** solo distingue mavicAir2, mavicAir2s y mini4PRO (cualquier otro dron se asigna igual a uno de los tres) y supone que hay un dron transmitiendo; no es un detector.
 
 ## Datos
 

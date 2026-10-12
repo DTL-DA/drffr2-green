@@ -1,0 +1,9 @@
+{
+  "capturas": 42,
+  "accuracy": 0.8095238095238095,
+  "f1_macro": 0.7994135802469136,
+  "accuracy_cuaderno_goat": 0.8095238095238095,
+  "f1_macro_cuaderno_goat": 0.7994135802469136,
+  "segundos_medianos_por_captura": 0.9277116499943077,
+  "coincide_con_goat": true
+}
