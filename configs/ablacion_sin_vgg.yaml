@@ -1,0 +1,18 @@
+# Ablación de la referencia de Swinney: el mismo espectrograma de 80 ms, SIN la VGG16
+# Pregunta: ¿la exactitud viene de la red de ImageNet (cara) o del espectrograma de 80 ms (barato)?
+# Se reutilizan las imágenes de la referencia (configs/referencia_swinney.yaml): se pasan a gris (luminancia;
+# viridis es monótono en luminancia), se reducen por promedio de bloques y se clasifican los píxeles.
+nombre: ablacion_sin_vgg
+semilla: 42
+base: configs/referencia_swinney.yaml    # datos, partición, pliegues, caché de imágenes y comparación con N0
+
+representacion: espectrograma           # la que eligió la validación en la referencia
+resoluciones: [16, 32, 56]              # lado de la imagen reducida (224 / 14, 7 y 4)
+
+clasificadores:                         # la misma grilla de la referencia
+  logistica: [100, 10, 1.0, 0.1, 0.01]
+  knn: [1, 3, 5, 7, 9]
+
+permutaciones: 20
+comparacion_swinney: reports/protocolo_B_swinney/prueba_por_captura.csv
+reportes: reports/protocolo_B_sin_vgg

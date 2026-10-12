@@ -1,0 +1,88 @@
+{
+  "pregunta": "¿La exactitud de la referencia de Swinney viene de la VGG16 o del espectrograma de 80 ms?",
+  "variante_elegida": {
+    "representacion": "espectrograma",
+    "resolucion_px": 32,
+    "rasgos": 1024,
+    "clasificador": "logistica",
+    "hiperparametro": 100.0,
+    "f1_validacion": 0.6772777847416295
+  },
+  "clases": [
+    "mavicAir2",
+    "mavicAir2s",
+    "mini4PRO"
+  ],
+  "prueba_por_segmento": {
+    "accuracy": 0.7507002801120448,
+    "precision_macro": 0.7555683856065061,
+    "recall_macro": 0.7526143790849673,
+    "f1_macro": 0.7470097014071858,
+    "accuracy_IC95": [
+      0.648,
+      0.847
+    ],
+    "f1_IC95": [
+      0.632,
+      0.842
+    ],
+    "segmentos": 714
+  },
+  "prueba_por_captura": {
+    "accuracy": 0.8095238095238095,
+    "precision_macro": 0.8111111111111112,
+    "recall_macro": 0.811111111111111,
+    "f1_macro": 0.8049382716049381,
+    "accuracy_IC95": [
+      0.69,
+      0.929
+    ],
+    "f1_IC95": [
+      0.669,
+      0.921
+    ],
+    "capturas": 42
+  },
+  "matriz_confusion_por_captura": [
+    [
+      14,
+      1,
+      0
+    ],
+    [
+      0,
+      10,
+      2
+    ],
+    [
+      1,
+      4,
+      10
+    ]
+  ],
+  "accuracy_por_captura": {
+    "sin_vgg": 0.8095238095238095,
+    "swinney": 0.9285714285714286,
+    "n0": 0.8095238095238095
+  },
+  "mcnemar_sin_vgg_vs_swinney": {
+    "solo_acierta_a": 2,
+    "solo_acierta_b": 7,
+    "p_valor": 0.1796875
+  },
+  "mcnemar_sin_vgg_vs_n0": {
+    "solo_acierta_a": 4,
+    "solo_acierta_b": 4,
+    "p_valor": 1.0
+  },
+  "permutacion_por_unidad": {
+    "permutaciones": 20,
+    "accuracy_por_captura_media": 0.35238095238095235,
+    "accuracy_por_captura_rango": [
+      0.11904761904761904,
+      0.6428571428571429
+    ]
+  },
+  "ms_clasificador_por_segmento_en_lote": 0.005352240889294057,
+  "nota": "Los píxeles salen de las imágenes de Matplotlib de la referencia; un despliegue calcularía el espectrograma reducido directamente, sin dibujarlo."
+}
