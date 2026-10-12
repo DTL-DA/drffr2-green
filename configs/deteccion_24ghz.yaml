@@ -1,0 +1,32 @@
+# Detección dron / no dron en la banda de 2,4 GHz (interior, con Wi-Fi): el escenario realista de interferencia.
+# Prioridad operativa del proyecto: detectar la amenaza a tiempo. Partición aprobada el 11 de octubre de 2026.
+nombre: deteccion_24ghz
+semilla: 42
+
+datos:
+  raiz: ${DRFFR2_DATA}
+  positivos: dataset6-wifi_mixed                        # dron mezclado con Wi-Fi: 18 unidades x 4 condiciones
+  negativo: dataset7-environment/indoor_environment.mat  # ambiente interior en la banda del Wi-Fi, sin dron (1,4 s)
+  frecuencia_central_hz: 2437000000
+
+cortes:
+  muestras_por_corte: 100000          # 1 ms a 100 MS/s
+  positivos_tramos_por_archivo: 2     # tramos continuos para medir el tiempo hasta detectar
+  positivos_cortes_por_tramo: 100     # 100 ms seguidos por tramo
+  negativos_fracciones: {entrenamiento: 0.6, validacion: 0.2, prueba: 0.2}   # bloques de tiempo continuos
+  negativos_margen_cortes: 10         # 10 ms descartados entre bloques para que cortes vecinos no queden a ambos lados
+
+particion_positivos:                  # por unidad física; la prueba solo tiene unidades y un modelo nunca vistos
+  validacion: [mavicAir2_3, mavicAir2s_3, mini4PRO_3]
+  prueba: [mavicAir2_4, mavicAir2s_4, mini4PRO_4, mini3pro_2, mini5PRO_1]
+  modelo_nunca_visto: mini5PRO        # su única unidad está en prueba
+  # entrenamiento: el resto (mavic3_1, mavic3C_1, mavic3S_1, mavicAir2_1-2, mavicAir2s_1-2, mini3pro_1, mini4PRO_1-2)
+
+espectrograma:
+  subcarpeta: deteccion_24ghz
+  tam_bloque: 1024
+  nfft: 128
+
+evaluacion:
+  tasa_falsas_alarmas_objetivo: 0.01  # el umbral se fija en validación y se aplica una sola vez a la prueba
+  acumulacion_cortes: [1, 5, 10, 25, 50, 100]    # decisiones sobre K ms seguidos (tiempo hasta detectar)

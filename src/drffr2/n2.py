@@ -51,17 +51,21 @@ def predecir(modelo, X, mu, sd, por_corte, lote=512):
                            for i in range(0, len(X), lote)])
 
 
+COLUMNA = {"estado": "estado", "modelo": "modelo", "deteccion": "clase"}
+
+
 def correr(dir_espectro, tarea, dir_reportes, dir_rapida, epocas=30, lote=128, lr=1e-3, semilla=42, hilos=8,
-           ancho=8, paciencia=4, por_corte=None):
+           ancho=8, paciencia=4, por_corte=None, pesos_balanceados=None):
     torch.set_num_threads(hilos)
     torch.manual_seed(semilla)
     dir_espectro, dir_reportes = Path(dir_espectro), Path(dir_reportes)
     manifiesto = pd.read_csv(dir_espectro / "manifiesto_cortes.csv")
-    etiqueta = manifiesto["estado" if tarea == "estado" else "modelo"]
+    etiqueta = manifiesto[COLUMNA[tarea]]
     clases = sorted(etiqueta.unique(), key=(lambda s: int(s[1:])) if tarea == "estado" else str)
     y = etiqueta.map({c: i for i, c in enumerate(clases)}).to_numpy()
     particion = manifiesto["particion"].to_numpy()
-    por_corte = (tarea == "modelo") if por_corte is None else por_corte
+    por_corte = (tarea != "estado") if por_corte is None else por_corte    # el estado usa el nivel absoluto
+    pesos_balanceados = (tarea == "deteccion") if pesos_balanceados is None else pesos_balanceados
     destinos = consolidar_ventanas(dir_espectro, manifiesto, dir_rapida)
     datos = {p: {"X": np.load(destinos[p], mmap_mode="r"), "y": y[particion == p]} for p in PARTICIONES}
     ent = datos["entrenamiento"]
@@ -75,7 +79,11 @@ def correr(dir_espectro, tarea, dir_reportes, dir_rapida, epocas=30, lote=128, l
     n_parametros = sum(p.numel() for p in modelo.parameters())
     optimizador = torch.optim.AdamW(modelo.parameters(), lr=lr, weight_decay=1e-4)
     programador = torch.optim.lr_scheduler.CosineAnnealingLR(optimizador, T_max=epocas)
-    perdida = nn.CrossEntropyLoss()
+    pesos = None
+    if pesos_balanceados:    # clases desbalanceadas (en detección hay muchos más cortes con dron que sin dron)
+        conteo = np.bincount(ent["y"], minlength=len(clases))
+        pesos = torch.tensor(len(ent["y"]) / (len(clases) * np.maximum(conteo, 1)), dtype=torch.float32)
+    perdida = nn.CrossEntropyLoss(weight=pesos)
     carpeta_modelos = dir_espectro / "modelos"
     carpeta_modelos.mkdir(exist_ok=True)
     mejor_pt = carpeta_modelos / f"n2_{tarea}_ancho{ancho}.pt"
@@ -110,8 +118,12 @@ def correr(dir_espectro, tarea, dir_reportes, dir_rapida, epocas=30, lote=128, l
     modelo.load_state_dict(torch.load(mejor_pt))
     v, pr = datos["validacion"], datos["prueba"]
     m_val = metricas(predecir(modelo, v["X"], mu, sd, por_corte), v["y"], clases)
+    logits_val = predecir(modelo, v["X"], mu, sd, por_corte)
     logits = predecir(modelo, pr["X"], mu, sd, por_corte)
     m_pru = metricas(logits, pr["y"], clases)
+    for nombre_p, lg in (("validacion", logits_val), ("prueba", logits)):    # para la evaluación de detección
+        np.save(carpeta_modelos / f"n2_{tarea}_ancho{ancho}_proba_{nombre_p}.npy",
+                torch.softmax(torch.from_numpy(lg), dim=1).numpy().astype(np.float32))
     print(f"Mejor época por validación (F1 {m_val['f1_macro']:.4f}).\nPRUEBA ({len(pr['y'])} cortes): accuracy "
           f"{m_pru['accuracy']:.4f}, F1 macro {m_pru['f1_macro']:.4f}, recall mínimo {m_pru['recall_minimo']:.4f}",
           flush=True)
@@ -119,7 +131,7 @@ def correr(dir_espectro, tarea, dir_reportes, dir_rapida, epocas=30, lote=128, l
     nombre = f"n2_{tarea}_ancho{ancho}"
     (dir_reportes / f"{nombre}.json").write_text(json.dumps(
         {"tarea": tarea, "clases": clases, "parametros": n_parametros, "ancho": ancho, "normalizacion_por_corte":
-         por_corte, "mu": mu, "sd": sd, "epocas_entrenadas": len(historia), "paciencia": paciencia, "lote": lote,
+         por_corte, "pesos_balanceados": bool(pesos_balanceados), "mu": mu, "sd": sd, "epocas_entrenadas": len(historia), "paciencia": paciencia, "lote": lote,
          "lr": lr, "semilla": semilla, "segundos_entrenamiento": sum(h["segundos"] for h in historia),
          "historia": historia, "validacion": m_val, "prueba": m_pru}, indent=2, ensure_ascii=False), encoding="utf-8")
     pd.DataFrame(confusion_matrix(pr["y"], logits.argmax(1), normalize="true"), index=clases, columns=clases).round(
@@ -129,7 +141,7 @@ def correr(dir_espectro, tarea, dir_reportes, dir_rapida, epocas=30, lote=128, l
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description="Entrena y evalúa N2 (CNN 2D diminuta sobre el espectrograma de 1 ms)")
-    ap.add_argument("--tarea", choices=["estado", "modelo"], default="estado")
+    ap.add_argument("--tarea", choices=["estado", "modelo", "deteccion"], default="estado")
     ap.add_argument("--config", default="configs/protocolo_A.yaml")
     ap.add_argument("--reportes", default=None)
     ap.add_argument("--dir-rapida", required=True, help="carpeta en un disco rápido para los espectrogramas consolidados")
