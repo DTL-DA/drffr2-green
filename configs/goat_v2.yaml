@@ -1,0 +1,61 @@
+# GOAT v2: ¿cuál es la configuración de rasgos MÁS BARATA que no pierde exactitud frente a N0? (protocolo B)
+# Replantea la v1 (reports/goat_green): (1) exactitud POR CAPTURA, la unidad de decisión; (2) el MISMO tiempo de
+# observación en todas las configuraciones; (3) sin factores anidados (las bandas van dentro de los niveles del espectro);
+# (4) sin factores sin efecto en la v1 (SNR 0 %, árboles 5 %), que quedan fijos; (5) el costo NO se experimenta: se calcula
+# exacto con la tabla medida, y la decisión es una restricción (mínimo costo con exactitud tolerada), no pesos
+# arbitrarios; (6) GOAT (L9) se contrasta con la búsqueda exhaustiva para medir si acierta y cuánto ahorra.
+# La prueba ya se usó una vez en la v1 (N0 y la corrida 13): la evaluación final de la v2 es su segundo uso.
+nombre: goat_v2
+semilla: 42
+
+datos:
+  raiz: ${DRFFR2_DATA}
+  subconjunto: dataset3-single_drone_hover
+  particion: data/manifests/particion_por_unidad.csv
+
+extraccion:
+  longitudes: [1024, 4096, 16384]
+  bandas: [64, 128]
+  procesos: 3
+  presupuesto_muestras: 3276800   # por decisión: 200 x 16 384 = 800 x 4 096 = 3 200 x 1 024 (lo que observa N0)
+
+cache:
+  subcarpeta: goat_v2
+
+factores:                         # niveles 1, 2, 3 en el orden de la lista
+  A_longitud: [1024, 4096, 16384]
+  B_cumulantes: [ninguno, C42, los_6]
+  C_amplitud: [ninguno, papr_curtosis, los_3]
+  D_espectro: [planitud_entropia_64, ninguno, los_4_128]   # "ninguno" en el nivel 2: ninguna corrida del L9 queda sin rasgos
+fijos: {snr: no, arboles: 200}
+
+boosting:                         # hiperparámetros de N0
+  learning_rate: 0.1
+  max_leaf_nodes: 7
+  min_samples_leaf: 100
+  l2_regularization: 0.0
+  max_features: 0.5
+  early_stopping: false
+
+respuesta: f1_macro_por_captura_fuera_de_pliegue   # 79 capturas de entrenamiento, decisión = promedio de log-probabilidades
+costo: ms_por_decision_calculado                   # rasgos (tabla medida) + modelo, por el número de ventanas de la decisión
+
+decision:
+  tolerancia_f1: 0.02             # ~1,6 capturas de 79
+  regla: >
+    Candidata = la configuración de menor costo por decisión cuyo F1 por captura fuera de pliegue sea al menos el de N0
+    menos la tolerancia. GOAT: el L9 predice (modelo aditivo) el F1 de las 81 combinaciones; se confirman, en orden de
+    costo, hasta 3 candidatas predichas; la primera que cumpla es la elección de GOAT. Exhaustiva: se evalúan todas las
+    combinaciones con rasgos; la más barata que cumpla es la verdad de referencia. Si GOAT y la exhaustiva difieren, se
+    despliega la de la exhaustiva. Si ninguna cumple, N0 se mantiene.
+  confirmaciones_max: 3
+
+pliegues:                         # los tres pliegues por unidad del cuaderno GOAT (semilla 42)
+  0: [mavicAir2_4, mavicAir2_6, mavicAir2_8, mavicAir2s_2, mini4PRO_2]
+  1: [mavicAir2_2, mavicAir2_5, mavicAir2s_1, mini4PRO_5]
+  2: [mavicAir2_3, mavicAir2s_5, mavicAir2s_6, mavicAir2s_7, mini4PRO_3]
+
+costo_por_grupo: reports/goat_green/costo_por_grupo.csv
+comparacion:
+  swinney_por_captura: reports/protocolo_B_swinney/prueba_por_captura.csv
+reportes: reports/goat_v2

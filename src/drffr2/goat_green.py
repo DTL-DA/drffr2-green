@@ -49,15 +49,21 @@ def _rasgos_captura(tarea):
     """Rasgos de una captura para cada longitud: SNR + 9 de tiempo, y los 4 espectrales para cada número de bandas."""
     from drffr2.predecir import leer_captura, ventanas_con_rafaga
 
-    ruta, semilla, p, longitudes, bandas = tarea
+    ruta, semilla, p, longitudes, bandas, max_por_L = tarea
     iq = leer_captura(ruta, p["bloques_por_captura"], p["muestras_por_bloque"])
     salida = {}
     for L in longitudes:
-        x, snr, _, _ = ventanas_con_rafaga(iq, {**p, "muestras_por_ventana": L}, semilla)
+        x, snr, _, _ = ventanas_con_rafaga(iq, {**p, "muestras_por_ventana": L, "max_ventanas": max_por_L[L]}, semilla)
         z = rasgos.normalizar(np.stack([x.real, x.imag], axis=1))
         salida[L] = {"tiempo": np.column_stack([snr, rasgos.rasgos_tiempo(z)]).astype(np.float32),
                      **{f"esp{b}": rasgos.rasgos_espectrales(z, p["fs_hz"], b).astype(np.float32) for b in bandas}}
     return salida
+
+
+def ventanas_por_decision(cfg, L, por_defecto=200) -> int:
+    """Ventanas por captura: el presupuesto de observación dividido por la longitud (v2) o 200 para todas (v1)."""
+    presupuesto = cfg["extraccion"].get("presupuesto_muestras")
+    return int(presupuesto // L) if presupuesto else int(por_defecto)
 
 
 def extraer(cfg, procesos=None):
@@ -70,7 +76,9 @@ def extraer(cfg, procesos=None):
     destino.mkdir(parents=True, exist_ok=True)
     p = cargar_n0()[1]["preprocesamiento"]
     longitudes, bandas = cfg["extraccion"]["longitudes"], cfg["extraccion"]["bandas"]
-    tareas = [(str(raiz / a), cfg["semilla"] + k, p, longitudes, bandas) for k, a in enumerate(manifiesto["archivo"])]
+    max_por_L = {L: ventanas_por_decision(cfg, L, p["max_ventanas"]) for L in longitudes}
+    tareas = [(str(raiz / a), cfg["semilla"] + k, p, longitudes, bandas, max_por_L)
+              for k, a in enumerate(manifiesto["archivo"])]
     t0, res = time.perf_counter(), []
     with ProcessPoolExecutor(max_workers=procesos or cfg["extraccion"]["procesos"]) as ex:
         for k, r in enumerate(ex.map(_rasgos_captura, tareas)):      # map conserva el orden del manifiesto
@@ -233,8 +241,15 @@ def boosting(cfg, arboles):
 
 
 def evaluar_validacion(cfg, cache, meta, config, tabla_costo, clases) -> dict:
-    """F1 por ventana y costo por ventana en cada pliegue por unidad (solo entrenamiento)."""
+    """F1 y costo en cada pliegue por unidad (solo entrenamiento). La exactitud se mide por ventana (v1) o por captura
+    (v2, promedio de log-probabilidades); el costo, por ventana (v1) o por decisión con el presupuesto de observación."""
     from sklearn.metrics import f1_score
+
+    from drffr2.referencia_swinney import proba_por_captura
+
+    por_captura = cfg["respuestas"]["exactitud"].get("unidad") == "captura"
+    n_dec = (ventanas_por_decision(cfg, config["B_longitud"])
+             if cfg["respuestas"]["costo"].get("unidad") == "decision" else 1)
 
     m = meta[config["B_longitud"]]
     X, y = matriz(cache, config), m["modelo"].map({c: i for i, c in enumerate(clases)}).to_numpy()
@@ -246,10 +261,16 @@ def evaluar_validacion(cfg, cache, meta, config, tabla_costo, clases) -> dict:
         t0 = time.perf_counter()
         modelo = boosting(cfg, config["G_arboles"]).fit(X[tr], y[tr])
         entrenamiento += time.perf_counter() - t0
-        f1s.append(float(f1_score(y[va], modelo.predict(X[va]), average="macro")))
+        if por_captura:
+            arch = m.loc[va, "archivo"].to_numpy()
+            capturas, P = proba_por_captura(modelo.predict_proba(X[va]), arch)
+            y_cap = np.array([y[va][arch == a][0] for a in capturas])
+            f1s.append(float(f1_score(y_cap, P.argmax(1), average="macro")))
+        else:
+            f1s.append(float(f1_score(y[va], modelo.predict(X[va]), average="macro")))
         ms_modelo = 1000 * min(_cronometrar(lambda: modelo.predict_proba(X[va]), 1) for _ in range(3)) / va.sum()
-        costos.append(ms_rasgos + ms_modelo)
-    return {"f1": f1s, "costo_ms": costos, "ms_rasgos": ms_rasgos, "rasgos": X.shape[1],
+        costos.append((ms_rasgos + ms_modelo) * n_dec)
+    return {"f1": f1s, "costo_ms": costos, "ms_rasgos": ms_rasgos, "rasgos": X.shape[1], "ventanas_por_decision": n_dec,
             "s_entrenamiento": entrenamiento,
             "sn_exactitud": float(-10 * np.log10(np.mean(1 / np.square(f1s)))),
             "sn_costo": float(-10 * np.log10(np.mean(np.square(costos))))}
@@ -285,7 +306,8 @@ def prediccion_aditiva(tabla, config, respuesta) -> float:
 
 def disenar(cfg):
     salida = RAIZ / cfg["reportes"]
-    tabla_costo = pd.read_csv(salida / "costo_por_grupo.csv")
+    salida.mkdir(parents=True, exist_ok=True)
+    tabla_costo = pd.read_csv(RAIZ / cfg.get("costo_por_grupo", Path(cfg["reportes"]) / "costo_por_grupo.csv"))
     cache, meta = cargar_cache(cfg)
     clases = sorted(meta[16384]["modelo"].dropna().unique())
     factores = list(cfg["factores"])
@@ -295,8 +317,8 @@ def disenar(cfg):
         filas.append({"corrida": k, **config, "vacia": L18[k - 1, 7], **{f"f1_p{i}": v for i, v in enumerate(r["f1"])},
                       "f1_medio": float(np.mean(r["f1"])), "costo_ms_medio": float(np.mean(r["costo_ms"])),
                       **{c: r[c] for c in ("ms_rasgos", "rasgos", "s_entrenamiento", "sn_exactitud", "sn_costo")}})
-        print(f"corrida {k:>2}: {r['rasgos']:>2} rasgos | F1 {np.mean(r['f1']):.3f} | {np.mean(r['costo_ms']):.3f} ms "
-              f"por ventana", flush=True)
+        print(f"corrida {k:>2}: {r['rasgos']:>2} rasgos | F1 {np.mean(r['f1']):.3f} | costo {np.mean(r['costo_ms']):.3f} ms",
+              flush=True)
     tabla = pd.DataFrame(filas)
     minmax = [(tabla["sn_exactitud"].min(), tabla["sn_exactitud"].max()), (tabla["sn_costo"].min(), tabla["sn_costo"].max())]
     tabla["gra_exactitud"], tabla["gra_costo"], tabla["grado"] = grado_relacional(
@@ -356,7 +378,7 @@ def prueba(cfg):
 
     salida = RAIZ / cfg["reportes"]
     resumen = json.loads((salida / "resumen_diseno.json").read_text(encoding="utf-8"))
-    tabla_costo = pd.read_csv(salida / "costo_por_grupo.csv")
+    tabla_costo = pd.read_csv(RAIZ / cfg.get("costo_por_grupo", Path(cfg["reportes"]) / "costo_por_grupo.csv"))
     cache, meta = cargar_cache(cfg)
     clases = sorted(meta[16384]["modelo"].dropna().unique())
     modelos = {"N0": CONFIG_N0, "elegido": resumen["decision"]["elegido"]}
