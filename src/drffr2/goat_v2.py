@@ -247,13 +247,79 @@ def prueba(cfg):
     return res
 
 
+def exportar(cfg, nombre="goat3_boosting"):
+    """Entrena la configuración desplegada con las 14 unidades de entrenamiento y la guarda en models/ con sus
+    metadatos y su huella SHA-256 (el mismo modelo que evaluó `prueba`)."""
+    import hashlib
+
+    import joblib
+
+    from drffr2.predecir import cargar_n0
+
+    resumen = json.loads((RAIZ / cfg["reportes"] / "resumen.json").read_text(encoding="utf-8"))
+    res_prueba = json.loads((RAIZ / cfg["reportes"] / "prueba.json").read_text(encoding="utf-8"))
+    c = resumen["exhaustiva"]["eleccion"]
+    if ESPECTRO[c["D_espectro"]][0]:
+        raise ValueError("La exportación supone una configuración sin rasgos espectrales")
+    cache, meta = gg.cargar_cache(cfg)
+    L = int(c["A_longitud"])
+    m = meta[L]
+    clases = sorted(m["modelo"].dropna().unique())
+    ent = (m["particion"] == "entrenamiento").to_numpy()
+    y = m["modelo"].map({k: i for i, k in enumerate(clases)}).to_numpy()
+    modelo = gg.boosting(cfg, cfg["fijos"]["arboles"]).fit(matriz(cache, c)[ent], y[ent])
+    nombres = [gg.TIEMPO[i] for i in AMPLITUD[c["C_amplitud"]] + CUMULANTES[c["B_cumulantes"]]]
+    dir_modelos = RAIZ / "models"
+    ruta = dir_modelos / f"{nombre}.joblib"
+    joblib.dump(modelo, ruta)
+    pre = {**cargar_n0()[1]["preprocesamiento"], "muestras_por_ventana": L,
+           "max_ventanas": gg.ventanas_por_decision(cfg, L)}
+    pc = res_prueba["exhaustiva"]["por_captura"]
+    anidado = json.loads((RAIZ / "reports" / "goat_anidado" / "resumen.json").read_text(encoding="utf-8"))
+    fija = anidado["modelos"]["goat_v2_fija"]
+    metadatos = {
+        "modelo": ruta.name,
+        "descripcion": f"Identificación del modelo de dron con {len(nombres)} rasgos elegidos por GOAT v2 "
+                       "(gradient boosting); reemplaza a N0 en predecir",
+        "clases": clases, "rasgos": nombres, "preprocesamiento": pre,
+        "decision": "promedio de log-probabilidades de las ventanas con ráfaga de la captura",
+        "entrenamiento": "dataset3-single_drone_hover de DRFF-R2, 14 unidades (partición en data/manifests/particion_por_unidad.csv)",
+        "seleccion": "GOAT v2 (L9 y confirmación), la misma configuración que la búsqueda exhaustiva de 78 combinaciones "
+                     "(configs/goat_v2.yaml, reports/goat_v2/)",
+        "resultados": {"prueba_6_unidades_por_captura": pc["accuracy"],
+                       "nota_prueba": "segundo uso de la prueba (la v1 de GOAT ya la había usado)",
+                       "validacion_anidada_20_drones_por_captura": fija["accuracy"],
+                       "validacion_anidada_IC95": fija["accuracy_IC95"],
+                       "costo_ms_por_decision": resumen["exhaustiva"]["resultado"]["costo_ms_decision"],
+                       "costo_ms_por_decision_N0": resumen["n0"]["costo_ms_decision"]},
+        "referencia_prueba": {"accuracy": pc["accuracy"], "f1_macro": pc["f1_macro"], "fuente": "reports/goat_v2/prueba.json"},
+        "reporte_verificacion": "reports/goat_v2/verificacion_predecir.json",
+        "limitaciones": [
+            "Solo distingue mavicAir2, mavicAir2s y mini4PRO; cualquier otro dron se asigna igual a uno de los tres "
+            "(conjunto cerrado).",
+            f"mini4PRO es la clase débil ({100 * fija['accuracy_por_modelo']['mini4PRO']:.0f} % por captura en la "
+            "validación anidada con los 20 drones).",
+            "Supone que hay un dron transmitiendo: no es un detector.",
+            "Entrenado con drones en vuelo estacionario (hover) a 5,745 GHz.",
+        ],
+    }
+    (dir_modelos / f"{nombre}.json").write_text(json.dumps(metadatos, indent=2, ensure_ascii=False) + "\n",
+                                                encoding="utf-8")
+    sumas = dir_modelos / "SHA256SUMS"
+    lineas = [l for l in sumas.read_text(encoding="utf-8").splitlines() if l.strip() and ruta.name not in l]
+    lineas.append(f"{hashlib.sha256(ruta.read_bytes()).hexdigest()} *models/{ruta.name}")
+    sumas.write_text("\n".join(lineas) + "\n", encoding="utf-8")
+    print(f"{ruta.name}: {len(nombres)} rasgos {nombres}, {ruta.stat().st_size / 1024:.0f} KB")
+    return metadatos
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description="GOAT v2: configuración más barata que conserva la exactitud de N0")
-    ap.add_argument("paso", choices=["disenar", "prueba"])
+    ap.add_argument("paso", choices=["disenar", "prueba", "exportar"])
     ap.add_argument("--config", default="configs/goat_v2.yaml")
     a = ap.parse_args(argv)
     cfg = cargar_config(RAIZ / a.config)
-    disenar(cfg) if a.paso == "disenar" else prueba(cfg)
+    {"disenar": disenar, "prueba": prueba, "exportar": exportar}[a.paso](cfg)
 
 
 if __name__ == "__main__":

@@ -14,7 +14,9 @@ Este trabajo se cataloga como una prueba de concepto con validación experimenta
 | Componente | Estado |
 |---|---|
 | **N0: identificación del modelo de dron** (14 rasgos y *gradient boosting*, afinado con GOAT; protocolo B, 3 modelos en hover) | **Hecho.** 67,0 % por ventana y 81,0 % por captura en 6 unidades no vistas |
-| **Inferencia `predecir(captura_iq)` y `python -m drffr2.predecir`** | **Hecho y verificado:** reproduce exactamente las 42 capturas de prueba de GOAT (`reports/protocolo_B_goat/verificacion_predecir.json`) |
+| **Modelo desplegado: 3 rasgos (PAPR, curtosis y C42) elegidos por GOAT v2** | **Hecho.** 78,6 % por captura en las 6 unidades de prueba y 77,9 % en la validación anidada sobre los 20 drones (N0: 81,0 % y 77,0 %), con 172 ms por decisión frente a 447 ms de N0 |
+| **Inferencia `predecir(captura_iq)` y `python -m drffr2.predecir`** | **Hecho y verificado** con los dos modelos: reproduce exactamente las 42 capturas de prueba (`reports/goat_v2/verificacion_predecir.json` y `reports/protocolo_B_goat/verificacion_predecir.json`) |
+| Referencia de Swinney y Woods (2022) sobre DRFF-R2 | Hecho: 92,9 % por captura en la prueba y 94,7 % en la validación anidada (`reports/protocolo_B_swinney/`, `reports/goat_anidado/`) |
 | Afinamiento con arreglos ortogonales de Taguchi (GOAT) | Hecho (`reports/protocolo_B_goat/`) |
 | Protocolo A (estado de vuelo, partición de los autores): N0, N1 y N2 | Hecho. Mejor: N2, 0,629 frente al ≈0,96 de los autores; con un dron fuera, N0 cae de 0,593 a 0,077 |
 | Detección dron / no dron, v1 (2,4 GHz, `configs/deteccion_24ghz.yaml`) | **Descartada:** no pasó las sondas de atajos (`reports/deteccion_24ghz/sondas_atajos_*.json`) |
@@ -27,12 +29,12 @@ Este trabajo se cataloga como una prueba de concepto con validación experimenta
 ## Identificar una captura
 
 ```
-python -m drffr2.predecir ruta/a/captura.mat
-# captura.mat: es un mavicAir2 con 98 % (mavicAir2 98 %, mavicAir2s 1 %, mini4PRO 1 %) | 200 ventanas con ráfaga, ...
+python -m drffr2.predecir ruta/a/captura.mat                    # modelo de 3 rasgos (por defecto)
+python -m drffr2.predecir ruta/a/captura.mat --modelo n0_boosting
 python -m drffr2.predecir --verificar     # reproduce las 42 capturas de prueba (requiere DRFFR2_DATA)
 ```
 
-Desde Python: `from drffr2.predecir import predecir` recibe un arreglo I/Q complejo a 100 MS/s y devuelve el modelo, su confianza, las probabilidades y datos para auditar la decisión. Antes de cargar el modelo se comprueba su huella SHA-256. Si no hay ráfagas, responde `sin_rafagas` en lugar de adivinar. Solo usa numpy, scipy, scikit-learn y h5py, así que corre en la imagen ligera para ARM64. **Limitaciones:** solo distingue mavicAir2, mavicAir2s y mini4PRO (cualquier otro dron se asigna igual a uno de los tres) y supone que hay un dron transmitiendo; no es un detector.
+Desde Python: `from drffr2.predecir import predecir` recibe un arreglo I/Q complejo a 100 MS/s y devuelve el modelo, su confianza, las probabilidades y datos para auditar la decisión. Antes de cargar el modelo se comprueba su huella SHA-256. Si no hay ráfagas, responde `sin_rafagas` en lugar de adivinar. Solo usa numpy, scipy, scikit-learn y h5py, así que corre en la imagen ligera para ARM64. Calcula solo los rasgos que pide el modelo (3 en el modelo por defecto). **Limitaciones:** solo distingue mavicAir2, mavicAir2s y mini4PRO (cualquier otro dron se asigna igual a uno de los tres) y supone que hay un dron transmitiendo; no es un detector.
 
 ## Datos
 

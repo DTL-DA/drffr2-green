@@ -1,9 +1,11 @@
 {
+  "modelo": "n0_boosting",
   "capturas": 42,
   "accuracy": 0.8095238095238095,
   "f1_macro": 0.7994135802469136,
-  "accuracy_cuaderno_goat": 0.8095238095238095,
-  "f1_macro_cuaderno_goat": 0.7994135802469136,
-  "segundos_medianos_por_captura": 0.9277116499943077,
-  "coincide_con_goat": true
+  "accuracy_referencia": 0.8095238095238095,
+  "f1_macro_referencia": 0.7994135802469136,
+  "fuente": "reports/protocolo_B_goat/metricas_prueba_por_captura.csv (cuaderno GOAT)",
+  "segundos_medianos_por_captura": 0.6243362500099465,
+  "coincide": true
 }

@@ -1,0 +1,51 @@
+{
+  "modelo": "goat3_boosting.joblib",
+  "descripcion": "Identificación del modelo de dron con 3 rasgos elegidos por GOAT v2 (gradient boosting); reemplaza a N0 en predecir",
+  "clases": [
+    "mavicAir2",
+    "mavicAir2s",
+    "mini4PRO"
+  ],
+  "rasgos": [
+    "papr_dB",
+    "curtosis_amplitud",
+    "C42"
+  ],
+  "preprocesamiento": {
+    "fs_hz": 100000000,
+    "bloques_por_captura": 32,
+    "muestras_por_bloque": 262144,
+    "muestras_por_ventana": 16384,
+    "muestras_ventana_piso": 1024,
+    "percentil_piso": 5,
+    "umbral_rafaga_db": 10,
+    "max_ventanas": 200,
+    "bandas_welch": 128
+  },
+  "decision": "promedio de log-probabilidades de las ventanas con ráfaga de la captura",
+  "entrenamiento": "dataset3-single_drone_hover de DRFF-R2, 14 unidades (partición en data/manifests/particion_por_unidad.csv)",
+  "seleccion": "GOAT v2 (L9 y confirmación), la misma configuración que la búsqueda exhaustiva de 78 combinaciones (configs/goat_v2.yaml, reports/goat_v2/)",
+  "resultados": {
+    "prueba_6_unidades_por_captura": 0.7857142857142857,
+    "nota_prueba": "segundo uso de la prueba (la v1 de GOAT ya la había usado)",
+    "validacion_anidada_20_drones_por_captura": 0.7787610619469026,
+    "validacion_anidada_IC95": [
+      0.606,
+      0.924
+    ],
+    "costo_ms_por_decision": 171.8540054831086,
+    "costo_ms_por_decision_N0": 447.2418780449614
+  },
+  "referencia_prueba": {
+    "accuracy": 0.7857142857142857,
+    "f1_macro": 0.7610407066052227,
+    "fuente": "reports/goat_v2/prueba.json"
+  },
+  "reporte_verificacion": "reports/goat_v2/verificacion_predecir.json",
+  "limitaciones": [
+    "Solo distingue mavicAir2, mavicAir2s y mini4PRO; cualquier otro dron se asigna igual a uno de los tres (conjunto cerrado).",
+    "mini4PRO es la clase débil (40 % por captura en la validación anidada con los 20 drones).",
+    "Supone que hay un dron transmitiendo: no es un detector.",
+    "Entrenado con drones en vuelo estacionario (hover) a 5,745 GHz."
+  ]
+}

@@ -58,3 +58,23 @@ def test_leer_captura_de_un_mat(tmp_path):
     assert leida.shape == (32 * 2 ** 18,) and leida.dtype == np.complex64
     assert np.array_equal(leida[:2 ** 18], iq[:2 ** 18])                  # el primer bloque empieza en la muestra 0
     assert pr.predecir_archivo(tmp_path / "c.mat")["estado"] == "ok"
+
+
+def test_modelo_por_defecto_es_el_de_3_rasgos_con_huella():
+    modelo, meta = pr.cargar_modelo()
+    assert pr.MODELO_POR_DEFECTO == "goat3_boosting" and meta["rasgos"] == ["papr_dB", "curtosis_amplitud", "C42"]
+    assert modelo.n_features_in_ == 3 and meta["clases"] == ["mavicAir2", "mavicAir2s", "mini4PRO"]
+
+
+def test_rasgos_por_nombre_son_los_mismos_de_n0():
+    from drffr2 import rasgos
+
+    iq = _captura_con_rafagas(np.random.default_rng(3))
+    _, meta_n0 = pr.cargar_n0()
+    v, snr, _, _ = pr.ventanas_con_rafaga(iq, meta_n0["preprocesamiento"], 42)
+    completo = np.column_stack([snr, rasgos.rasgos_escalares(np.stack([v.real, v.imag], axis=1).astype(np.float32))])
+    assert np.array_equal(pr.rasgos_modelo(v, snr, meta_n0), completo.astype(np.float32))      # N0 sin cambios
+    _, meta3 = pr.cargar_modelo()
+    nombres = ["snr_dB"] + rasgos.NOMBRES_RASGOS
+    columnas = [nombres.index(n) for n in meta3["rasgos"]]
+    assert np.array_equal(pr.rasgos_modelo(v, snr, meta3), completo[:, columnas].astype(np.float32))

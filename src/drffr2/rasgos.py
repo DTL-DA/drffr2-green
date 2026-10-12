@@ -41,16 +41,32 @@ def normalizar(ventanas) -> np.ndarray:
     return (xc / np.sqrt(np.mean(np.abs(xc) ** 2, axis=1, keepdims=True))).astype(np.complex128)
 
 
-def rasgos_tiempo(z) -> np.ndarray:
-    """Los 9 rasgos de tiempo (PAPR, curtosis, desbalance I/Q y 6 cumulantes) de señales de potencia unitaria."""
+def amplitud(z, con_desbalance=True) -> np.ndarray:
+    """PAPR, curtosis de la envolvente y, si se pide, desbalance I/Q de señales de potencia unitaria."""
     amp = np.abs(z)
     amp2 = amp * amp
     d = amp - amp.mean(axis=1, keepdims=True)
     d2 = d * d
     curtosis = (d2 * d2).mean(axis=1) / d2.mean(axis=1) ** 2 - 3     # igual a scipy.stats.kurtosis (Fisher, sesgada)
-    return np.column_stack([
-        10 * np.log10(amp2.max(axis=1) / amp2.mean(axis=1)), curtosis,
-        10 * np.log10(z.real.var(axis=1) / z.imag.var(axis=1)), cumulantes(z)])
+    columnas = [10 * np.log10(amp2.max(axis=1) / amp2.mean(axis=1)), curtosis]
+    if con_desbalance:
+        columnas.append(10 * np.log10(z.real.var(axis=1) / z.imag.var(axis=1)))
+    return np.column_stack(columnas)
+
+
+def c42(z) -> np.ndarray:
+    """Solo el cumulante C42 normalizado (las mismas operaciones que `cumulantes`, sin los otros cinco)."""
+    z = z - z.mean(axis=1, keepdims=True)
+    a2 = np.abs(z)
+    a2 = a2 * a2
+    c21 = a2.mean(axis=1)
+    m20 = (z * z).mean(axis=1)
+    return ((a2 * a2).mean(axis=1) - np.abs(m20) ** 2 - 2 * c21 ** 2).real / c21 ** 2
+
+
+def rasgos_tiempo(z) -> np.ndarray:
+    """Los 9 rasgos de tiempo (PAPR, curtosis, desbalance I/Q y 6 cumulantes) de señales de potencia unitaria."""
+    return np.column_stack([amplitud(z), cumulantes(z)])
 
 
 def rasgos_espectrales(z, fs=100e6, bandas=128) -> np.ndarray:
@@ -71,6 +87,20 @@ def rasgos_escalares(ventanas, fs=100e6, bandas=128) -> np.ndarray:
     """Calcula los 13 rasgos de cada ventana. `ventanas` tiene forma (n, 2, L) con I y Q; devuelve (n, 13) float32."""
     z = normalizar(ventanas)
     return np.column_stack([rasgos_tiempo(z), rasgos_espectrales(z, fs, bandas)]).astype(np.float32)
+
+
+def rasgos_por_nombre(z, nombres, fs=100e6, bandas=128) -> np.ndarray:
+    """Calcula solo los grupos de rasgos que piden `nombres` (sin la SNR) y los devuelve en ese orden."""
+    pedidos, valores = set(nombres), {}
+    if pedidos & set(NOMBRES_TIEMPO[:3]):
+        valores.update(zip(NOMBRES_TIEMPO[:3], amplitud(z, "desbalance_IQ_dB" in pedidos).T))
+    if pedidos & set(NOMBRES_TIEMPO[3:]) == {"C42"}:
+        valores["C42"] = c42(z)
+    elif pedidos & set(NOMBRES_TIEMPO[3:]):
+        valores.update(zip(NOMBRES_TIEMPO[3:], cumulantes(z).T))
+    if pedidos & set(NOMBRES_ESPECTRALES):
+        valores.update(zip(NOMBRES_ESPECTRALES, rasgos_espectrales(z, fs, bandas).T))
+    return np.column_stack([valores[n] for n in nombres])
 
 
 def potencia_dB(ventanas) -> np.ndarray:

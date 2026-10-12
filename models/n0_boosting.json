@@ -1,9 +1,27 @@
 {
   "modelo": "n0_boosting.joblib",
   "descripcion": "N0: identificación del modelo de dron (gradient boosting sobre 14 rasgos escalares), afinado con GOAT",
-  "clases": ["mavicAir2", "mavicAir2s", "mini4PRO"],
-  "rasgos": ["snr_dB", "papr_dB", "curtosis_amplitud", "desbalance_IQ_dB", "C20", "C40", "C41", "C42", "C60", "C63",
-             "centroide_MHz", "ancho_banda_99_MHz", "planitud", "entropia_espectral"],
+  "clases": [
+    "mavicAir2",
+    "mavicAir2s",
+    "mini4PRO"
+  ],
+  "rasgos": [
+    "snr_dB",
+    "papr_dB",
+    "curtosis_amplitud",
+    "desbalance_IQ_dB",
+    "C20",
+    "C40",
+    "C41",
+    "C42",
+    "C60",
+    "C63",
+    "centroide_MHz",
+    "ancho_banda_99_MHz",
+    "planitud",
+    "entropia_espectral"
+  ],
   "preprocesamiento": {
     "fs_hz": 100000000,
     "bloques_por_captura": 32,
@@ -17,10 +35,19 @@
   },
   "decision": "promedio de log-probabilidades de las ventanas con ráfaga de la captura",
   "entrenamiento": "dataset3-single_drone_hover de DRFF-R2, 14 unidades (partición en data/manifests/particion_por_unidad.csv)",
-  "resultados_prueba_6_unidades_no_vistas": {"accuracy_por_ventana": 0.670, "accuracy_por_captura": 0.810},
+  "resultados_prueba_6_unidades_no_vistas": {
+    "accuracy_por_ventana": 0.67,
+    "accuracy_por_captura": 0.81
+  },
   "limitaciones": [
     "Solo distingue mavicAir2, mavicAir2s y mini4PRO; cualquier otro dron se asigna igual a uno de los tres (conjunto cerrado; AUROC de conocido frente a desconocido cercano a 0,5).",
     "Supone que hay un dron transmitiendo: no es un detector.",
     "Entrenado con drones en vuelo estacionario (hover) a 5,745 GHz."
-  ]
+  ],
+  "referencia_prueba": {
+    "accuracy": 0.8095238095238095,
+    "f1_macro": 0.7994135802469136,
+    "fuente": "reports/protocolo_B_goat/metricas_prueba_por_captura.csv (cuaderno GOAT)"
+  },
+  "reporte_verificacion": "reports/protocolo_B_goat/verificacion_predecir.json"
 }

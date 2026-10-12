@@ -1,0 +1,11 @@
+{
+  "modelo": "goat3_boosting",
+  "capturas": 42,
+  "accuracy": 0.7857142857142857,
+  "f1_macro": 0.7610407066052227,
+  "accuracy_referencia": 0.7857142857142857,
+  "f1_macro_referencia": 0.7610407066052227,
+  "fuente": "reports/goat_v2/prueba.json",
+  "segundos_medianos_por_captura": 0.33887494998634793,
+  "coincide": true
+}
