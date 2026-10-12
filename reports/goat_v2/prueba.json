@@ -1,0 +1,49 @@
+{
+  "N0": {
+    "rasgos": 14,
+    "costo_ms_decision": 446.02270002360456,
+    "por_captura": {
+      "accuracy": 0.8095238095238095,
+      "precision_macro": 0.8163398692810456,
+      "recall_macro": 0.8111111111111112,
+      "f1_macro": 0.7994135802469136,
+      "accuracy_IC95": [
+        0.69,
+        0.929
+      ],
+      "f1_IC95": [
+        0.654,
+        0.905
+      ]
+    }
+  },
+  "exhaustiva": {
+    "rasgos": 3,
+    "costo_ms_decision": 170.39010001462884,
+    "por_captura": {
+      "accuracy": 0.7857142857142857,
+      "precision_macro": 0.8379772961816304,
+      "recall_macro": 0.7999999999999999,
+      "f1_macro": 0.7610407066052227,
+      "accuracy_IC95": [
+        0.667,
+        0.905
+      ],
+      "f1_IC95": [
+        0.617,
+        0.881
+      ]
+    }
+  },
+  "mcnemar_exhaustiva_vs_N0": {
+    "solo_acierta_a": 5,
+    "solo_acierta_b": 6,
+    "p_valor": 1.0
+  },
+  "mcnemar_exhaustiva_vs_swinney": {
+    "solo_acierta_a": 3,
+    "solo_acierta_b": 9,
+    "p_valor": 0.14599609375
+  },
+  "nota": "Segundo uso de la prueba: la v1 ya evaluó en ella a N0 y a su corrida 13."
+}
