@@ -30,6 +30,14 @@ def test_agregar_bloques_completos_dentro_de_cada_tramo():
     assert len(a7) == 6 * 2                           # solo bloques completos
 
 
+def test_ventanas_deslizantes_dan_mas_decisiones():
+    m = _manifiesto()
+    v = m[m.particion == "validacion"]
+    assert len(de.agregar(np.zeros(len(v)), v, 5, paso=1)) == 6 * (20 - 5 + 1)
+    a = de.agregar(np.arange(len(v), dtype=float), v, 20, paso=1)
+    assert len(a) == 6 and a.groupby("tramo").size().eq(1).all()
+
+
 def test_detector_que_separa_bien():
     m = _manifiesto()
     rng = np.random.default_rng(0)

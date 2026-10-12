@@ -32,21 +32,33 @@ def umbral_por_falsas_alarmas(puntajes_negativos, objetivo) -> float:
     return float(s[min(k, len(s) - 1)])
 
 
-def agregar(puntajes, manifiesto, K) -> pd.DataFrame:
-    """Promedia el puntaje de bloques completos de K cortes consecutivos dentro de cada tramo continuo."""
+def agregar(puntajes, manifiesto, K, paso=None) -> pd.DataFrame:
+    """Promedia el puntaje de ventanas completas de K cortes consecutivos dentro de cada tramo continuo.
+
+    Con `paso` = K (por defecto) las ventanas no se solapan; con `paso` = 1 se deslizan de a un corte, lo que da
+    muchas más decisiones para estimar la tasa de falsas alarmas cuando el registro sin dron es corto. Las ventanas
+    deslizantes quedan correlacionadas, y así debe declararse.
+    """
+    paso = paso or K
     m = manifiesto.reset_index(drop=True).assign(puntaje=np.asarray(puntajes, dtype=np.float64))
-    m = m.sort_values(["tramo", "indice_corte"])
-    m["bloque"] = m.groupby("tramo").cumcount() // K
-    m = m[m.groupby(["tramo", "bloque"])["puntaje"].transform("size") == K]
-    return m.groupby(["tramo", "bloque"], sort=False).agg(puntaje=("puntaje", "mean"), clase=("clase", "first"),
-                                                          unidad=("unidad", "first")).reset_index()
+    partes = []
+    for tramo, g in m.sort_values(["tramo", "indice_corte"]).groupby("tramo", sort=False):
+        s = g["puntaje"].to_numpy()
+        if len(s) < K:
+            continue
+        acumulado = np.concatenate([[0.0], np.cumsum(s)])
+        inicios = np.arange(0, len(s) - K + 1, paso)
+        partes.append(pd.DataFrame({"tramo": tramo, "inicio": inicios,
+                                    "puntaje": (acumulado[inicios + K] - acumulado[inicios]) / K,
+                                    "clase": g["clase"].iloc[0], "unidad": g["unidad"].iloc[0]}))
+    return pd.concat(partes, ignore_index=True)
 
 
-def evaluar(puntajes, manifiesto, objetivo, acumulaciones):
+def evaluar(puntajes, manifiesto, objetivo, acumulaciones, paso=None):
     val, pru = (manifiesto["particion"] == "validacion").to_numpy(), (manifiesto["particion"] == "prueba").to_numpy()
     filas, por_unidad = [], {}
     for K in acumulaciones:
-        v, p = agregar(puntajes[val], manifiesto[val], K), agregar(puntajes[pru], manifiesto[pru], K)
+        v, p = agregar(puntajes[val], manifiesto[val], K, paso), agregar(puntajes[pru], manifiesto[pru], K, paso)
         umbral = umbral_por_falsas_alarmas(v.loc[v.clase == "no_dron", "puntaje"], objetivo)
         alarma = p["puntaje"] > umbral
         dron = p["clase"] == "dron"
@@ -79,11 +91,14 @@ def main(argv=None):
     ev = cfg["evaluacion"]
     resumen = {"objetivo_falsas_alarmas": ev["tasa_falsas_alarmas_objetivo"], "detectores": {}}
     for nombre, puntajes in detectores.items():
-        filas, por_unidad = evaluar(puntajes, manifiesto, ev["tasa_falsas_alarmas_objetivo"], ev["acumulacion_cortes"])
-        resumen["detectores"][nombre] = {"por_K": filas, "deteccion_por_unidad": por_unidad}
-        print(f"\n== {nombre}")
-        print(pd.DataFrame(filas)[["K_ms", "pd_prueba", "pfa_prueba", "pfa_validacion", "auc_prueba",
-                                   "decisiones_con_dron", "decisiones_sin_dron"]].round(4).to_string(index=False))
+        resumen["detectores"][nombre] = {}
+        for modo, paso in (("bloques", None), ("deslizante", 1)):
+            filas, por_unidad = evaluar(puntajes, manifiesto, ev["tasa_falsas_alarmas_objetivo"],
+                                        ev["acumulacion_cortes"], paso)
+            resumen["detectores"][nombre][modo] = {"por_K": filas, "deteccion_por_unidad": por_unidad}
+            print(f"\n== {nombre} | ventanas {modo}")
+            print(pd.DataFrame(filas)[["K_ms", "pd_prueba", "pfa_prueba", "pfa_validacion", "auc_prueba",
+                                       "decisiones_con_dron", "decisiones_sin_dron"]].round(4).to_string(index=False))
         print("detección por unidad de prueba con K = 1:", por_unidad[ev["acumulacion_cortes"][0]], flush=True)
     destino.mkdir(parents=True, exist_ok=True)
     (destino / f"deteccion_energia_vs_{a.modelo}.json").write_text(json.dumps(resumen, indent=2, ensure_ascii=False),
