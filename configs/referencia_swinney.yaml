@@ -1,0 +1,52 @@
+# Referencia de comparación: el MÉTODO de Swinney y Woods (2022) replicado sobre DRFF-R2 (protocolo B)
+# Swinney, C. J. y Woods, J. C. (2022). Low-Cost Raspberry-Pi-Based UAS Detection and Classification System Using
+# Machine Learning. Aerospace, 9, 738. https://doi.org/10.3390/aerospace9120738
+# Sus cifras (100 % y 99,3 %) no se comparan: otro conjunto (DroneDetect), otra banda y una partición no declarada.
+nombre: referencia_swinney
+semilla: 42
+
+datos:
+  raiz: ${DRFFR2_DATA}
+  subconjunto: dataset3-single_drone_hover
+  particion: data/manifests/particion_por_unidad.csv   # las mismas 14 unidades de entrenamiento y 6 de prueba de N0
+
+segmento:                     # del artículo: grabaciones partidas en muestras de 80 ms
+  fs_hz: 100000000
+  duracion_s: 0.08            # 8 000 000 muestras; 17 segmentos contiguos por captura de 1,4 s
+  combinar_iq: suma           # "the real and imaginary parts of the signal were added together"
+
+espectro:                     # del artículo: FFT de 1024, ventana Hanning y traslape de 120, con Matplotlib
+  nfft: 1024
+  traslape: 120
+
+imagen:
+  pixeles: 224
+  ejes: false                 # adaptación declarada: sin ejes ni títulos (sus figuras los muestran)
+
+extractor:
+  red: vgg16
+  pesos: IMAGENET1K_V1        # torchvision; el artículo usa la misma arquitectura y pesos de ImageNet
+  salida: ultima_capa_pooling # 512 x 7 x 7 = 25 088 rasgos
+
+clasificadores:
+  logistica: [100, 10, 1.0, 0.1, 0.01]   # valores de C del artículo
+  knn: [1, 3, 5, 7, 9]                   # el artículo no da la grilla de vecinos
+
+validacion:                   # adaptación declarada: el artículo usa validación cruzada sin grupos
+  criterio: f1_macro_por_segmento
+  pliegues:                   # los tres pliegues por unidad del cuaderno GOAT (semilla 42)
+    0: [mavicAir2_4, mavicAir2_6, mavicAir2_8, mavicAir2s_2, mini4PRO_2]
+    1: [mavicAir2_2, mavicAir2_5, mavicAir2s_1, mini4PRO_5]
+    2: [mavicAir2_3, mavicAir2s_5, mavicAir2s_6, mavicAir2s_7, mini4PRO_3]
+
+decision_por_captura: promedio_log_probabilidades   # la misma regla de N0
+permutaciones: 20            # nota crítica: etiquetas barajadas entre unidades de entrenamiento
+
+comparacion:
+  n0_por_captura: reports/protocolo_B_goat/verificacion_predecir.csv
+
+cache:
+  subcarpeta: referencia_swinney
+  procesos: 3
+
+reportes: reports/protocolo_B_swinney

@@ -1,0 +1,120 @@
+{
+  "referencia": "Swinney y Woods (2022), Aerospace 9, 738, https://doi.org/10.3390/aerospace9120738",
+  "variante_elegida": {
+    "representacion": "espectrograma",
+    "clasificador": "knn",
+    "hiperparametro": 7.0,
+    "f1_validacion": 0.9605945183559558
+  },
+  "clases": [
+    "mavicAir2",
+    "mavicAir2s",
+    "mini4PRO"
+  ],
+  "prueba_por_segmento": {
+    "accuracy": 0.9187675070028011,
+    "precision_macro": 0.923090689178515,
+    "recall_macro": 0.9238562091503267,
+    "f1_macro": 0.9169308707819713,
+    "accuracy_IC95": [
+      0.829,
+      0.983
+    ],
+    "f1_IC95": [
+      0.824,
+      0.983
+    ],
+    "segmentos": 714
+  },
+  "prueba_por_captura": {
+    "accuracy": 0.9285714285714286,
+    "precision_macro": 0.9333333333333332,
+    "recall_macro": 0.9333333333333332,
+    "f1_macro": 0.9259259259259259,
+    "accuracy_IC95": [
+      0.833,
+      1.0
+    ],
+    "f1_IC95": [
+      0.829,
+      1.0
+    ],
+    "capturas": 42
+  },
+  "matriz_confusion_por_captura": [
+    [
+      12,
+      3,
+      0
+    ],
+    [
+      0,
+      12,
+      0
+    ],
+    [
+      0,
+      0,
+      15
+    ]
+  ],
+  "dummy": {
+    "por_segmento": {
+      "accuracy": 0.35714285714285715,
+      "precision_macro": 0.11904761904761905,
+      "recall_macro": 0.3333333333333333,
+      "f1_macro": 0.17543859649122806,
+      "accuracy_IC95": [
+        0.214,
+        0.5
+      ],
+      "f1_IC95": [
+        0.118,
+        0.222
+      ]
+    },
+    "por_captura": {
+      "accuracy": 0.35714285714285715,
+      "precision_macro": 0.11904761904761905,
+      "recall_macro": 0.3333333333333333,
+      "f1_macro": 0.17543859649122806,
+      "accuracy_IC95": [
+        0.214,
+        0.5
+      ],
+      "f1_IC95": [
+        0.118,
+        0.222
+      ]
+    },
+    "clase_predicha": "mavicAir2"
+  },
+  "n0_por_captura": {
+    "accuracy": 0.8095238095238095,
+    "precision_macro": 0.8163398692810456,
+    "recall_macro": 0.8111111111111112,
+    "f1_macro": 0.7994135802469136,
+    "accuracy_IC95": [
+      0.69,
+      0.929
+    ],
+    "f1_IC95": [
+      0.654,
+      0.905
+    ]
+  },
+  "mcnemar_n0_vs_swinney": {
+    "solo_acierta_a": 3,
+    "solo_acierta_b": 8,
+    "p_valor": 0.2265625
+  },
+  "permutacion_por_unidad": {
+    "permutaciones": 20,
+    "accuracy_por_captura_media": 0.3940476190476191,
+    "accuracy_por_captura_rango": [
+      0.09523809523809523,
+      0.7857142857142857
+    ]
+  },
+  "segundos_ajuste_final": 0.06122770000365563
+}
