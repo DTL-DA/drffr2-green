@@ -29,6 +29,11 @@ cache:
   dtype: float16                                # una matriz (n, 2, 16384) por archivo
   procesos: 4
 
+espectrograma:              # entrada de N2: tiempo y frecuencia del corte de 1 ms completo
+  subcarpeta: protocolo_A_espectro
+  tam_bloque: 1024          # 97 instantes por corte
+  nfft: 128                 # 128 frecuencias (resolución de 0,78 MHz); 8 FFT promediadas por bloque
+
 referencia_autores:
   modelo: EfficientNet-B0
   fuente: confusion_matrix.png del código público de los autores
