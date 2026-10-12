@@ -298,14 +298,102 @@ def permutacion(d, cfg, elecciones) -> dict:
             "accuracy_rango": [min(acc), max(acc)]}
 
 
+def ruta_pesos(nombre, pesos="IMAGENET1K_V1") -> Path:
+    """Archivo local de los pesos de torchvision (se descarga una vez a la caché de torch)."""
+    import torch
+    import torchvision
+
+    url = torchvision.models.get_model_weights(nombre)[pesos].url
+    return Path(torch.hub.get_dir()) / "checkpoints" / url.rsplit("/", 1)[1]
+
+
+def exportar(cfg, nombre="mobilenet_small_logistica"):
+    """Entrena con los 14 drones de entrenamiento la configuración que eligió la validación anidada (MobileNetV3-Small
+    congelada, espectrograma de 80 ms, promedio global y regresión logística), con C elegido con los 3 pliegues por dron,
+    y la guarda en models/ con sus metadatos y huellas SHA-256 (clasificador y pesos de la red)."""
+    import hashlib
+
+    import joblib
+    from sklearn.linear_model import LogisticRegression
+    from sklearn.metrics import accuracy_score, f1_score
+    from sklearn.pipeline import make_pipeline
+    from sklearn.preprocessing import StandardScaler
+
+    combo = ("mobilenet_v3_small", "espectrograma", "global", "logistica")
+    d = Datos(cfg)
+    swinney = cargar_config(RAIZ / "configs" / "referencia_swinney.yaml")
+    asignacion = {u: int(i) for i, us in swinney["validacion"]["pliegues"].items() for u in us}
+    interno = d.f1_interno(combo, asignacion)                       # solo los 14 drones de entrenamiento
+    C = float(interno["hiper"])
+    ent = (d.seg["particion"] == "entrenamiento").to_numpy()
+    X = np.asarray(d.X(*combo[:3]))
+    clf = make_pipeline(StandardScaler(), LogisticRegression(C=C, max_iter=2000, random_state=cfg["semilla"]))
+    clf.fit(X[ent], d.y[ent])
+    capturas, P = proba_por_captura(clf.predict_proba(X[~ent]), d.archivo[~ent])
+    y_cap = np.array([d.y[~ent][d.archivo[~ent] == a][0] for a in capturas])
+
+    dir_modelos = RAIZ / "models"
+    ruta = dir_modelos / f"{nombre}.joblib"
+    joblib.dump(clf, ruta)
+    pesos = ruta_pesos(combo[0], cfg["redes"][combo[0]]["pesos"])
+    huella = lambda f: hashlib.sha256(Path(f).read_bytes()).hexdigest()
+    anidado = json.loads((RAIZ / cfg["reportes"] / "resumen.json").read_text(encoding="utf-8"))
+    sw = swinney["segmento"], swinney["espectro"], swinney["imagen"]
+    metadatos = {
+        "modelo": ruta.name, "tipo": "red_preentrenada",
+        "descripcion": "Identificación del modelo de dron: MobileNetV3-Small de ImageNet congelada (promedio global, "
+                       "576 rasgos) sobre el espectrograma de 80 ms y regresión logística; elegida por la validación "
+                       "anidada sobre los 20 drones (configs/redes_preentrenadas.yaml)",
+        "clases": d.clases,
+        "red": {"nombre": combo[0], "pesos": cfg["redes"][combo[0]]["pesos"], "archivo_pesos": pesos.name,
+                "sha256_pesos": huella(pesos), "parte": "features (congelada)", "agregacion": "promedio global"},
+        "preprocesamiento": {"fs_hz": sw[0]["fs_hz"], "duracion_segmento_s": sw[0]["duracion_s"],
+                             "combinar_iq": sw[0]["combinar_iq"], "representacion": "espectrograma",
+                             "nfft": sw[1]["nfft"], "traslape": sw[1]["traslape"], "pixeles": sw[2]["pixeles"],
+                             "dibujo": "Matplotlib (Agg), sin ejes, como en Swinney y Woods (2022)",
+                             "normalizacion": "ImageNet"},
+        "clasificador": {"tipo": "StandardScaler + LogisticRegression", "C": C,
+                         "f1_interno_3_pliegues_por_dron": interno["f1"]},
+        "decision": "promedio de log-probabilidades de los segmentos de 80 ms de la captura (17 por captura)",
+        "entrenamiento": "dataset3-single_drone_hover de DRFF-R2, 14 unidades (partición en data/manifests/particion_por_unidad.csv)",
+        "resultados": {
+            "validacion_anidada_20_drones_por_captura": anidado["modelos"]["mobilenet_v3_small_mejor"]["accuracy"],
+            "validacion_anidada_IC95": anidado["modelos"]["mobilenet_v3_small_mejor"]["accuracy_IC95"],
+            "validacion_anidada_1_segmento_80_ms": anidado["curva_observacion"]["mobilenet_v3_small_mejor"]["1_segmentos_80_ms"]["accuracy"],
+            "costo_estimado_gflops_por_segmento": anidado["costo_estimado_gflops_por_segmento"]["mobilenet_v3_small"]},
+        "referencia_prueba": {"accuracy": float(accuracy_score(y_cap, P.argmax(1))),
+                              "f1_macro": float(f1_score(y_cap, P.argmax(1), average="macro")),
+                              "fuente": "rasgos en caché de las 42 capturas de prueba (export de este modelo)"},
+        "reporte_verificacion": "reports/redes_preentrenadas/verificacion_predecir.json",
+        "dependencias": "torch y torchvision (red), matplotlib (espectrograma); ONNX Runtime para ARM está pendiente",
+        "limitaciones": [
+            "Solo distingue mavicAir2, mavicAir2s y mini4PRO (conjunto cerrado); otro modelo de dron se asigna igual a uno "
+            "de los tres.",
+            "Supone que hay un dron transmitiendo: no es un detector.",
+            "Entrenado con drones en vuelo estacionario (hover) a 5,745 GHz, con un solo tipo de receptor.",
+            "El costo por segmento es una estimación (GFLOPs documentados y FFT); falta medirlo en el equipo y en ARM.",
+        ],
+    }
+    (dir_modelos / f"{nombre}.json").write_text(json.dumps(metadatos, indent=2, ensure_ascii=False) + "\n",
+                                                encoding="utf-8")
+    sumas = dir_modelos / "SHA256SUMS"
+    lineas = [l for l in sumas.read_text(encoding="utf-8").splitlines() if l.strip() and ruta.name not in l]
+    sumas.write_text("\n".join(lineas + [f"{huella(ruta)} *models/{ruta.name}"]) + "\n", encoding="utf-8")
+    print(f"{ruta.name}: C = {C} (F1 interno {interno['f1']:.3f}), {ruta.stat().st_size / 1024:.0f} KB | prueba con "
+          f"rasgos en caché: {metadatos['referencia_prueba']['accuracy']:.4f}")
+    return metadatos
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description="MobileNetV3 frente a la VGG16 de Swinney con validación anidada")
-    ap.add_argument("paso", choices=["extraer", "anidada"])
+    ap.add_argument("paso", choices=["extraer", "anidada", "exportar"])
     ap.add_argument("--config", default="configs/redes_preentrenadas.yaml")
     a = ap.parse_args(argv)
     cfg = cargar_config(RAIZ / a.config)
     if a.paso == "extraer":
         extraer(cfg)
+    elif a.paso == "exportar":
+        exportar(cfg)
     else:
         print(json.dumps(anidada(cfg)["modelos"], indent=1, ensure_ascii=False))
 

@@ -1,0 +1,11 @@
+{
+  "modelo": "mobilenet_small_logistica",
+  "capturas": 42,
+  "accuracy": 0.9761904761904762,
+  "f1_macro": 0.9751724137931035,
+  "accuracy_referencia": 0.9761904761904762,
+  "f1_macro_referencia": 0.9751724137931035,
+  "fuente": "rasgos en caché de las 42 capturas de prueba (export de este modelo)",
+  "segundos_medianos_por_captura": 12.365500899992185,
+  "coincide": true
+}

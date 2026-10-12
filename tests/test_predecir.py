@@ -1,4 +1,5 @@
 """predecir: carga con huella, ráfagas, captura sin señal y archivo .mat."""
+import json
 import shutil
 from pathlib import Path
 
@@ -57,13 +58,42 @@ def test_leer_captura_de_un_mat(tmp_path):
     leida = pr.leer_captura(tmp_path / "c.mat")
     assert leida.shape == (32 * 2 ** 18,) and leida.dtype == np.complex64
     assert np.array_equal(leida[:2 ** 18], iq[:2 ** 18])                  # el primer bloque empieza en la muestra 0
-    assert pr.predecir_archivo(tmp_path / "c.mat")["estado"] == "ok"
+    assert pr.predecir_archivo(tmp_path / "c.mat", *pr.cargar_modelo("goat3_boosting"))["estado"] == "ok"
 
 
-def test_modelo_por_defecto_es_el_de_3_rasgos_con_huella():
-    modelo, meta = pr.cargar_modelo()
-    assert pr.MODELO_POR_DEFECTO == "goat3_boosting" and meta["rasgos"] == ["papr_dB", "curtosis_amplitud", "C42"]
+def test_modelo_de_3_rasgos_con_huella():
+    modelo, meta = pr.cargar_modelo("goat3_boosting")
+    assert pr.MODELO_RASGOS == "goat3_boosting" and meta["rasgos"] == ["papr_dB", "curtosis_amplitud", "C42"]
     assert modelo.n_features_in_ == 3 and meta["clases"] == ["mavicAir2", "mavicAir2s", "mini4PRO"]
+
+
+def _red_disponible():
+    torch = pytest.importorskip("torch")
+    pytest.importorskip("torchvision")
+    pytest.importorskip("matplotlib")
+    meta = json.loads((DIR_MODELOS / "mobilenet_small_logistica.json").read_text(encoding="utf-8"))
+    if not (Path(torch.hub.get_dir()) / "checkpoints" / meta["red"]["archivo_pesos"]).exists():
+        pytest.skip("los pesos de MobileNetV3-Small no están descargados (requiere internet)")
+
+
+def test_modelo_por_defecto_es_mobilenet_con_huellas():
+    _red_disponible()
+    modelo, meta = pr.cargar_modelo()
+    assert pr.MODELO_POR_DEFECTO == "mobilenet_small_logistica" and meta["tipo"] == "red_preentrenada"
+    assert modelo["clasificador"].n_features_in_ == 576 and meta["clases"] == ["mavicAir2", "mavicAir2s", "mini4PRO"]
+
+
+def test_red_decide_con_un_segmento_de_80_ms(tmp_path):
+    _red_disponible()
+    modelo, meta = pr.cargar_modelo()
+    rng = np.random.default_rng(4)
+    n = 8_000_000 + 1000
+    with h5py.File(tmp_path / "c.mat", "w") as f:
+        f.create_dataset("RF0_I", data=(rng.normal(size=(n, 1)) * 0.01).astype("f4"))
+        f.create_dataset("RF0_Q", data=(rng.normal(size=(n, 1)) * 0.01).astype("f4"))
+    r = pr.predecir_archivo(tmp_path / "c.mat", modelo, meta)
+    assert r["estado"] == "ok" and r["segmentos_usados"] == 1 and r["modelo"] in meta["clases"]
+    assert abs(sum(r["probabilidades"].values()) - 1) < 1e-6
 
 
 def test_rasgos_por_nombre_son_los_mismos_de_n0():
@@ -74,7 +104,7 @@ def test_rasgos_por_nombre_son_los_mismos_de_n0():
     v, snr, _, _ = pr.ventanas_con_rafaga(iq, meta_n0["preprocesamiento"], 42)
     completo = np.column_stack([snr, rasgos.rasgos_escalares(np.stack([v.real, v.imag], axis=1).astype(np.float32))])
     assert np.array_equal(pr.rasgos_modelo(v, snr, meta_n0), completo.astype(np.float32))      # N0 sin cambios
-    _, meta3 = pr.cargar_modelo()
+    _, meta3 = pr.cargar_modelo("goat3_boosting")
     nombres = ["snr_dB"] + rasgos.NOMBRES_RASGOS
     columnas = [nombres.index(n) for n in meta3["rasgos"]]
     assert np.array_equal(pr.rasgos_modelo(v, snr, meta3), completo[:, columnas].astype(np.float32))

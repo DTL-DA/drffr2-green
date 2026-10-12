@@ -14,7 +14,8 @@ Este trabajo se cataloga como una prueba de concepto con validación experimenta
 | Componente | Estado |
 |---|---|
 | **N0: identificación del modelo de dron** (14 rasgos y *gradient boosting*, afinado con GOAT; protocolo B, 3 modelos en hover) | **Hecho.** 67,0 % por ventana y 81,0 % por captura en 6 unidades no vistas |
-| **Modelo desplegado: 3 rasgos (PAPR, curtosis y C42) elegidos por GOAT v2** | **Hecho.** 78,6 % por captura en las 6 unidades de prueba y 77,9 % en la validación anidada sobre los 20 drones (N0: 81,0 % y 77,0 %), con 172 ms por decisión frente a 447 ms de N0 |
+| **Modelo desplegado: MobileNetV3-Small congelada sobre el espectrograma de 80 ms + regresión logística** | **Hecho.** 98,2 % por captura en la validación anidada sobre los 20 drones (96,7 % con 80 ms de señal), frente a 93,8–94,7 % de la VGG16 de Swinney y Woods; unas 31 veces menos cómputo estimado (`reports/redes_preentrenadas/`) |
+| Modelo de 3 rasgos (PAPR, curtosis y C42) elegido por GOAT v2, sin torch | **Hecho.** 78,6 % por captura en las 6 unidades de prueba y 77,9 % en la validación anidada sobre los 20 drones (N0: 81,0 % y 77,0 %), con 172 ms por decisión frente a 447 ms de N0 |
 | **Inferencia `predecir(captura_iq)` y `python -m drffr2.predecir`** | **Hecho y verificado** con los dos modelos: reproduce exactamente las 42 capturas de prueba (`reports/goat_v2/verificacion_predecir.json` y `reports/protocolo_B_goat/verificacion_predecir.json`) |
 | Referencia de Swinney y Woods (2022) sobre DRFF-R2 | Hecho: 92,9 % por captura en la prueba y 94,7 % en la validación anidada (`reports/protocolo_B_swinney/`, `reports/goat_anidado/`) |
 | Afinamiento con arreglos ortogonales de Taguchi (GOAT) | Hecho (`reports/protocolo_B_goat/`) |
@@ -29,7 +30,9 @@ Este trabajo se cataloga como una prueba de concepto con validación experimenta
 ## Identificar una captura
 
 ```
-python -m drffr2.predecir ruta/a/captura.mat                    # modelo de 3 rasgos (por defecto)
+python -m drffr2.predecir ruta/a/captura.mat                    # MobileNetV3-Small (por defecto), captura completa
+python -m drffr2.predecir ruta/a/captura.mat --segmentos 1      # decide con 80 ms de señal
+python -m drffr2.predecir ruta/a/captura.mat --modelo goat3_boosting   # 3 rasgos, sin torch
 python -m drffr2.predecir ruta/a/captura.mat --modelo n0_boosting
 python -m drffr2.predecir --verificar     # reproduce las 42 capturas de prueba (requiere DRFFR2_DATA)
 ```

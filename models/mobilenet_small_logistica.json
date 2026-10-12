@@ -1,0 +1,58 @@
+{
+  "modelo": "mobilenet_small_logistica.joblib",
+  "tipo": "red_preentrenada",
+  "descripcion": "Identificación del modelo de dron: MobileNetV3-Small de ImageNet congelada (promedio global, 576 rasgos) sobre el espectrograma de 80 ms y regresión logística; elegida por la validación anidada sobre los 20 drones (configs/redes_preentrenadas.yaml)",
+  "clases": [
+    "mavicAir2",
+    "mavicAir2s",
+    "mini4PRO"
+  ],
+  "red": {
+    "nombre": "mobilenet_v3_small",
+    "pesos": "IMAGENET1K_V1",
+    "archivo_pesos": "mobilenet_v3_small-047dcff4.pth",
+    "sha256_pesos": "047dcff4addef86ea5bc2eff13c9614dc11f47ab1160d0a71a25e7db994f4e1f",
+    "parte": "features (congelada)",
+    "agregacion": "promedio global"
+  },
+  "preprocesamiento": {
+    "fs_hz": 100000000,
+    "duracion_segmento_s": 0.08,
+    "combinar_iq": "suma",
+    "representacion": "espectrograma",
+    "nfft": 1024,
+    "traslape": 120,
+    "pixeles": 224,
+    "dibujo": "Matplotlib (Agg), sin ejes, como en Swinney y Woods (2022)",
+    "normalizacion": "ImageNet"
+  },
+  "clasificador": {
+    "tipo": "StandardScaler + LogisticRegression",
+    "C": 10.0,
+    "f1_interno_3_pliegues_por_dron": 0.9759139784946237
+  },
+  "decision": "promedio de log-probabilidades de los segmentos de 80 ms de la captura (17 por captura)",
+  "entrenamiento": "dataset3-single_drone_hover de DRFF-R2, 14 unidades (partición en data/manifests/particion_por_unidad.csv)",
+  "resultados": {
+    "validacion_anidada_20_drones_por_captura": 0.9823008849557522,
+    "validacion_anidada_IC95": [
+      0.935,
+      1.0
+    ],
+    "validacion_anidada_1_segmento_80_ms": 0.9672045809474232,
+    "costo_estimado_gflops_por_segmento": 0.51
+  },
+  "referencia_prueba": {
+    "accuracy": 0.9761904761904762,
+    "f1_macro": 0.9751724137931035,
+    "fuente": "rasgos en caché de las 42 capturas de prueba (export de este modelo)"
+  },
+  "reporte_verificacion": "reports/redes_preentrenadas/verificacion_predecir.json",
+  "dependencias": "torch y torchvision (red), matplotlib (espectrograma); ONNX Runtime para ARM está pendiente",
+  "limitaciones": [
+    "Solo distingue mavicAir2, mavicAir2s y mini4PRO (conjunto cerrado); otro modelo de dron se asigna igual a uno de los tres.",
+    "Supone que hay un dron transmitiendo: no es un detector.",
+    "Entrenado con drones en vuelo estacionario (hover) a 5,745 GHz, con un solo tipo de receptor.",
+    "El costo por segmento es una estimación (GFLOPs documentados y FFT); falta medirlo en el equipo y en ARM."
+  ]
+}

@@ -39,14 +39,14 @@ def inicios_segmentos(n_muestras, muestras_segmento) -> np.ndarray:
     return np.arange(n_muestras // muestras_segmento, dtype=np.int64) * muestras_segmento
 
 
-def imagenes_segmento(x, fs, nfft=1024, traslape=120, pixeles=224) -> dict:
+def imagenes_segmento(x, fs, nfft=1024, traslape=120, pixeles=224, representaciones=REPRESENTACIONES) -> dict:
     """Espectrograma y PSD de una señal real dibujados con Matplotlib, sin ejes, como imágenes RGB uint8."""
     from matplotlib import mlab
     from matplotlib.backends.backend_agg import FigureCanvasAgg
     from matplotlib.figure import Figure
 
     salida = {}
-    for rep in REPRESENTACIONES:
+    for rep in representaciones:
         fig = Figure(figsize=(pixeles / 100, pixeles / 100), dpi=100)
         lienzo = FigureCanvasAgg(fig)
         ax = fig.add_axes((0, 0, 1, 1))

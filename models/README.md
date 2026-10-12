@@ -1,8 +1,22 @@
 # Modelos
 
-## goat3_boosting.joblib (modelo por defecto de `predecir`)
+## mobilenet_small_logistica.joblib (modelo por defecto de `predecir`)
 
-Clasificador del protocolo B con 3 rasgos elegidos por GOAT v2, entrenado con las 14 unidades de entrenamiento. Reemplaza a N0: misma exactitud con 2,6 veces menos cómputo por decisión.
+Identificación del modelo de dron con una red preentrenada liviana, apta para ARM: MobileNetV3-Small de ImageNet, congelada, sobre el espectrograma de 80 ms, y regresión logística. Es el método de Swinney y Woods (2022) con la VGG16 reemplazada por una red diseñada para procesadores móviles.
+
+- Entrada: cada segmento de 80 ms de la captura (8 000 000 muestras; señal I + Q) dibujado como espectrograma de 224 × 224 con Matplotlib (FFT de 1 024, Hanning, traslape de 120), con la normalización de ImageNet.
+- Red: parte convolucional de `mobilenet_v3_small` de torchvision (pesos `IMAGENET1K_V1`, verificados con su SHA-256 en los metadatos), con promedio global: 576 rasgos por segmento.
+- Clasificador: `StandardScaler` y `LogisticRegression` de scikit-learn (C = 10, elegido con los 3 pliegues por dron), entrenado con las 14 unidades de entrenamiento. Archivo de 22 KB.
+- Decisión: promedio de las log-probabilidades de los segmentos de la captura (17 por captura, o los que se pidan con `--segmentos`).
+- Selección: validación anidada sobre los 20 drones entre 3 redes, 2 representaciones y 3 variantes (`configs/redes_preentrenadas.yaml`, `reports/redes_preentrenadas/`).
+- Desempeño por captura en la validación anidada: **98,2 %** [93,5–100] (96,7 % con un solo segmento de 80 ms), frente a 93,8–94,7 % de la VGG16 y 77,9 % del modelo de 3 rasgos.
+- Costo estimado: unos 0,51 GFLOPs por segmento de 80 ms (0,06 de la red y unos 0,45 de la FFT), unas 31 veces menos que con la VGG16. En el i5, dibujar el espectrograma con Matplotlib domina el tiempo (unos 0,7 s por segmento): falta medir el costo con detalle y pasar a ONNX Runtime para ARM.
+- Limitaciones: conjunto cerrado (3 modelos de dron); supone que hay un dron transmitiendo; vuelo estacionario a 5,745 GHz con un solo tipo de receptor.
+- Se regenera con `python -m drffr2.redes_preentrenadas exportar` y se verifica con `python -m drffr2.predecir --verificar`.
+
+## goat3_boosting.joblib (alternativa sin torch: `--modelo goat3_boosting`)
+
+Clasificador del protocolo B con 3 rasgos elegidos por GOAT v2, entrenado con las 14 unidades de entrenamiento: misma exactitud que N0 con 2,6 veces menos cómputo por decisión, y sin torch (corre en la imagen ligera de ARM).
 
 - Tipo: `HistGradientBoostingClassifier` de scikit-learn 1.9.1, con los mismos hiperparámetros de N0 (7 hojas, 100 muestras mínimas por hoja, 50 % de las características, 200 iteraciones).
 - Entrada: 3 rasgos de una ventana de 16 384 muestras I/Q (100 MS/s), en este orden: `papr_dB`, `curtosis_amplitud`, `C42`. Sin SNR ni rasgos espectrales.
