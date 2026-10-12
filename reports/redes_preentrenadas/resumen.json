@@ -1,0 +1,256 @@
+{
+  "modelos": {
+    "mobilenet_v3_large_mejor": {
+      "capturas": 113,
+      "accuracy": 0.9557522123893806,
+      "f1_macro": 0.9589819619471213,
+      "accuracy_IC95": [
+        0.878,
+        1.0
+      ],
+      "f1_IC95": [
+        0.872,
+        1.0
+      ],
+      "accuracy_por_modelo": {
+        "mavicAir2": 1.0,
+        "mavicAir2s": 0.868,
+        "mini4PRO": 1.0
+      }
+    },
+    "mobilenet_v3_small_mejor": {
+      "capturas": 113,
+      "accuracy": 0.9823008849557522,
+      "f1_macro": 0.9837446141793968,
+      "accuracy_IC95": [
+        0.935,
+        1.0
+      ],
+      "f1_IC95": [
+        0.926,
+        1.0
+      ],
+      "accuracy_por_modelo": {
+        "mavicAir2": 1.0,
+        "mavicAir2s": 0.947,
+        "mini4PRO": 1.0
+      }
+    },
+    "procedimiento": {
+      "capturas": 113,
+      "accuracy": 0.9823008849557522,
+      "f1_macro": 0.9837446141793968,
+      "accuracy_IC95": [
+        0.935,
+        1.0
+      ],
+      "f1_IC95": [
+        0.926,
+        1.0
+      ],
+      "accuracy_por_modelo": {
+        "mavicAir2": 1.0,
+        "mavicAir2s": 0.947,
+        "mini4PRO": 1.0
+      }
+    },
+    "vgg16_mejor": {
+      "capturas": 113,
+      "accuracy": 0.9380530973451328,
+      "f1_macro": 0.9412021857923497,
+      "accuracy_IC95": [
+        0.871,
+        0.99
+      ],
+      "f1_IC95": [
+        0.851,
+        0.988
+      ],
+      "accuracy_por_modelo": {
+        "mavicAir2": 0.933,
+        "mavicAir2s": 0.895,
+        "mini4PRO": 1.0
+      }
+    }
+  },
+  "curva_observacion": {
+    "mobilenet_v3_large_mejor": {
+      "1_segmentos_80_ms": {
+        "decisiones": 1921,
+        "accuracy": 0.9354502863092139,
+        "f1_macro": 0.9393760871489749
+      },
+      "2_segmentos_160_ms": {
+        "decisiones": 904,
+        "accuracy": 0.9413716814159292,
+        "f1_macro": 0.9447715409962796
+      },
+      "4_segmentos_320_ms": {
+        "decisiones": 452,
+        "accuracy": 0.9424778761061947,
+        "f1_macro": 0.946419834035933
+      },
+      "8_segmentos_640_ms": {
+        "decisiones": 226,
+        "accuracy": 0.9469026548672567,
+        "f1_macro": 0.9505052223318478
+      },
+      "17_segmentos_1360_ms": {
+        "decisiones": 113,
+        "accuracy": 0.9557522123893806,
+        "f1_macro": 0.9589819619471213
+      }
+    },
+    "mobilenet_v3_small_mejor": {
+      "1_segmentos_80_ms": {
+        "decisiones": 1921,
+        "accuracy": 0.9672045809474232,
+        "f1_macro": 0.967512154523369
+      },
+      "2_segmentos_160_ms": {
+        "decisiones": 904,
+        "accuracy": 0.9745575221238938,
+        "f1_macro": 0.9746924122275796
+      },
+      "4_segmentos_320_ms": {
+        "decisiones": 452,
+        "accuracy": 0.9778761061946902,
+        "f1_macro": 0.9782723607608719
+      },
+      "8_segmentos_640_ms": {
+        "decisiones": 226,
+        "accuracy": 0.9823008849557522,
+        "f1_macro": 0.9837446141793968
+      },
+      "17_segmentos_1360_ms": {
+        "decisiones": 113,
+        "accuracy": 0.9823008849557522,
+        "f1_macro": 0.9837446141793968
+      }
+    },
+    "procedimiento": {
+      "1_segmentos_80_ms": {
+        "decisiones": 1921,
+        "accuracy": 0.9583550234252993,
+        "f1_macro": 0.9595382970385721
+      },
+      "2_segmentos_160_ms": {
+        "decisiones": 904,
+        "accuracy": 0.9690265486725663,
+        "f1_macro": 0.9696751211935905
+      },
+      "4_segmentos_320_ms": {
+        "decisiones": 452,
+        "accuracy": 0.9712389380530974,
+        "f1_macro": 0.9722619341671596
+      },
+      "8_segmentos_640_ms": {
+        "decisiones": 226,
+        "accuracy": 0.9778761061946902,
+        "f1_macro": 0.9797068495495166
+      },
+      "17_segmentos_1360_ms": {
+        "decisiones": 113,
+        "accuracy": 0.9823008849557522,
+        "f1_macro": 0.9837446141793968
+      }
+    },
+    "vgg16_mejor": {
+      "1_segmentos_80_ms": {
+        "decisiones": 1921,
+        "accuracy": 0.939614783966684,
+        "f1_macro": 0.9420523770060777
+      },
+      "2_segmentos_160_ms": {
+        "decisiones": 904,
+        "accuracy": 0.9435840707964602,
+        "f1_macro": 0.9462659162657542
+      },
+      "4_segmentos_320_ms": {
+        "decisiones": 452,
+        "accuracy": 0.9469026548672567,
+        "f1_macro": 0.9492360264206682
+      },
+      "8_segmentos_640_ms": {
+        "decisiones": 226,
+        "accuracy": 0.9380530973451328,
+        "f1_macro": 0.9400659892463171
+      },
+      "17_segmentos_1360_ms": {
+        "decisiones": 113,
+        "accuracy": 0.9380530973451328,
+        "f1_macro": 0.9412021857923497
+      }
+    }
+  },
+  "mcnemar": {
+    "procedimiento_vs_vgg16_mejor": {
+      "solo_acierta_a": 5,
+      "solo_acierta_b": 0,
+      "p_valor": 0.0625
+    },
+    "procedimiento_vs_anidado_goat_v2_fija": {
+      "solo_acierta_a": 24,
+      "solo_acierta_b": 1,
+      "p_valor": 1.5497207641601562e-06
+    },
+    "procedimiento_vs_anidado_swinney": {
+      "solo_acierta_a": 4,
+      "solo_acierta_b": 0,
+      "p_valor": 0.125
+    },
+    "mobilenet_v3_small_mejor_vs_vgg16_mejor": {
+      "solo_acierta_a": 5,
+      "solo_acierta_b": 0,
+      "p_valor": 0.0625
+    },
+    "mobilenet_v3_large_mejor_vs_vgg16_mejor": {
+      "solo_acierta_a": 4,
+      "solo_acierta_b": 2,
+      "p_valor": 0.6875
+    },
+    "mobilenet_v3_small_mejor_vs_anidado_goat_v2_fija": {
+      "solo_acierta_a": 24,
+      "solo_acierta_b": 1,
+      "p_valor": 1.5497207641601562e-06
+    }
+  },
+  "referencias_anidado": {
+    "goat_v2_fija": 0.7787610619469026,
+    "swinney": 0.9469026548672567
+  },
+  "estabilidad_procedimiento": {
+    "mobilenet_v3_small|espectrograma|global|logistica": 15,
+    "mobilenet_v3_large|espectrograma|global|logistica": 5
+  },
+  "estabilidad_por_red": {
+    "mobilenet_v3_small": {
+      "mobilenet_v3_small|espectrograma|global|logistica": 20
+    },
+    "mobilenet_v3_large": {
+      "mobilenet_v3_large|espectrograma|global|logistica": 19,
+      "mobilenet_v3_large|espectrograma|plano|knn": 1
+    },
+    "vgg16": {
+      "vgg16|espectrograma|global|logistica": 9,
+      "vgg16|espectrograma|plano|knn": 8,
+      "vgg16|espectrograma|global|knn": 3
+    }
+  },
+  "costo_estimado_gflops_por_segmento": {
+    "mobilenet_v3_small": 0.51,
+    "mobilenet_v3_large": 0.67,
+    "vgg16": 15.92
+  },
+  "permutacion": {
+    "configuracion": "mobilenet_v3_small|espectrograma|global|logistica",
+    "hiper": 1.0,
+    "permutaciones": 10,
+    "accuracy_media": 0.279646017699115,
+    "accuracy_rango": [
+      0.13274336283185842,
+      0.4778761061946903
+    ]
+  },
+  "minutos": 18.85125759166646
+}
