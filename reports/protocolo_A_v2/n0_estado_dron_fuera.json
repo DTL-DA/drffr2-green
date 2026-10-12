@@ -1,0 +1,89 @@
+{
+  "tarea": "estado",
+  "clases": 26,
+  "azar": 0.038461538461538464,
+  "hiperparametros": {
+    "learning_rate": 0.1,
+    "max_iter": 300,
+    "max_leaf_nodes": 63,
+    "min_samples_leaf": 20,
+    "l2_regularization": 0.0,
+    "max_features": 1.0
+  },
+  "accuracy_media_particion_autores": 0.5925,
+  "accuracy_media_dron_fuera": 0.07692307692307693,
+  "por_dron": [
+    {
+      "dron": "mavic3",
+      "cortes_prueba": 2600,
+      "accuracy_particion_autores": 0.5465384615384615,
+      "accuracy_dron_fuera": 0.06153846153846154,
+      "f1_particion_autores": 0.5359605025136769,
+      "f1_dron_fuera": 0.05069613243179269,
+      "segundos": 243.5663891999866
+    },
+    {
+      "dron": "mavic3C",
+      "cortes_prueba": 2600,
+      "accuracy_particion_autores": 0.48538461538461536,
+      "accuracy_dron_fuera": 0.115,
+      "f1_particion_autores": 0.4858943957982312,
+      "f1_dron_fuera": 0.10472721929598547,
+      "segundos": 107.454707900004
+    },
+    {
+      "dron": "mavic3S",
+      "cortes_prueba": 2600,
+      "accuracy_particion_autores": 0.6823076923076923,
+      "accuracy_dron_fuera": 0.057692307692307696,
+      "f1_particion_autores": 0.6773162695110264,
+      "f1_dron_fuera": 0.047528999693279686,
+      "segundos": 119.54644219999318
+    },
+    {
+      "dron": "mavicAir2",
+      "cortes_prueba": 2600,
+      "accuracy_particion_autores": 0.61,
+      "accuracy_dron_fuera": 0.07307692307692308,
+      "f1_particion_autores": 0.6109082953711454,
+      "f1_dron_fuera": 0.061017058733511306,
+      "segundos": 167.78032770000573
+    },
+    {
+      "dron": "mavicAir2s",
+      "cortes_prueba": 2600,
+      "accuracy_particion_autores": 0.5265384615384615,
+      "accuracy_dron_fuera": 0.09923076923076923,
+      "f1_particion_autores": 0.5194080080203574,
+      "f1_dron_fuera": 0.09104631786431713,
+      "segundos": 144.66886790000717
+    },
+    {
+      "dron": "mini3pro",
+      "cortes_prueba": 2600,
+      "accuracy_particion_autores": 0.6153846153846154,
+      "accuracy_dron_fuera": 0.057692307692307696,
+      "f1_particion_autores": 0.6139970645993545,
+      "f1_dron_fuera": 0.04808189688391672,
+      "segundos": 152.8803315999976
+    },
+    {
+      "dron": "mini4PRO",
+      "cortes_prueba": 2600,
+      "accuracy_particion_autores": 0.7592307692307693,
+      "accuracy_dron_fuera": 0.105,
+      "f1_particion_autores": 0.752834916042461,
+      "f1_dron_fuera": 0.06727113679380867,
+      "segundos": 142.6380133999919
+    },
+    {
+      "dron": "mini5PRO",
+      "cortes_prueba": 2600,
+      "accuracy_particion_autores": 0.5146153846153846,
+      "accuracy_dron_fuera": 0.046153846153846156,
+      "f1_particion_autores": 0.5125103254673408,
+      "f1_dron_fuera": 0.042937688381378854,
+      "segundos": 150.28631830000086
+    }
+  ]
+}
