@@ -1,0 +1,34 @@
+# Validación cruzada anidada del benchmark: cada uno de los 20 drones se evalúa una vez, sin haber participado en
+# la selección de su pliegue. Evalúa el PROCEDIMIENTO GOAT v2 completo (no un modelo elegido una vez) con las 113
+# capturas, en lugar de las 42 de las 6 unidades fijas de prueba, que ya se usaron dos veces (v1 y v2).
+# Diseño y regla fijados antes de correr.
+nombre: goat_anidado
+semilla: 42
+base: configs/goat_v2.yaml        # factores, fijos, boosting, regla de decisión de GOAT v2, caché y costo por grupo
+
+externo: dejar_un_dron_fuera      # 20 pliegues, uno por unidad física (113 capturas)
+interno:                          # la selección de GOAT se repite dentro de cada pliegue externo con los 19 drones restantes
+  pliegues: 3                     # los mismos 3 pliegues por unidad que usa GOAT v2
+  esquema: StratifiedGroupKFold por unidad (semilla 42)
+
+modelos:
+  goat_procedimiento: GOAT v2 completo (L9, modelo aditivo y hasta 3 confirmaciones) elegido dentro de cada pliegue; si ninguna candidata cumple, N0
+  n0: configuración fija de N0 (14 rasgos, ventanas de 16 384)
+  goat_v2_fija: la configuración de 3 rasgos que GOAT v2 eligió con los 14 drones de entrenamiento
+  swinney: espectrograma de 80 ms + VGG16 + kNN con k = 7 (variante elegida con los 14 drones de entrenamiento)
+  dummy: la clase más frecuente entre las capturas de entrenamiento del pliegue
+
+swinney:
+  cache: referencia_swinney
+  representacion: espectrograma
+  k: 7
+
+goat_v2_fija: {A_longitud: 16384, B_cumulantes: C42, C_amplitud: papr_curtosis, D_espectro: ninguno}
+
+metricas: accuracy y F1 macro por captura, IC del 95 % por bootstrap de drones (1 000 remuestreos), McNemar exacta por pares
+sesgos_declarados: >
+  N0, goat_v2_fija y la variante de Swinney se eligieron con la validación de los 14 drones de entrenamiento: en los
+  pliegues externos de esos 14 drones su estimación es algo optimista. El procedimiento GOAT se elige dentro de cada
+  pliegue y no tiene ese sesgo.
+
+reportes: reports/goat_anidado
