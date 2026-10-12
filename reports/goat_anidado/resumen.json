@@ -1,0 +1,132 @@
+{
+  "capturas": 113,
+  "drones": 20,
+  "modelos": {
+    "goat_procedimiento": {
+      "accuracy": 0.7876106194690266,
+      "f1_macro": 0.7628949065119278,
+      "accuracy_IC95": [
+        0.648,
+        0.915
+      ],
+      "f1_IC95": [
+        0.632,
+        0.907
+      ],
+      "accuracy_por_modelo": {
+        "mavicAir2": 0.867,
+        "mavicAir2s": 0.947,
+        "mini4PRO": 0.467
+      },
+      "costo_ms_decision": 156.30975804721842
+    },
+    "n0": {
+      "accuracy": 0.7699115044247787,
+      "f1_macro": 0.752255398405215,
+      "accuracy_IC95": [
+        0.662,
+        0.869
+      ],
+      "f1_IC95": [
+        0.64,
+        0.811
+      ],
+      "accuracy_por_modelo": {
+        "mavicAir2": 0.911,
+        "mavicAir2s": 0.763,
+        "mini4PRO": 0.567
+      },
+      "costo_ms_decision": 447.0892157043161
+    },
+    "goat_v2_fija": {
+      "accuracy": 0.7787610619469026,
+      "f1_macro": 0.7417083936055784,
+      "accuracy_IC95": [
+        0.606,
+        0.924
+      ],
+      "f1_IC95": [
+        0.595,
+        0.899
+      ],
+      "accuracy_por_modelo": {
+        "mavicAir2": 0.889,
+        "mavicAir2s": 0.947,
+        "mini4PRO": 0.4
+      },
+      "costo_ms_decision": 171.45661569534033
+    },
+    "swinney": {
+      "accuracy": 0.9469026548672567,
+      "f1_macro": 0.9494931378916993,
+      "accuracy_IC95": [
+        0.879,
+        1.0
+      ],
+      "f1_IC95": [
+        0.864,
+        1.0
+      ],
+      "accuracy_por_modelo": {
+        "mavicAir2": 0.933,
+        "mavicAir2s": 0.921,
+        "mini4PRO": 1.0
+      }
+    },
+    "dummy": {
+      "accuracy": 0.13274336283185842,
+      "f1_macro": 0.078125,
+      "accuracy_IC95": [
+        0.04,
+        0.32
+      ],
+      "f1_IC95": [
+        0.026,
+        0.163
+      ],
+      "accuracy_por_modelo": {
+        "mavicAir2": 0.333,
+        "mavicAir2s": 0.0,
+        "mini4PRO": 0.0
+      }
+    }
+  },
+  "mcnemar": {
+    "goat_procedimiento_vs_n0": {
+      "solo_acierta_a": 15,
+      "solo_acierta_b": 13,
+      "p_valor": 0.8505540192127228
+    },
+    "goat_procedimiento_vs_swinney": {
+      "solo_acierta_a": 5,
+      "solo_acierta_b": 23,
+      "p_valor": 0.0009122341871261597
+    },
+    "n0_vs_swinney": {
+      "solo_acierta_a": 4,
+      "solo_acierta_b": 24,
+      "p_valor": 0.00017999112606048584
+    },
+    "goat_v2_fija_vs_n0": {
+      "solo_acierta_a": 15,
+      "solo_acierta_b": 14,
+      "p_valor": 1.0
+    },
+    "goat_v2_fija_vs_swinney": {
+      "solo_acierta_a": 5,
+      "solo_acierta_b": 24,
+      "p_valor": 0.0005461126565933228
+    }
+  },
+  "estabilidad_goat": {
+    "16384|C42|papr_curtosis|ninguno": 8,
+    "16384|ninguno|papr_curtosis|ninguno": 5,
+    "16384|C42|ninguno|ninguno": 3,
+    "16384|ninguno|los_3|ninguno": 1,
+    "4096|ninguno|papr_curtosis|ninguno": 1,
+    "16384|C42|papr_curtosis|planitud_entropia_64": 1,
+    "16384|los_6|papr_curtosis|ninguno": 1
+  },
+  "sesgos_declarados": "N0, goat_v2_fija y la variante de Swinney se eligieron con la validación de los 14 drones de entrenamiento: en los pliegues externos de esos 14 drones su estimación es algo optimista. El procedimiento GOAT se elige dentro de cada pliegue y no tiene ese sesgo.\n",
+  "minutos": 36.44645156666665
+}
