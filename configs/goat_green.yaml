@@ -1,0 +1,63 @@
+# GOAT con dos respuestas: exactitud y costo (Taguchi L18 + análisis relacional gris) sobre los rasgos de N0.
+# Diseño, respuestas y criterio de aceptación fijados ANTES de correr (protocolo B, 14 unidades de entrenamiento).
+nombre: goat_green
+semilla: 42
+
+datos:
+  raiz: ${DRFFR2_DATA}
+  subconjunto: dataset3-single_drone_hover
+  particion: data/manifests/particion_por_unidad.csv
+
+extraccion:                   # el mismo preprocesamiento de GOAT y de `predecir` (semilla 42 + fila del manifiesto)
+  longitudes: [1024, 4096, 16384]
+  bandas: [64, 128, 256]
+  procesos: 3
+
+cache:
+  subcarpeta: goat_green
+  referencia_cuaderno: D:\DRFFR2\cache_goat   # caché del cuaderno GOAT, solo para verificar que el repositorio la reproduce
+
+arreglo: L18                  # 18 corridas en lugar de 2 x 3^6 = 1 458 del factorial completo de los 7 factores
+factores:                     # columna del L18 (1 = la de dos niveles) y niveles en el orden 1, 2, 3
+  A_snr: {columna: 1, niveles: ["no", "si"]}
+  B_longitud: {columna: 2, niveles: [1024, 4096, 16384]}
+  C_bandas_welch: {columna: 3, niveles: [64, 128, 256]}
+  D_espectrales: {columna: 4, niveles: [ninguno, planitud_entropia, los_4]}
+  E_cumulantes: {columna: 5, niveles: [ninguno, C42, los_6]}
+  F_amplitud: {columna: 6, niveles: [papr_curtosis, ninguno, los_3]}   # "ninguno" en el nivel 2: ninguna corrida queda sin rasgos
+  G_arboles: {columna: 7, niveles: [50, 100, 200]}
+  # columna 8 vacía: estima el error experimental
+
+boosting:                     # hiperparámetros de N0 (etapa 2 de GOAT); los árboles son el factor G
+  learning_rate: 0.1
+  max_leaf_nodes: 7
+  min_samples_leaf: 100
+  l2_regularization: 0.0
+  max_features: 0.5
+  early_stopping: false
+
+respuestas:
+  exactitud: {medida: f1_macro_por_ventana, sn: mayor_es_mejor}
+  costo: {medida: ms_por_ventana_rasgos_mas_modelo, sn: menor_es_mejor}
+  # El costo de seleccionar ráfagas (y la SNR, que sale de ahí) es común a todas las corridas y no entra en la respuesta.
+
+gra:                          # análisis relacional gris
+  zeta: 0.5
+  pesos: {exactitud: 0.5, costo: 0.5}
+
+aceptacion:                   # se decide con la validación por unidad, nunca con la prueba
+  tolerancia_f1: 0.01         # el candidato no puede perder más de 0,01 de F1 de validación frente a N0
+  regla: >
+    Reemplaza a N0 el óptimo del análisis relacional gris si en la corrida de confirmación su F1 de validación es al
+    menos el de N0 menos la tolerancia y su costo por ventana es menor. Si no cumple, el candidato es la configuración
+    más barata (de las 18 corridas y el óptimo) que cumpla la tolerancia de F1; si ninguna la cumple, N0 se mantiene.
+
+pliegues:                     # los tres pliegues por unidad del cuaderno GOAT (semilla 42)
+  0: [mavicAir2_4, mavicAir2_6, mavicAir2_8, mavicAir2s_2, mini4PRO_2]
+  1: [mavicAir2_2, mavicAir2_5, mavicAir2s_1, mini4PRO_5]
+  2: [mavicAir2_3, mavicAir2s_5, mavicAir2s_6, mavicAir2s_7, mini4PRO_3]
+
+comparacion:
+  swinney_por_captura: reports/protocolo_B_swinney/prueba_por_captura.csv
+
+reportes: reports/goat_green

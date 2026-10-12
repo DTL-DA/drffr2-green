@@ -35,29 +35,42 @@ def cumulantes(z):
                      np.abs(c60) / c21 ** 3, np.abs(c63) / c21 ** 3], axis=1)
 
 
-def rasgos_escalares(ventanas, fs=100e6, bandas=128) -> np.ndarray:
-    """Calcula los 13 rasgos de cada ventana. `ventanas` tiene forma (n, 2, L) con I y Q; devuelve (n, 13) float32."""
+def normalizar(ventanas) -> np.ndarray:
+    """Ventanas (n, 2, L) con I y Q -> señal compleja de potencia unitaria (n, L) en complex128."""
     xc = (ventanas[:, 0].astype(np.float32) + 1j * ventanas[:, 1].astype(np.float32)).astype(np.complex64)
-    z = (xc / np.sqrt(np.mean(np.abs(xc) ** 2, axis=1, keepdims=True))).astype(np.complex128)
+    return (xc / np.sqrt(np.mean(np.abs(xc) ** 2, axis=1, keepdims=True))).astype(np.complex128)
+
+
+def rasgos_tiempo(z) -> np.ndarray:
+    """Los 9 rasgos de tiempo (PAPR, curtosis, desbalance I/Q y 6 cumulantes) de señales de potencia unitaria."""
     amp = np.abs(z)
     amp2 = amp * amp
     d = amp - amp.mean(axis=1, keepdims=True)
     d2 = d * d
     curtosis = (d2 * d2).mean(axis=1) / d2.mean(axis=1) ** 2 - 3     # igual a scipy.stats.kurtosis (Fisher, sesgada)
-    tiempo = np.column_stack([
+    return np.column_stack([
         10 * np.log10(amp2.max(axis=1) / amp2.mean(axis=1)), curtosis,
         10 * np.log10(z.real.var(axis=1) / z.imag.var(axis=1)), cumulantes(z)])
+
+
+def rasgos_espectrales(z, fs=100e6, bandas=128) -> np.ndarray:
+    """Los 4 rasgos de forma espectral sobre el espectro de Welch con `bandas` puntos (Hann, 50 % de traslape)."""
     f = np.fft.fftshift(np.fft.fftfreq(bandas, d=1 / fs)) / 1e6
     _, P = signal.welch(z, fs=fs, window="hann", nperseg=bandas, noverlap=bandas // 2, return_onesided=False,
                         detrend=False, axis=-1)
     P = np.fft.fftshift(P, axes=-1)
     pn = P / P.sum(axis=1, keepdims=True)
     acum = np.cumsum(pn, axis=1)
-    espectrales = np.column_stack([
+    return np.column_stack([
         (pn * f).sum(axis=1), f[np.argmax(acum >= 0.995, axis=1)] - f[np.argmax(acum >= 0.005, axis=1)],
         np.exp(np.log(P + 1e-30).mean(axis=1)) / P.mean(axis=1),
         -(pn * np.log(pn + 1e-30)).sum(axis=1) / np.log(bandas)])
-    return np.column_stack([tiempo, espectrales]).astype(np.float32)
+
+
+def rasgos_escalares(ventanas, fs=100e6, bandas=128) -> np.ndarray:
+    """Calcula los 13 rasgos de cada ventana. `ventanas` tiene forma (n, 2, L) con I y Q; devuelve (n, 13) float32."""
+    z = normalizar(ventanas)
+    return np.column_stack([rasgos_tiempo(z), rasgos_espectrales(z, fs, bandas)]).astype(np.float32)
 
 
 def potencia_dB(ventanas) -> np.ndarray:
