@@ -1,0 +1,97 @@
+{
+  "tarea": "deteccion",
+  "clases": [
+    "dron",
+    "no_dron"
+  ],
+  "parametros": 24754,
+  "ancho": 8,
+  "normalizacion_por_corte": false,
+  "pesos_balanceados": true,
+  "mu": 5.474648952484131,
+  "sd": 10.245793342590332,
+  "epocas_entrenadas": 8,
+  "paciencia": 4,
+  "lote": 128,
+  "lr": 0.001,
+  "semilla": 42,
+  "segundos_entrenamiento": 122.61960420000833,
+  "historia": [
+    {
+      "epoca": 1,
+      "perdida": 0.2633400115912897,
+      "val_accuracy": 0.6066037735849057,
+      "val_f1": 0.6010559805049753,
+      "segundos": 18.32767590000003
+    },
+    {
+      "epoca": 2,
+      "perdida": 0.09261696500903649,
+      "val_accuracy": 0.8254716981132075,
+      "val_f1": 0.8001978662640057,
+      "segundos": 16.369880199999898
+    },
+    {
+      "epoca": 3,
+      "perdida": 0.05704514105749597,
+      "val_accuracy": 0.8361635220125786,
+      "val_f1": 0.8107656328971151,
+      "segundos": 15.37161690001085
+    },
+    {
+      "epoca": 4,
+      "perdida": 0.04444177506687558,
+      "val_accuracy": 0.8823899371069183,
+      "val_f1": 0.8578170496165082,
+      "segundos": 14.94748129999789
+    },
+    {
+      "epoca": 5,
+      "perdida": 0.03642275176237084,
+      "val_accuracy": 0.8314465408805032,
+      "val_f1": 0.8080605384953211,
+      "segundos": 14.428615299999365
+    },
+    {
+      "epoca": 6,
+      "perdida": 0.03040632515897485,
+      "val_accuracy": 0.8465408805031447,
+      "val_f1": 0.8225150111511408,
+      "segundos": 14.90455250001105
+    },
+    {
+      "epoca": 7,
+      "perdida": 0.02154681624402403,
+      "val_accuracy": 0.8540880503144654,
+      "val_f1": 0.8300480627469482,
+      "segundos": 14.129052499993122
+    },
+    {
+      "epoca": 8,
+      "perdida": 0.025173215228583543,
+      "val_accuracy": 0.8474842767295597,
+      "val_f1": 0.8239349594758163,
+      "segundos": 14.14072959999612
+    }
+  ],
+  "validacion": {
+    "accuracy": 0.8823899371069183,
+    "f1_macro": 0.8578170496165082,
+    "recall_medio": 0.9056410256410257,
+    "recall_minimo": 0.86,
+    "recall_por_clase": {
+      "dron": 0.86,
+      "no_dron": 0.9512820512820512
+    }
+  },
+  "prueba": {
+    "accuracy": 0.912375,
+    "f1_macro": 0.8407577070870345,
+    "recall_medio": 0.8250541125541125,
+    "recall_minimo": 0.6907142857142857,
+    "recall_por_clase": {
+      "dron": 0.9593939393939394,
+      "no_dron": 0.6907142857142857
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "entrena_interior": {
+    "aceptado": false,
+    "n2_K1": {
+      "pd_prueba": 0.9722727272727273,
+      "pfa_grabacion_no_vista": 0.95,
+      "auc_prueba": 0.6429628246753247
+    }
+  },
+  "entrena_exterior": {
+    "aceptado": false,
+    "n2_K1": {
+      "pd_prueba": 0.8096969696969697,
+      "pfa_grabacion_no_vista": 0.15,
+      "auc_prueba": 0.9225450216450216
+    }
+  }
+}

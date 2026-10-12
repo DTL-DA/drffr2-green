@@ -1,0 +1,108 @@
+{
+  "pliegue": "entrena_exterior",
+  "roles": {
+    "entrenamiento": "exterior",
+    "prueba": "interior"
+  },
+  "detectores": {
+    "n2": [
+      {
+        "K_ms": 1,
+        "umbral": 2.8544936571206563,
+        "pd_prueba": 0.8096969696969697,
+        "pfa_grabacion_no_vista": 0.15,
+        "auc_prueba": 0.9225450216450216,
+        "pfa_validacion_real": 0.007142857142857143,
+        "decisiones_con_dron": 6600,
+        "decisiones_sin_dron": 1400,
+        "pd_por_banda": {
+          "2.4": 0.88225,
+          "5.8": 0.698076923076923
+        },
+        "pd_por_unidad": {
+          "mavicAir2_4": 0.90375,
+          "mavicAir2s_4": 0.99625,
+          "mini3pro_2": 0.7376190476190476,
+          "mini4PRO_4": 0.96375,
+          "mini5PRO_1": 0.7161904761904762
+        }
+      },
+      {
+        "K_ms": 5,
+        "umbral": 0.8429974706000394,
+        "pd_prueba": 0.9805840821566111,
+        "pfa_grabacion_no_vista": 0.2191977077363897,
+        "auc_prueba": 0.9704250821161508,
+        "pfa_validacion_real": 0.007246376811594203,
+        "decisiones_con_dron": 6232,
+        "decisiones_sin_dron": 1396
+      },
+      {
+        "K_ms": 10,
+        "umbral": -0.4329619260928553,
+        "pd_prueba": 0.9942827442827443,
+        "pfa_grabacion_no_vista": 0.3788641265276779,
+        "auc_prueba": 0.9864223428206175,
+        "pfa_validacion_real": 0.007380073800738007,
+        "decisiones_con_dron": 5772,
+        "decisiones_sin_dron": 1391
+      }
+    ],
+    "energia_cfar": [
+      {
+        "K_ms": 1,
+        "umbral": 12.12680435180664,
+        "pd_prueba": 0.8046969696969697,
+        "pfa_grabacion_no_vista": 0.18714285714285714,
+        "auc_prueba": 0.8749457251082251,
+        "pfa_validacion_real": 0.007142857142857143,
+        "decisiones_con_dron": 6600,
+        "decisiones_sin_dron": 1400,
+        "pd_por_banda": {
+          "2.4": 0.929,
+          "5.8": 0.6134615384615385
+        },
+        "pd_por_unidad": {
+          "mavicAir2_4": 0.975,
+          "mavicAir2s_4": 0.975,
+          "mini3pro_2": 0.7961904761904762,
+          "mini4PRO_4": 1.0,
+          "mini5PRO_1": 0.6090476190476191
+        }
+      },
+      {
+        "K_ms": 5,
+        "umbral": 10.827963829040527,
+        "pd_prueba": 0.9231386392811296,
+        "pfa_grabacion_no_vista": 0.19412607449856734,
+        "auc_prueba": 0.9557422224143066,
+        "pfa_validacion_real": 0.007246376811594203,
+        "decisiones_con_dron": 6232,
+        "decisiones_sin_dron": 1396
+      },
+      {
+        "K_ms": 10,
+        "umbral": 9.945599794387817,
+        "pd_prueba": 0.9575537075537075,
+        "pfa_grabacion_no_vista": 0.15959741193386054,
+        "auc_prueba": 0.9778597239057341,
+        "pfa_validacion_real": 0.007380073800738007,
+        "decisiones_con_dron": 5772,
+        "decisiones_sin_dron": 1391
+      }
+    ]
+  },
+  "sondas_n2": {
+    "ruido_blanco": 0.0,
+    "ruido_coloreado_nuevo": 0.0,
+    "wifi_sintetico_nuevo": 0.0,
+    "ruido_forma_interior": 0.0,
+    "ruido_forma_exterior": 0.0
+  },
+  "aceptacion": {
+    "pfa_grabacion_no_vista": false,
+    "sondas_ruido": true,
+    "auc_prueba": true
+  },
+  "aceptado": false
+}
