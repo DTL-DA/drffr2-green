@@ -56,11 +56,16 @@ COLUMNA = {"estado": "estado", "modelo": "modelo", "deteccion": "clase"}
 
 def correr(dir_espectro, tarea, dir_reportes, dir_rapida, epocas=30, lote=128, lr=1e-3, semilla=42, hilos=8,
            ancho=8, paciencia=4, por_corte=None, pesos_balanceados=None, permutar_grupos=None,
-           permutar_cortes=None):
+           permutar_cortes=None, ruta_manifiesto=None, etiqueta_salida=""):
+    """Entrena N2. `ruta_manifiesto` permite usar otro manifiesto sobre los mismos .npy (pliegues) y
+    `etiqueta_salida` se agrega al nombre del modelo, de las probabilidades y del reporte. Las filas del manifiesto
+    deben estar agrupadas por archivo, porque las ventanas se consolidan en ese orden."""
     torch.set_num_threads(hilos)
     torch.manual_seed(semilla)
     dir_espectro, dir_reportes = Path(dir_espectro), Path(dir_reportes)
-    manifiesto = pd.read_csv(dir_espectro / "manifiesto_cortes.csv")
+    manifiesto = pd.read_csv(ruta_manifiesto or dir_espectro / "manifiesto_cortes.csv")
+    if not manifiesto["archivo"].ne(manifiesto["archivo"].shift()).cumsum().groupby(manifiesto["archivo"]).nunique().eq(1).all():
+        raise ValueError("las filas del manifiesto deben estar agrupadas por archivo")
     etiqueta = manifiesto[COLUMNA[tarea]]
     clases = sorted(etiqueta.unique(), key=(lambda s: int(s[1:])) if tarea == "estado" else str)
     y = etiqueta.map({c: i for i, c in enumerate(clases)}).to_numpy()
@@ -70,7 +75,7 @@ def correr(dir_espectro, tarea, dir_reportes, dir_rapida, epocas=30, lote=128, l
     destinos = consolidar_ventanas(dir_espectro, manifiesto, dir_rapida)
     datos = {p: {"X": np.load(destinos[p], mmap_mode="r"), "y": y[particion == p]} for p in PARTICIONES}
     ent = datos["entrenamiento"]
-    sufijo = ""
+    sufijo = etiqueta_salida
     if permutar_grupos is not None:    # prueba de atajos: etiquetas reasignadas por grabación solo en entrenamiento
         if tarea != "deteccion":
             raise ValueError("la permutación por grabación solo está definida para la detección")
@@ -78,11 +83,11 @@ def correr(dir_espectro, tarea, dir_reportes, dir_rapida, epocas=30, lote=128, l
         con_dron = sorted(set(unidades[ent["y"] == clases.index("dron")]))
         elegida = con_dron[np.random.default_rng(permutar_grupos).integers(len(con_dron))]
         ent["y"] = np.where(unidades == elegida, clases.index("no_dron"), clases.index("dron"))
-        sufijo = f"_perm{permutar_grupos}"
+        sufijo += f"_perm{permutar_grupos}"
         print(f"PERMUTACIÓN: la unidad {elegida} pasa a 'no_dron' y el ambiente real a 'dron'", flush=True)
     if permutar_cortes is not None:    # control de la evaluación: etiquetas barajadas corte por corte (AUC esperado 0,5)
         ent["y"] = np.random.default_rng(permutar_cortes).permutation(ent["y"])
-        sufijo = f"_permcortes{permutar_cortes}"
+        sufijo += f"_permcortes{permutar_cortes}"
         print("PERMUTACIÓN POR CORTE: etiquetas de entrenamiento barajadas", flush=True)
     n_muestra = min(2000, len(ent["y"]))
     muestra = ent["X"][np.sort(np.random.default_rng(semilla).choice(len(ent["y"]), n_muestra, replace=False))].astype(

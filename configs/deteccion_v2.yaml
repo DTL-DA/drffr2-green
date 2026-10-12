@@ -1,0 +1,43 @@
+# Detección dron / no dron, versión 2 (rediseño aprobado por Donny el 11 de octubre de 2026).
+# La v1 (deteccion_24ghz) no pasó las sondas de atajos: con una sola grabación sin dron aprendió "esta grabación".
+# Cambios: las dos grabaciones reales sin dron cruzadas (se entrena con una y las falsas alarmas se miden en la otra),
+# drones de las dos bandas, normalización tipo CFAR y negativos sintéticos solo en entrenamiento y validación.
+nombre: deteccion_v2
+semilla: 42
+
+fuentes:
+  positivos_24ghz: deteccion_24ghz          # caché de espectrogramas de dataset6 (dron + Wi-Fi), tramos de 100 ms
+  positivos_58ghz: protocolo_A_espectro     # caché de espectrogramas de dataset1 (5,745 GHz)
+  positivos_58ghz_cortes_por_archivo: 50
+  negativo_interior: dataset7-environment/indoor_environment.mat     # 2,437 GHz
+  negativo_exterior: dataset7-environment/outdoor_environment.mat    # 5,745 GHz
+
+particion_unidades:                         # la misma de la v1, aplicada a las dos bandas
+  validacion: [mavicAir2_3, mavicAir2s_3, mini4PRO_3]
+  prueba: [mavicAir2_4, mavicAir2s_4, mini4PRO_4, mini3pro_2, mini5PRO_1]
+
+pliegues:                                   # grabación sin dron que se usa para entrenar; la otra queda para la prueba
+  entrena_interior: {entrenamiento: interior, prueba: exterior}
+  entrena_exterior: {entrenamiento: exterior, prueba: interior}
+negativo_fraccion_validacion: 0.2           # último 20 % de la grabación de entrenamiento, con 10 ms de margen
+
+espectrograma: {tam_bloque: 1024, nfft: 128}   # igual que N2 y la v1
+
+cfar:                                       # fondo por frecuencia = percentil bajo en el tiempo dentro de cada grupo
+  percentil_fondo: 20                       # grupo = tramo de 100 ms, archivo o grabación sintética
+  cortes_por_grupo_negativo: 100
+  rango_db: [-10, 40]                       # exceso sobre el fondo que entra a la red
+
+sinteticos:                                 # negativos difíciles, nunca en la prueba
+  grabaciones_entrenamiento: 40             # de 50 cortes cada una
+  grabaciones_validacion: 10
+  cortes_por_grabacion: 50
+
+evaluacion:
+  tasa_falsas_alarmas_objetivo: 0.01        # umbral fijado con la validación real (bloque final de la grabación de entrenamiento)
+  acumulacion_cortes: [1, 5, 10]
+
+aceptacion:                                 # criterios fijados antes de correr; si no se cumplen, no se reporta como detector
+  pfa_grabacion_no_vista_max: 0.05          # falsas alarmas en la grabación sin dron que el modelo nunca vio (K = 1)
+  sonda_ruido_max: 0.05                     # ruido blanco y ruido con la forma de cada grabación sin dron
+  auc_prueba_min: 0.90                      # drones de unidades no vistas frente a la grabación no vista
