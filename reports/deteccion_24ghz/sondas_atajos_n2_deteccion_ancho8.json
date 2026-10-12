@@ -1,0 +1,47 @@
+{
+  "umbral_log_odds": 2.0549695377030934,
+  "nota": "fracción de cortes que el detector marca como 'dron'",
+  "1_ruido_gaussiano": {
+    "cortes": 500,
+    "esperado": "no_dron",
+    "marcados_dron_umbral": 1.0,
+    "marcados_dron_p05": 1.0,
+    "p_dron_mediana": 0.9999761581420898
+  },
+  "2_ambiente_exterior_5_8GHz": {
+    "cortes": 1400,
+    "esperado": "no_dron",
+    "marcados_dron_umbral": 0.9814285714285714,
+    "marcados_dron_p05": 0.9935714285714285,
+    "p_dron_mediana": 0.9998688101768494
+  },
+  "3_wifi_sintetico_80211": {
+    "cortes": 500,
+    "esperado": "no_dron",
+    "marcados_dron_umbral": 0.05,
+    "marcados_dron_p05": 0.31,
+    "p_dron_mediana": 0.3295145034790039,
+    "por_canal": {
+      "-25MHz": 0.03389830508474576,
+      "+0MHz": 0.05625,
+      "+25MHz": 0.06134969325153374
+    }
+  },
+  "4_drones_5_8GHz_dataset1": {
+    "cortes": 20800,
+    "esperado": "dron",
+    "marcados_dron_umbral": 0.8375,
+    "marcados_dron_p05": 0.9823557692307693,
+    "p_dron_mediana": 0.9980502724647522,
+    "por_modelo": {
+      "mavic3": 0.7792307692307693,
+      "mavic3C": 0.7146153846153847,
+      "mavic3S": 0.7773076923076923,
+      "mavicAir2": 0.8803846153846154,
+      "mavicAir2s": 0.7123076923076923,
+      "mini3pro": 0.9473076923076923,
+      "mini4PRO": 0.9592307692307692,
+      "mini5PRO": 0.9296153846153846
+    }
+  }
+}

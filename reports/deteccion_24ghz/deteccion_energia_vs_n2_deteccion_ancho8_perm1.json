@@ -1,0 +1,441 @@
+{
+  "objetivo_falsas_alarmas": 0.01,
+  "detectores": {
+    "energia": {
+      "bloques": {
+        "por_K": [
+          {
+            "K_ms": 1,
+            "umbral": -24.864276885986328,
+            "pd_prueba": 0.63275,
+            "pfa_prueba": 0.017857142857142856,
+            "pfa_validacion": 0.007407407407407408,
+            "auc_prueba": 0.9556732142857143,
+            "decisiones_con_dron": 4000,
+            "decisiones_sin_dron": 280
+          },
+          {
+            "K_ms": 5,
+            "umbral": -33.84842758178711,
+            "pd_prueba": 0.94875,
+            "pfa_prueba": 0.017857142857142856,
+            "pfa_validacion": 0.0,
+            "auc_prueba": 0.9969196428571429,
+            "decisiones_con_dron": 800,
+            "decisiones_sin_dron": 56
+          },
+          {
+            "K_ms": 10,
+            "umbral": -38.84363441467285,
+            "pd_prueba": 1.0,
+            "pfa_prueba": 0.07142857142857142,
+            "pfa_validacion": 0.0,
+            "auc_prueba": 1.0,
+            "decisiones_con_dron": 400,
+            "decisiones_sin_dron": 28
+          },
+          {
+            "K_ms": 25,
+            "umbral": -40.1679035949707,
+            "pd_prueba": 1.0,
+            "pfa_prueba": 0.0,
+            "pfa_validacion": 0.0,
+            "auc_prueba": 1.0,
+            "decisiones_con_dron": 160,
+            "decisiones_sin_dron": 11
+          },
+          {
+            "K_ms": 50,
+            "umbral": -42.7089094543457,
+            "pd_prueba": 1.0,
+            "pfa_prueba": 0.0,
+            "pfa_validacion": 0.0,
+            "auc_prueba": 1.0,
+            "decisiones_con_dron": 80,
+            "decisiones_sin_dron": 5
+          },
+          {
+            "K_ms": 100,
+            "umbral": -43.10149301528931,
+            "pd_prueba": 1.0,
+            "pfa_prueba": 0.0,
+            "pfa_validacion": 0.0,
+            "auc_prueba": 1.0,
+            "decisiones_con_dron": 40,
+            "decisiones_sin_dron": 2
+          }
+        ],
+        "deteccion_por_unidad": {
+          "1": {
+            "mavicAir2_4": 0.9638,
+            "mavicAir2s_4": 0.7062,
+            "mini3pro_2": 0.6088,
+            "mini4PRO_4": 0.525,
+            "mini5PRO_1": 0.36
+          },
+          "5": {
+            "mavicAir2_4": 1.0,
+            "mavicAir2s_4": 1.0,
+            "mini3pro_2": 0.9375,
+            "mini4PRO_4": 1.0,
+            "mini5PRO_1": 0.8062
+          },
+          "10": {
+            "mavicAir2_4": 1.0,
+            "mavicAir2s_4": 1.0,
+            "mini3pro_2": 1.0,
+            "mini4PRO_4": 1.0,
+            "mini5PRO_1": 1.0
+          },
+          "25": {
+            "mavicAir2_4": 1.0,
+            "mavicAir2s_4": 1.0,
+            "mini3pro_2": 1.0,
+            "mini4PRO_4": 1.0,
+            "mini5PRO_1": 1.0
+          },
+          "50": {
+            "mavicAir2_4": 1.0,
+            "mavicAir2s_4": 1.0,
+            "mini3pro_2": 1.0,
+            "mini4PRO_4": 1.0,
+            "mini5PRO_1": 1.0
+          },
+          "100": {
+            "mavicAir2_4": 1.0,
+            "mavicAir2s_4": 1.0,
+            "mini3pro_2": 1.0,
+            "mini4PRO_4": 1.0,
+            "mini5PRO_1": 1.0
+          }
+        }
+      },
+      "deslizante": {
+        "por_K": [
+          {
+            "K_ms": 1,
+            "umbral": -24.864276885986328,
+            "pd_prueba": 0.63275,
+            "pfa_prueba": 0.017857142857142856,
+            "pfa_validacion": 0.007407407407407408,
+            "auc_prueba": 0.9556732142857143,
+            "decisiones_con_dron": 4000,
+            "decisiones_sin_dron": 280
+          },
+          {
+            "K_ms": 5,
+            "umbral": -33.09716529846192,
+            "pd_prueba": 0.92890625,
+            "pfa_prueba": 0.014492753623188406,
+            "pfa_validacion": 0.007518796992481203,
+            "auc_prueba": 0.9967221467391304,
+            "decisiones_con_dron": 3840,
+            "decisiones_sin_dron": 276
+          },
+          {
+            "K_ms": 10,
+            "umbral": -35.625156211853025,
+            "pd_prueba": 0.9989010989010989,
+            "pfa_prueba": 0.0,
+            "pfa_validacion": 0.007662835249042145,
+            "auc_prueba": 0.9999989862535988,
+            "decisiones_con_dron": 3640,
+            "decisiones_sin_dron": 271
+          },
+          {
+            "K_ms": 25,
+            "umbral": -39.61153060913086,
+            "pd_prueba": 1.0,
+            "pfa_prueba": 0.00390625,
+            "pfa_validacion": 0.008130081300813009,
+            "auc_prueba": 1.0,
+            "decisiones_con_dron": 3040,
+            "decisiones_sin_dron": 256
+          },
+          {
+            "K_ms": 50,
+            "umbral": -41.136493644714356,
+            "pd_prueba": 1.0,
+            "pfa_prueba": 0.0,
+            "pfa_validacion": 0.00904977375565611,
+            "auc_prueba": 1.0,
+            "decisiones_con_dron": 2040,
+            "decisiones_sin_dron": 231
+          },
+          {
+            "K_ms": 100,
+            "umbral": -43.143610363006594,
+            "pd_prueba": 1.0,
+            "pfa_prueba": 0.11049723756906077,
+            "pfa_validacion": 0.005847953216374269,
+            "auc_prueba": 1.0,
+            "decisiones_con_dron": 40,
+            "decisiones_sin_dron": 181
+          }
+        ],
+        "deteccion_por_unidad": {
+          "1": {
+            "mavicAir2_4": 0.9638,
+            "mavicAir2s_4": 0.7062,
+            "mini3pro_2": 0.6088,
+            "mini4PRO_4": 0.525,
+            "mini5PRO_1": 0.36
+          },
+          "5": {
+            "mavicAir2_4": 1.0,
+            "mavicAir2s_4": 1.0,
+            "mini3pro_2": 0.9023,
+            "mini4PRO_4": 1.0,
+            "mini5PRO_1": 0.7422
+          },
+          "10": {
+            "mavicAir2_4": 1.0,
+            "mavicAir2s_4": 1.0,
+            "mini3pro_2": 1.0,
+            "mini4PRO_4": 1.0,
+            "mini5PRO_1": 0.9945
+          },
+          "25": {
+            "mavicAir2_4": 1.0,
+            "mavicAir2s_4": 1.0,
+            "mini3pro_2": 1.0,
+            "mini4PRO_4": 1.0,
+            "mini5PRO_1": 1.0
+          },
+          "50": {
+            "mavicAir2_4": 1.0,
+            "mavicAir2s_4": 1.0,
+            "mini3pro_2": 1.0,
+            "mini4PRO_4": 1.0,
+            "mini5PRO_1": 1.0
+          },
+          "100": {
+            "mavicAir2_4": 1.0,
+            "mavicAir2s_4": 1.0,
+            "mini3pro_2": 1.0,
+            "mini4PRO_4": 1.0,
+            "mini5PRO_1": 1.0
+          }
+        }
+      }
+    },
+    "n2_deteccion_ancho8_perm1": {
+      "bloques": {
+        "por_K": [
+          {
+            "K_ms": 1,
+            "umbral": 6.0723512287096355,
+            "pd_prueba": 0.431,
+            "pfa_prueba": 0.017857142857142856,
+            "pfa_validacion": 0.007407407407407408,
+            "auc_prueba": 0.8018665178571429,
+            "decisiones_con_dron": 4000,
+            "decisiones_sin_dron": 280
+          },
+          {
+            "K_ms": 5,
+            "umbral": 4.658401427331626,
+            "pd_prueba": 0.69,
+            "pfa_prueba": 0.05357142857142857,
+            "pfa_validacion": 0.0,
+            "auc_prueba": 0.8732366071428571,
+            "decisiones_con_dron": 800,
+            "decisiones_sin_dron": 56
+          },
+          {
+            "K_ms": 10,
+            "umbral": 3.875854954779777,
+            "pd_prueba": 0.8175,
+            "pfa_prueba": 0.10714285714285714,
+            "pfa_validacion": 0.0,
+            "auc_prueba": 0.8864285714285715,
+            "decisiones_con_dron": 400,
+            "decisiones_sin_dron": 28
+          },
+          {
+            "K_ms": 25,
+            "umbral": 3.314065853584316,
+            "pd_prueba": 0.8875,
+            "pfa_prueba": 0.36363636363636365,
+            "pfa_validacion": 0.0,
+            "auc_prueba": 0.89375,
+            "decisiones_con_dron": 160,
+            "decisiones_sin_dron": 11
+          },
+          {
+            "K_ms": 50,
+            "umbral": 2.8840237477613617,
+            "pd_prueba": 0.925,
+            "pfa_prueba": 0.8,
+            "pfa_validacion": 0.0,
+            "auc_prueba": 0.905,
+            "decisiones_con_dron": 80,
+            "decisiones_sin_dron": 5
+          },
+          {
+            "K_ms": 100,
+            "umbral": 2.5675814191020603,
+            "pd_prueba": 1.0,
+            "pfa_prueba": 1.0,
+            "pfa_validacion": 0.0,
+            "auc_prueba": 0.9375,
+            "decisiones_con_dron": 40,
+            "decisiones_sin_dron": 2
+          }
+        ],
+        "deteccion_por_unidad": {
+          "1": {
+            "mavicAir2_4": 0.1862,
+            "mavicAir2s_4": 0.11,
+            "mini3pro_2": 0.69,
+            "mini4PRO_4": 0.675,
+            "mini5PRO_1": 0.4938
+          },
+          "5": {
+            "mavicAir2_4": 0.3938,
+            "mavicAir2s_4": 0.2,
+            "mini3pro_2": 0.925,
+            "mini4PRO_4": 0.9688,
+            "mini5PRO_1": 0.9625
+          },
+          "10": {
+            "mavicAir2_4": 0.675,
+            "mavicAir2s_4": 0.4125,
+            "mini3pro_2": 1.0,
+            "mini4PRO_4": 1.0,
+            "mini5PRO_1": 1.0
+          },
+          "25": {
+            "mavicAir2_4": 0.75,
+            "mavicAir2s_4": 0.6875,
+            "mini3pro_2": 1.0,
+            "mini4PRO_4": 1.0,
+            "mini5PRO_1": 1.0
+          },
+          "50": {
+            "mavicAir2_4": 0.75,
+            "mavicAir2s_4": 0.875,
+            "mini3pro_2": 1.0,
+            "mini4PRO_4": 1.0,
+            "mini5PRO_1": 1.0
+          },
+          "100": {
+            "mavicAir2_4": 1.0,
+            "mavicAir2s_4": 1.0,
+            "mini3pro_2": 1.0,
+            "mini4PRO_4": 1.0,
+            "mini5PRO_1": 1.0
+          }
+        }
+      },
+      "deslizante": {
+        "por_K": [
+          {
+            "K_ms": 1,
+            "umbral": 6.0723512287096355,
+            "pd_prueba": 0.431,
+            "pfa_prueba": 0.017857142857142856,
+            "pfa_validacion": 0.007407407407407408,
+            "auc_prueba": 0.8018665178571429,
+            "decisiones_con_dron": 4000,
+            "decisiones_sin_dron": 280
+          },
+          {
+            "K_ms": 5,
+            "umbral": 4.65067630698087,
+            "pd_prueba": 0.6979166666666666,
+            "pfa_prueba": 0.036231884057971016,
+            "pfa_validacion": 0.007518796992481203,
+            "auc_prueba": 0.8690849562198067,
+            "decisiones_con_dron": 3840,
+            "decisiones_sin_dron": 276
+          },
+          {
+            "K_ms": 10,
+            "umbral": 3.8598886949901496,
+            "pd_prueba": 0.8233516483516483,
+            "pfa_prueba": 0.0996309963099631,
+            "pfa_validacion": 0.007662835249042145,
+            "auc_prueba": 0.8812902964194479,
+            "decisiones_con_dron": 3640,
+            "decisiones_sin_dron": 271
+          },
+          {
+            "K_ms": 25,
+            "umbral": 3.3295541103184383,
+            "pd_prueba": 0.8855263157894737,
+            "pfa_prueba": 0.34375,
+            "pfa_validacion": 0.008130081300813009,
+            "auc_prueba": 0.8906391344572369,
+            "decisiones_con_dron": 3040,
+            "decisiones_sin_dron": 256
+          },
+          {
+            "K_ms": 50,
+            "umbral": 3.01312928339492,
+            "pd_prueba": 0.9102941176470588,
+            "pfa_prueba": 0.4935064935064935,
+            "pfa_validacion": 0.00904977375565611,
+            "auc_prueba": 0.8967214158390628,
+            "decisiones_con_dron": 2040,
+            "decisiones_sin_dron": 231
+          },
+          {
+            "K_ms": 100,
+            "umbral": 2.7573845621162674,
+            "pd_prueba": 0.95,
+            "pfa_prueba": 1.0,
+            "pfa_validacion": 0.005847953216374269,
+            "auc_prueba": 0.9226519337016574,
+            "decisiones_con_dron": 40,
+            "decisiones_sin_dron": 181
+          }
+        ],
+        "deteccion_por_unidad": {
+          "1": {
+            "mavicAir2_4": 0.1862,
+            "mavicAir2s_4": 0.11,
+            "mini3pro_2": 0.69,
+            "mini4PRO_4": 0.675,
+            "mini5PRO_1": 0.4938
+          },
+          "5": {
+            "mavicAir2_4": 0.4102,
+            "mavicAir2s_4": 0.2057,
+            "mini3pro_2": 0.9323,
+            "mini4PRO_4": 0.974,
+            "mini5PRO_1": 0.9674
+          },
+          "10": {
+            "mavicAir2_4": 0.6703,
+            "mavicAir2s_4": 0.4492,
+            "mini3pro_2": 1.0,
+            "mini4PRO_4": 0.9973,
+            "mini5PRO_1": 1.0
+          },
+          "25": {
+            "mavicAir2_4": 0.7385,
+            "mavicAir2s_4": 0.6891,
+            "mini3pro_2": 1.0,
+            "mini4PRO_4": 1.0,
+            "mini5PRO_1": 1.0
+          },
+          "50": {
+            "mavicAir2_4": 0.7377,
+            "mavicAir2s_4": 0.8137,
+            "mini3pro_2": 1.0,
+            "mini4PRO_4": 1.0,
+            "mini5PRO_1": 1.0
+          },
+          "100": {
+            "mavicAir2_4": 0.75,
+            "mavicAir2s_4": 1.0,
+            "mini3pro_2": 1.0,
+            "mini4PRO_4": 1.0,
+            "mini5PRO_1": 1.0
+          }
+        }
+      }
+    }
+  }
+}

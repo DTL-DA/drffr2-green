@@ -35,6 +35,13 @@ def _espectros_sinteticos(tmp_path):
     pd.DataFrame(filas).to_csv(tmp_path / "manifiesto_cortes.csv", index=False)
 
 
+def test_permutacion_solo_para_deteccion(tmp_path):
+    _espectros_sinteticos(tmp_path)
+    with pytest.raises(ValueError):
+        n2.correr(tmp_path, "modelo", tmp_path / "rep", tmp_path / "rapida", epocas=1, lote=16, hilos=2,
+                  permutar_grupos=1)
+
+
 def test_entrena_y_resuelve_el_modelo_de_dron(tmp_path):
     _espectros_sinteticos(tmp_path)
     m_val, m_pru = n2.correr(tmp_path, "modelo", tmp_path / "rep", tmp_path / "rapida", epocas=4, lote=16, lr=3e-3,

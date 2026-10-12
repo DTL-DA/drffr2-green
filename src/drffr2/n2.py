@@ -55,7 +55,8 @@ COLUMNA = {"estado": "estado", "modelo": "modelo", "deteccion": "clase"}
 
 
 def correr(dir_espectro, tarea, dir_reportes, dir_rapida, epocas=30, lote=128, lr=1e-3, semilla=42, hilos=8,
-           ancho=8, paciencia=4, por_corte=None, pesos_balanceados=None):
+           ancho=8, paciencia=4, por_corte=None, pesos_balanceados=None, permutar_grupos=None,
+           permutar_cortes=None):
     torch.set_num_threads(hilos)
     torch.manual_seed(semilla)
     dir_espectro, dir_reportes = Path(dir_espectro), Path(dir_reportes)
@@ -69,6 +70,20 @@ def correr(dir_espectro, tarea, dir_reportes, dir_rapida, epocas=30, lote=128, l
     destinos = consolidar_ventanas(dir_espectro, manifiesto, dir_rapida)
     datos = {p: {"X": np.load(destinos[p], mmap_mode="r"), "y": y[particion == p]} for p in PARTICIONES}
     ent = datos["entrenamiento"]
+    sufijo = ""
+    if permutar_grupos is not None:    # prueba de atajos: etiquetas reasignadas por grabación solo en entrenamiento
+        if tarea != "deteccion":
+            raise ValueError("la permutación por grabación solo está definida para la detección")
+        unidades = manifiesto.loc[particion == "entrenamiento", "unidad"].to_numpy()
+        con_dron = sorted(set(unidades[ent["y"] == clases.index("dron")]))
+        elegida = con_dron[np.random.default_rng(permutar_grupos).integers(len(con_dron))]
+        ent["y"] = np.where(unidades == elegida, clases.index("no_dron"), clases.index("dron"))
+        sufijo = f"_perm{permutar_grupos}"
+        print(f"PERMUTACIÓN: la unidad {elegida} pasa a 'no_dron' y el ambiente real a 'dron'", flush=True)
+    if permutar_cortes is not None:    # control de la evaluación: etiquetas barajadas corte por corte (AUC esperado 0,5)
+        ent["y"] = np.random.default_rng(permutar_cortes).permutation(ent["y"])
+        sufijo = f"_permcortes{permutar_cortes}"
+        print("PERMUTACIÓN POR CORTE: etiquetas de entrenamiento barajadas", flush=True)
     n_muestra = min(2000, len(ent["y"]))
     muestra = ent["X"][np.sort(np.random.default_rng(semilla).choice(len(ent["y"]), n_muestra, replace=False))].astype(
         np.float32)
@@ -86,7 +101,7 @@ def correr(dir_espectro, tarea, dir_reportes, dir_rapida, epocas=30, lote=128, l
     perdida = nn.CrossEntropyLoss(weight=pesos)
     carpeta_modelos = dir_espectro / "modelos"
     carpeta_modelos.mkdir(exist_ok=True)
-    mejor_pt = carpeta_modelos / f"n2_{tarea}_ancho{ancho}.pt"
+    mejor_pt = carpeta_modelos / f"n2_{tarea}_ancho{ancho}{sufijo}.pt"
     print(f"N2 {tarea}: {len(clases)} clases, {n_parametros} parámetros, entrada 1 x {ent['X'].shape[1]} x "
           f"{ent['X'].shape[2]}, normalización {'por corte' if por_corte else 'global'}", flush=True)
     historia, mejor_f1 = [], -1.0
@@ -122,13 +137,13 @@ def correr(dir_espectro, tarea, dir_reportes, dir_rapida, epocas=30, lote=128, l
     logits = predecir(modelo, pr["X"], mu, sd, por_corte)
     m_pru = metricas(logits, pr["y"], clases)
     for nombre_p, lg in (("validacion", logits_val), ("prueba", logits)):    # para la evaluación de detección
-        np.save(carpeta_modelos / f"n2_{tarea}_ancho{ancho}_proba_{nombre_p}.npy",
+        np.save(carpeta_modelos / f"n2_{tarea}_ancho{ancho}{sufijo}_proba_{nombre_p}.npy",
                 torch.softmax(torch.from_numpy(lg), dim=1).numpy().astype(np.float32))
     print(f"Mejor época por validación (F1 {m_val['f1_macro']:.4f}).\nPRUEBA ({len(pr['y'])} cortes): accuracy "
           f"{m_pru['accuracy']:.4f}, F1 macro {m_pru['f1_macro']:.4f}, recall mínimo {m_pru['recall_minimo']:.4f}",
           flush=True)
     dir_reportes.mkdir(parents=True, exist_ok=True)
-    nombre = f"n2_{tarea}_ancho{ancho}"
+    nombre = f"n2_{tarea}_ancho{ancho}{sufijo}"
     (dir_reportes / f"{nombre}.json").write_text(json.dumps(
         {"tarea": tarea, "clases": clases, "parametros": n_parametros, "ancho": ancho, "normalizacion_por_corte":
          por_corte, "pesos_balanceados": bool(pesos_balanceados), "mu": mu, "sd": sd, "epocas_entrenadas": len(historia), "paciencia": paciencia, "lote": lote,
@@ -149,11 +164,14 @@ def main(argv=None):
     ap.add_argument("--ancho", type=int, default=8)
     ap.add_argument("--paciencia", type=int, default=4)
     ap.add_argument("--hilos", type=int, default=8)
+    ap.add_argument("--permutar-grupos", type=int, default=None, help="semilla de la prueba de atajos (detección)")
+    ap.add_argument("--permutar-cortes", type=int, default=None, help="semilla del control con etiquetas barajadas")
     a = ap.parse_args(argv)
     cfg = cargar_config(a.config)
     sub = cfg["espectrograma"]["subcarpeta"]
     correr(dir_cache() / sub, a.tarea, a.reportes or f"reports/{sub}", a.dir_rapida, epocas=a.epocas,
-           semilla=cfg["semilla"], hilos=a.hilos, ancho=a.ancho, paciencia=a.paciencia)
+           semilla=cfg["semilla"], hilos=a.hilos, ancho=a.ancho, paciencia=a.paciencia,
+           permutar_grupos=a.permutar_grupos, permutar_cortes=a.permutar_cortes)
 
 
 if __name__ == "__main__":
