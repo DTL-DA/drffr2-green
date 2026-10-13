@@ -21,11 +21,13 @@ Los modelos de rasgos solo necesitan numpy, scipy, scikit-learn y h5py.
 
 Uso:  python -m drffr2.predecir captura1.mat [captura2.mat ...] [--segmentos 1] [--modelo goat3_boosting]
       python -m drffr2.predecir --verificar [--modelo goat3_boosting]   # reproduce las 42 capturas de prueba
+      python -m drffr2.predecir --verificar --salida reports/arm/verificacion.json   # en la Raspberry Pi
 """
 import argparse
 import hashlib
 import json
 import os
+import platform
 import time
 from pathlib import Path
 
@@ -223,9 +225,25 @@ def verificar(dir_datos, nombre=MODELO_POR_DEFECTO, salida=None):
                "segundos_medianos_por_captura": float(t["segundos"].median())}
     resumen["coincide"] = bool(np.isclose(resumen["accuracy"], ref["accuracy"]) and
                                np.isclose(resumen["f1_macro"], ref["f1_macro"]))
+    resumen["maquina"], resumen["plataforma"] = platform.machine(), platform.platform()
+    # En otro equipo (por ejemplo ARM), además de la exactitud se compara captura por captura con la verificación
+    # versionada del modelo: misma clase predicha y diferencia máxima de confianza.
+    propio = raiz / meta["reporte_verificacion"]
+    ref_csv = propio.with_suffix(".csv")
+    if salida and Path(salida).resolve() != propio.resolve() and ref_csv.exists():
+        previa = pd.read_csv(ref_csv).set_index("archivo")
+        comunes = t[t["archivo"].isin(previa.index)]
+        antes = previa.loc[comunes["archivo"]]
+        iguales = int((comunes["predicho"].to_numpy() == antes["predicho"].to_numpy()).sum())
+        resumen["misma_clase_que_referencia"] = f"{iguales} de {len(comunes)}"
+        conf = lambda s: pd.to_numeric(s, errors="coerce").to_numpy(dtype=float)
+        dif = np.abs(conf(comunes["confianza"]) - conf(antes["confianza"]))
+        resumen["max_dif_confianza"] = float(np.nanmax(dif)) if np.isfinite(dif).any() else None
     print(f"\nAccuracy {resumen['accuracy']:.4f} (referencia {ref['accuracy']:.4f}) | F1 macro "
           f"{resumen['f1_macro']:.4f} (referencia {ref['f1_macro']:.4f}) | coincide: {resumen['coincide']} | "
-          f"{resumen['segundos_medianos_por_captura']:.2f} s por captura (mediana)")
+          f"{resumen['segundos_medianos_por_captura']:.2f} s por captura (mediana)"
+          + (f" | misma clase que la referencia: {resumen['misma_clase_que_referencia']}"
+             if "misma_clase_que_referencia" in resumen else ""))
     if salida:
         Path(salida).parent.mkdir(parents=True, exist_ok=True)
         t.to_csv(Path(salida).with_suffix(".csv"), index=False)
@@ -241,9 +259,11 @@ def main(argv=None):
                     help="solo para la red: segmentos de 80 ms por decisión (por defecto, toda la captura)")
     ap.add_argument("--semilla", type=int, default=42)
     ap.add_argument("--verificar", action="store_true", help="reproduce las 42 capturas de prueba")
+    ap.add_argument("--salida", help="solo con --verificar: JSON de resultados (por defecto, el reporte versionado del "
+                                     "modelo); en otro equipo se compara captura por captura con ese reporte")
     a = ap.parse_args(argv)
     if a.verificar:
-        verificar(os.environ["DRFFR2_DATA"], a.modelo, cargar_modelo(a.modelo)[1]["reporte_verificacion"])
+        verificar(os.environ["DRFFR2_DATA"], a.modelo, a.salida or cargar_modelo(a.modelo)[1]["reporte_verificacion"])
         return
     if not a.capturas:
         ap.error("indique al menos una captura o use --verificar")

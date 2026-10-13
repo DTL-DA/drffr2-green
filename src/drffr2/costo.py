@@ -4,11 +4,13 @@ Para cada modelo y número de hilos se lanza un proceso propio (la memoria pico 
 los artefactos y mide, sobre la misma captura de prueba, la latencia y el tiempo de CPU de cada etapa de una decisión
 (preparación de la señal, rasgos o red, y clasificador), con calentamiento y repeticiones. Se registran además la
 lectura del disco (aparte, porque depende del disco), los FLOPs (contador de PyTorch para las redes y 5 N log2 N para
-cada FFT), los parámetros, el tamaño en disco y la memoria pico del proceso.
+cada FFT), los parámetros, el tamaño en disco y la memoria pico del proceso. En una placa ARM (Raspberry Pi) se
+registran también la temperatura, la frecuencia de la CPU y el estado de recorte antes y después de cada medición.
 
 Uso:  python -m drffr2.costo preparar      # clasificadores de medición de MobileNetV3-Large y VGG16 (desde la caché)
       python -m drffr2.costo medir         # todos los modelos, con 1 hilo y con todos
       python -m drffr2.costo tabla         # tabla de costo y frontera exactitud-costo
+      python -m drffr2.costo medir --config configs/costo_arm.yaml --corrida 1 [--modelos goat3,n0]   # en la Pi
 """
 import argparse
 import json
@@ -61,11 +63,33 @@ def cronometrar(funcion, repeticiones=7, calentamiento=1) -> dict:
 
 
 def memoria_mb() -> dict:
+    """Memoria del proceso en MB, la actual y la pico. En Windows el pico es `peak_wset`; en Linux (la Raspberry Pi)
+    psutil no lo expone y `rss` sería la memoria del momento, así que se toma `ru_maxrss` de getrusage (en KB)."""
     import psutil
 
     info = psutil.Process().memory_info()
-    pico = getattr(info, "peak_wset", None) or getattr(info, "rss")
+    pico = getattr(info, "peak_wset", None)
+    if pico is None:
+        import resource
+
+        pico = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * 1024
     return {"actual_mb": info.rss / 2 ** 20, "pico_mb": pico / 2 ** 20}
+
+
+def estado_placa() -> dict:
+    """Temperatura (°C), frecuencia de la CPU (MHz) y estado de recorte de una placa ARM, leídos de /sys. Con recorte
+    distinto de 0 (bajo voltaje o temperatura) la placa baja su frecuencia y la medición no vale. En otros equipos los
+    campos quedan en None."""
+    def leer(ruta, escala=None):
+        try:
+            texto = Path(ruta).read_text().strip()
+            return int(texto) / escala if escala else texto
+        except (OSError, ValueError):
+            return None
+
+    return {"temperatura_c": leer("/sys/class/thermal/thermal_zone0/temp", 1000),
+            "frecuencia_mhz": leer("/sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq", 1000),
+            "recorte": leer("/sys/devices/platform/soc/soc:firmware/get_throttled")}
 
 
 # ---------------------------------------------------------------- preparación
@@ -105,7 +129,8 @@ def medir_uno(cfg, nombre, hilos) -> dict:
     m, med = cfg["modelos"][nombre], cfg["medicion"]
     R, W = med["repeticiones"], med["calentamiento"]
     ruta = dir_datos() / cfg["datos"]["subconjunto"] / cfg["datos"]["captura"]
-    res = {"modelo": nombre, "hilos": hilos or os.cpu_count(), "hilos_pedidos": hilos, "memoria_inicial": memoria_mb()}
+    res = {"modelo": nombre, "hilos": hilos or os.cpu_count(), "hilos_pedidos": hilos, "memoria_inicial": memoria_mb(),
+           "placa_antes": estado_placa()}
     from drffr2 import predecir as pr
 
     if m["tipo"] == "rasgos":
@@ -186,13 +211,20 @@ def medir_uno(cfg, nombre, hilos) -> dict:
         res["flops_por_decision"] = float(sum(res["flops"].values()))
         res["tamano_kb"] = res["pesos_red_kb"] + res["clasificador_kb"]
     res["memoria"] = memoria_mb()
+    res["placa_despues"] = estado_placa()
     return res
 
 
-def medir(cfg):
+def medir(cfg, config, modelos=None, corrida=None):
+    """Mide cada modelo (o los de `modelos`) con cada número de hilos, cada uno en su propio proceso. Con `corrida` los
+    resultados van a mediciones/corrida<N>, para repetir la medición en momentos distintos sin sobrescribirla."""
     salida = RAIZ / cfg["reportes"] / "mediciones"
+    if corrida is not None:
+        salida = salida / f"corrida{corrida}"
     salida.mkdir(parents=True, exist_ok=True)
-    for nombre in cfg["modelos"]:
+    for nombre in modelos or cfg["modelos"]:
+        if nombre not in cfg["modelos"]:
+            raise KeyError(f"{nombre} no está en la configuración: {list(cfg['modelos'])}")
         for hilos in cfg["medicion"]["hilos"]:
             entorno = dict(os.environ)
             for v in VARIABLES_HILOS:
@@ -202,12 +234,52 @@ def medir(cfg):
                     entorno.pop(v, None)
             destino = salida / f"{nombre}_hilos{hilos or 'todos'}.json"
             t0 = time.perf_counter()
-            subprocess.run([sys.executable, "-m", "drffr2.costo", "uno", "--modelo", nombre, "--hilos", str(hilos),
-                            "--salida", str(destino)], env=entorno, check=True)
+            subprocess.run([sys.executable, "-m", "drffr2.costo", "uno", "--config", str(config), "--modelo", nombre,
+                            "--hilos", str(hilos), "--salida", str(destino)], env=entorno, check=True)
             r = json.loads(destino.read_text(encoding="utf-8"))
             total = sum(e["ms"] for e in r["etapas"].values())
+            placa = r.get("placa_despues") or {}
+            extra = (f" | {placa['temperatura_c']:.0f} °C, recorte {placa['recorte']}"
+                     if placa.get("temperatura_c") is not None else "")
             print(f"{nombre:<16} hilos {r['hilos']:>2}: {total:9.1f} ms por {r['unidad_decision']} | memoria pico "
-                  f"{r['memoria']['pico_mb']:.0f} MB | {time.perf_counter() - t0:.0f} s", flush=True)
+                  f"{r['memoria']['pico_mb']:.0f} MB | {time.perf_counter() - t0:.0f} s{extra}", flush=True)
+
+
+def medicion_valida(r, temperatura_max=80.0) -> bool:
+    """Una medición en la placa vale si no hubo recorte: los bits 0 a 3 del estado (bajo voltaje, frecuencia limitada,
+    recorte y límite térmico en ese momento) en cero antes y después, sin bits 16 a 19 (los mismos eventos desde el
+    arranque) nuevos durante la medición, y temperatura por debajo de `temperatura_max`. Fuera de una placa (campos en
+    None) siempre vale."""
+    antes, despues = r.get("placa_antes") or {}, r.get("placa_despues") or {}
+    temperaturas = [e.get("temperatura_c") for e in (antes, despues) if e.get("temperatura_c") is not None]
+    if temperaturas and max(temperaturas) >= temperatura_max:
+        return False
+    if antes.get("recorte") is None or despues.get("recorte") is None:
+        return True
+    ra, rd = int(antes["recorte"], 16), int(despues["recorte"], 16)
+    return not ((ra | rd) & 0xF or (rd & ~ra) & 0xF0000)
+
+
+def combinar_corridas(mediciones) -> list:
+    """Une las mediciones repetidas de un mismo modelo y número de hilos: mediana de la latencia y del tiempo de CPU de
+    cada etapa, de la lectura y de la carga, y máximo de la memoria pico. Con una sola corrida la deja igual."""
+    grupos = {}
+    for r in mediciones:
+        grupos.setdefault((r["modelo"], r["hilos"]), []).append(r)
+    unidas = []
+    for rs in grupos.values():
+        if len(rs) == 1:
+            unidas.append({**rs[0], "corridas": 1})
+            continue
+        base = dict(rs[0])
+        base["etapas"] = {etapa: {campo: float(np.median([r["etapas"][etapa][campo] for r in rs]))
+                                  for campo in ("ms", "cpu_ms")} for etapa in rs[0]["etapas"]}
+        base["lectura_ms"] = float(np.median([r["lectura_ms"] for r in rs]))
+        base["carga_ms"] = float(np.median([r["carga_ms"] for r in rs]))
+        base["memoria"] = {**rs[0]["memoria"], "pico_mb": max(r["memoria"]["pico_mb"] for r in rs)}
+        base["corridas"] = len(rs)
+        unidas.append(base)
+    return unidas
 
 
 NOMBRES = {"n0": "N0 (14 rasgos)", "goat3": "3 rasgos (GOAT v2)", "mobilenet_small": "MobileNetV3-Small",
@@ -242,10 +314,16 @@ def tabla(cfg):
     import matplotlib.pyplot as plt
 
     salida = RAIZ / cfg["reportes"]
+    equipo = cfg.get("equipo", "i5-1235U")
     segmentos = round(1.4 / 0.08 - 0.5)                    # 17 segmentos de 80 ms por captura de 1,4 s
+    todas = {f.relative_to(salida / "mediciones").as_posix(): json.loads(f.read_text(encoding="utf-8"))
+             for f in sorted((salida / "mediciones").rglob("*.json"))}
+    descartadas = [k for k, r in todas.items() if not medicion_valida(r)]
+    mediciones = [r for k, r in todas.items() if k not in descartadas]
+    if descartadas:
+        print(f"Mediciones descartadas por recorte o temperatura (repetir esas corridas): {descartadas}")
     filas = []
-    for f in sorted((salida / "mediciones").glob("*.json")):
-        r = json.loads(f.read_text(encoding="utf-8"))
+    for r in combinar_corridas(mediciones):
         e = r["etapas"]
         exa = exactitudes(cfg, r["modelo"])
         base = {"modelo": r["modelo"], "nombre": NOMBRES[r["modelo"]], "hilos": r["hilos"],
@@ -286,7 +364,7 @@ def tabla(cfg):
         ax.annotate(texto, (f["cpu_ms_decision"], 100 * f["exactitud"]), xytext=(dx, dy), textcoords="offset points",
                     fontsize=7.5, color="#52514e", ha=ha, va=va)
     ax.set_xscale("log")
-    ax.set_xlabel("Tiempo de CPU por decisión (ms, 1 hilo, i5-1235U; escala logarítmica)", color="#52514e")
+    ax.set_xlabel(f"Tiempo de CPU por decisión (ms, 1 hilo, {equipo}; escala logarítmica)", color="#52514e")
     ax.set_ylabel("Exactitud con drones nunca vistos (%)", color="#52514e")
     ax.set_title("Frontera exactitud-costo de los modelos de identificación (validación anidada, 20 drones)",
                  fontsize=10, color="#0b0b0b", loc="left")
@@ -305,9 +383,12 @@ def tabla(cfg):
     fig.savefig(salida / "frontera_exactitud_costo.png", facecolor=fig.get_facecolor())
     plt.close(fig)
 
-    resumen = {"filas": len(t), "captura_de_medicion": cfg["datos"]["captura"],
-               "nota": "Lectura del disco aparte (disco USB); latencias del i5-1235U, no de ARM; las proporciones entre "
-                       "modelos son lo que se traslada. Memoria pico = proceso completo (incluye las librerías).",
+    resumen = {"filas": len(t), "captura_de_medicion": cfg["datos"]["captura"], "equipo": equipo,
+               "corridas": {f"{r['modelo']}_hilos{r['hilos']}": r["corridas"] for r in combinar_corridas(mediciones)},
+               "descartadas": descartadas,
+               "nota": cfg.get("nota", "Lectura del disco aparte (disco USB); latencias del i5-1235U, no de ARM; las "
+                                       "proporciones entre modelos son lo que se traslada. Memoria pico = proceso "
+                                       "completo (incluye las librerías)."),
                "una_hebra": u[["nombre", "unidad_decision", "exactitud", "ms_decision", "cpu_ms_decision",
                                "gflops_decision", "memoria_pico_mb", "tamano_kb", "veces_menos_cpu_que_vgg16",
                                "veces_menos_gflops_que_vgg16"]].round(3).to_dict("records")}
@@ -325,12 +406,14 @@ def main(argv=None):
     ap.add_argument("--modelo")
     ap.add_argument("--hilos", type=int, default=0)
     ap.add_argument("--salida")
+    ap.add_argument("--modelos", help="solo con medir: modelos separados por comas (por defecto, todos los del config)")
+    ap.add_argument("--corrida", type=int, help="solo con medir: número de la corrida, para repetir sin sobrescribir")
     a = ap.parse_args(argv)
     cfg = cargar_config(RAIZ / a.config)
     if a.paso == "preparar":
         preparar(cfg)
     elif a.paso == "medir":
-        medir(cfg)
+        medir(cfg, a.config, a.modelos.split(",") if a.modelos else None, a.corrida)
     elif a.paso == "uno":
         r = medir_uno(cfg, a.modelo, a.hilos)
         Path(a.salida).write_text(json.dumps(r, indent=2, ensure_ascii=False), encoding="utf-8")

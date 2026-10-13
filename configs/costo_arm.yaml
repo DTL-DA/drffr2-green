@@ -1,0 +1,95 @@
+# Costo medido en la placa objetivo: Raspberry Pi 4 (ARM64). El mismo diseño de configs/costo.yaml (misma captura,
+# mismas etapas, calentamiento y repeticiones), registrado el 13 de octubre de 2026, antes de correr.
+# Alcance: inferencia con capturas grabadas de DRFF-R2 en la placa (TRL 4); no es RF en vivo.
+#
+# Uso en la Pi (dentro del contenedor, con DRFFR2_DATA montado en /datos y DRFFR2_CACHE si se mide Large o VGG16):
+#   python -m drffr2.predecir --verificar --salida reports/arm/verificacion.json
+#   python -m drffr2.predecir --verificar --modelo goat3_boosting --salida reports/arm/verificacion_goat3.json
+#   python -m drffr2.costo medir --config configs/costo_arm.yaml --corrida 1 --modelos mobilenet_small_numpy,goat3,n0
+#   (repetir --corrida 2 y 3 en momentos distintos)
+#   python -m drffr2.costo tabla --config configs/costo_arm.yaml
+nombre: costo_arm
+semilla: 42
+equipo: Raspberry Pi 4 (Cortex-A72)
+nota: >-
+  Medido en la Raspberry Pi 4 con capturas grabadas; lectura del disco aparte (disco USB); mediana de las corridas
+  válidas. Memoria pico = proceso completo (incluye las librerías).
+
+datos:
+  subconjunto: dataset3-single_drone_hover
+  particion: data/manifests/particion_por_unidad.csv
+  captura: mavicAir2_1_hover_c1_u1_d2.mat     # la misma captura de la medición en el portátil
+
+medicion:
+  calentamiento: 1
+  repeticiones: 7                 # mediana y rango intercuartílico, como en x86
+  hilos: [1, 0]                   # 1 hilo y todos (4 núcleos)
+  fft_flops_por_punto: 5
+
+protocolo:                        # condiciones de validez, fijadas antes de correr
+  sistema: >-
+    Raspberry Pi OS Lite de 64 bits, gobernador de la CPU en performance, fuente oficial de 5,1 V y 3 A, disipador y
+    ventilador, sin otros procesos pesados; el mismo commit y la misma imagen de Docker en todas las corridas.
+  corridas: 3                     # en momentos distintos (--corrida 1, 2 y 3); la tabla toma la mediana
+  validez: >-
+    Una medición se descarta si hay recorte en ese momento (bits 0 a 3 de get_throttled antes o después), si aparece
+    recorte nuevo durante la medición (bits 16 a 19) o si la temperatura llega a 80 °C; costo.tabla las excluye solo
+    (costo.medicion_valida) y las lista en el resumen para repetir esa corrida.
+  vgg16_y_large: >-
+    Solo con 8 GB de RAM (la VGG16 usó 2 003 MB de memoria pico en el portátil). Con 4 GB se miden
+    mobilenet_small_numpy, goat3 y n0, y la comparación con la VGG16 se reporta con la proporción medida en x86.
+
+aceptacion:                       # criterios de la verificación funcional en ARM
+  red: >-
+    mobilenet_small_numpy_logistica acierta las 42 capturas de prueba y predice la misma clase que en x86 en las 42
+    (reports/espectrograma_numpy/verificacion_predecir.csv).
+  rasgos: >-
+    goat3_boosting reproduce su exactitud de x86 (78,57 %) y la misma clase en cada captura
+    (reports/goat_v2/verificacion_predecir.csv).
+
+energia:                          # opcional: medidor USB-C en línea entre la fuente y la Pi
+  reposo_min: 5                   # con el disco conectado, para descontar su consumo
+  carga_min: 5                    # inferencia en bucle con el modelo desplegado (segmentos de 80 ms)
+  calculo: >-
+    Energía por decisión = (potencia con carga - potencia en reposo) x tiempo por decisión; con acumulador, (mWh de las
+    N decisiones - mWh del reposo en el mismo tiempo) / N.
+
+modelos:                          # los mismos de configs/costo.yaml, con la exactitud de la validación anidada
+  n0:
+    tipo: rasgos
+    archivo: n0_boosting
+    exactitud: {fuente: reports/goat_anidado/resumen.json, clave: n0}
+  goat3:
+    tipo: rasgos
+    archivo: goat3_boosting
+    exactitud: {fuente: reports/goat_anidado/resumen.json, clave: goat_v2_fija}
+  mobilenet_small_numpy:
+    tipo: red
+    red: mobilenet_v3_small
+    agregacion: global
+    imagen: numpy
+    representacion: espectrograma_numpy
+    config_rasgos: configs/espectrograma_numpy.yaml
+    clasificador: {tipo: desplegado, archivo: mobilenet_small_numpy_logistica}
+    exactitud: {fuente: reports/espectrograma_numpy/resumen.json, clave: procedimiento}
+  mobilenet_large:
+    tipo: red
+    red: mobilenet_v3_large
+    agregacion: global
+    clasificador: {tipo: logistica, C: 0.1}
+    exactitud: {fuente: reports/redes_preentrenadas/resumen.json, clave: mobilenet_v3_large_mejor}
+  vgg16_swinney:
+    tipo: red
+    red: vgg16
+    agregacion: plano
+    clasificador: {tipo: knn, k: 7}
+    exactitud: {fuente: reports/goat_anidado/resumen.json, clave: swinney}
+
+cache:
+  subcarpeta: costo               # clasificadores de medición de Large y VGG16: copiar de la caché del portátil
+imagenes:
+  cache: referencia_swinney
+redes:
+  cache: redes_preentrenadas
+
+reportes: reports/costo_arm

@@ -26,7 +26,7 @@ Este trabajo se cataloga como una prueba de concepto con validación experimenta
 | Exportación a ONNX Runtime para ARM (y cuantización INT8) | Pendiente |
 | Medición de costo con una sola herramienta (latencia y CPU por etapa, FLOPs, memoria, tamaño) | Hecho: `reports/costo/` |
 | Imágenes de Docker x86 y ARM64 (emulada) | Hechas y probadas |
-| Validación en placa ARM (latencia y energía medidas) | Opcional, pendiente |
+| Validación en placa ARM (latencia y energía medidas) | Diseño registrado para una Raspberry Pi 4 (`configs/costo_arm.yaml`); pendiente de correr en la placa |
 
 ## Identificar una captura
 
@@ -154,6 +154,22 @@ docker run --rm --platform linux/arm64 drffr2-green:ligera-arm64
 ```
 
 Bajo emulación (QEMU) en un portátil x86, con Python 3.14.8, numpy 2.5.3, scipy 1.18.1 y scikit-learn 1.9.1 instalados desde paquetes precompilados para `aarch64`, pasan las 24 pruebas aplicables (una se omite porque exige torch): el modelo `n0_boosting.joblib` carga y predice en ARM64 y los rasgos coinciden con los valores de referencia del cuaderno GOAT. **La emulación valida compatibilidad y resultados, no latencia ni consumo de energía**: esas mediciones requieren la placa real.
+
+## Medición en la Raspberry Pi 4
+
+El diseño está registrado antes de correr en `configs/costo_arm.yaml`: la misma captura y las mismas etapas que en el portátil, 3 corridas en momentos distintos, condiciones de validez (sin recorte por bajo voltaje o temperatura) y criterios de aceptación. Todas las versiones fijadas de `requirements.txt` tienen paquetes precompilados para `aarch64` con Python 3.14 (torch 2.14.1 y torchvision 0.29.1 incluidos), así que la imagen completa se construye en la placa sin compilar.
+
+Requisitos: Raspberry Pi OS Lite de 64 bits, fuente oficial de 5,1 V y 3 A, disipador y ventilador, y el gobernador de la CPU en `performance`. Los datos se montan de solo lectura desde el disco externo.
+
+```
+docker build -f docker/Dockerfile -t drffr2-green:0.3.0 .
+docker run --rm drffr2-green:0.3.0                                        # pruebas del repositorio
+docker run --rm --network none -v /mnt/drffr2/DRFFR2/DRFFR2%22:/datos:ro -v "$PWD/reports:/app/reports" \
+  drffr2-green:0.3.0 sh -c "python -m drffr2.predecir --verificar --salida reports/arm/verificacion.json && \
+  python -m drffr2.costo medir --config configs/costo_arm.yaml --corrida 1 --modelos mobilenet_small_numpy,goat3,n0"
+```
+
+`--verificar --salida` compara captura por captura con la verificación versionada del portátil (misma clase y diferencia de confianza). Cada medición guarda la temperatura, la frecuencia y el estado de recorte de la placa antes y después; la memoria pico en Linux se toma de `getrusage`. Las corridas 2 y 3 se lanzan con `--corrida 2` y `--corrida 3`, y `python -m drffr2.costo tabla --config configs/costo_arm.yaml` escribe la tabla en `reports/costo_arm/` con la mediana de las corridas.
 
 ## Resultados de referencia (protocolo B, seis unidades de prueba no vistas)
 
