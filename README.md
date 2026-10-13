@@ -5,7 +5,7 @@ Autor: Donnys Torres Lozano. Asesora: Margarita Rosa Gamarra.
 
 ## Qué es
 
-Pipeline de bajo costo computacional para identificar el modelo de un dron DJI a partir de su señal de radiofrecuencia (I/Q), construido sobre el conjunto DRFF-R2. El objetivo es que el modelo pueda correr en equipos portátiles de bajo consumo, pensados para tropas de infantería en Colombia, y que su costo (operaciones, memoria, latencia y energía) pueda compararse con el del pipeline de referencia de los autores del conjunto de datos (STFT y EfficientNet-B0).
+Pipeline de bajo costo computacional para identificar el modelo de un dron DJI a partir de su señal de radiofrecuencia (I/Q), construido sobre el conjunto DRFF-R2. El objetivo es que el modelo pueda correr en equipos portátiles de bajo consumo, pensados para tropas de infantería en Colombia, y que su exactitud y su costo (operaciones, memoria, latencia y tamaño) se comparen, en los mismos datos y el mismo equipo, con un método de referencia publicado para equipos de bajo costo: Swinney y Woods (2022), espectrograma con VGG16.
 
 Este trabajo se cataloga como una prueba de concepto con validación experimental sobre señales reales previamente grabadas. La ruta hacia una validación en hardware embebido está descrita en la sección Estado.
 
@@ -15,14 +15,15 @@ Este trabajo se cataloga como una prueba de concepto con validación experimenta
 |---|---|
 | **N0: identificación del modelo de dron** (14 rasgos y *gradient boosting*, afinado con GOAT; protocolo B, 3 modelos en hover) | **Hecho.** 67,0 % por ventana y 81,0 % por captura en 6 unidades no vistas |
 | **Modelo desplegado: MobileNetV3-Small congelada sobre el espectrograma de 80 ms (calculado con NumPy) + regresión logística** | **Hecho.** 98,2 % por captura en la validación anidada sobre los 20 drones (96,6 % con 80 ms de señal), frente a 94,7 % de la VGG16 de Swinney y Woods; 185 ms por segmento de 80 ms de punta a punta (11,6 veces menos que la VGG16) y 55 veces menos FLOPs, medidos (`reports/espectrograma_numpy/`, `reports/costo/`) |
-| Modelo de 3 rasgos (PAPR, curtosis y C42) elegido por GOAT v2, sin torch | **Hecho.** 78,6 % por captura en las 6 unidades de prueba y 77,9 % en la validación anidada sobre los 20 drones (N0: 81,0 % y 77,0 %), con 172 ms por decisión frente a 447 ms de N0 |
-| **Inferencia `predecir(captura_iq)` y `python -m drffr2.predecir`** | **Hecho y verificado** con los dos modelos: reproduce exactamente las 42 capturas de prueba (`reports/goat_v2/verificacion_predecir.json` y `reports/protocolo_B_goat/verificacion_predecir.json`) |
+| Modelo de 3 rasgos (PAPR, curtosis y C42) elegido por GOAT v2, sin torch | **Hecho.** 78,6 % por captura en las 6 unidades de prueba y 77,9 % en la validación anidada sobre los 20 drones (N0: 81,0 % y 77,0 %); 430 ms por captura frente a 754 ms de N0, medidos con 1 hilo (`reports/costo/`) |
+| **Inferencia `predecir(captura_iq)` y `python -m drffr2.predecir`** | **Hecho y verificado** con las capturas crudas: el modelo por defecto acierta las 42 capturas de prueba, igual que su referencia (`reports/espectrograma_numpy/verificacion_predecir.json`); los modelos de rasgos también reproducen sus cifras (`reports/goat_v2/`, `reports/protocolo_B_goat/`) |
+| Cuadernos de la ruta A del Entregable 1 | Hechos: `notebooks/01_eda.ipynb` (análisis exploratorio) y `notebooks/02_benchmark.ipynb` (modelo base, comparación, nota crítica, curva de aprendizaje y costo) |
 | Referencia de Swinney y Woods (2022) sobre DRFF-R2 | Hecho: 92,9 % por captura en la prueba y 94,7 % en la validación anidada (`reports/protocolo_B_swinney/`, `reports/goat_anidado/`) |
 | Afinamiento con arreglos ortogonales de Taguchi (GOAT) | Hecho (`reports/protocolo_B_goat/`) |
 | Protocolo A (estado de vuelo, partición de los autores): N0, N1 y N2 | Hecho. Mejor: N2, 0,629 frente al ≈0,96 de los autores; con un dron fuera, N0 cae de 0,593 a 0,077 |
 | Detección dron / no dron, v1 (2,4 GHz, `configs/deteccion_24ghz.yaml`) | **Descartada:** no pasó las sondas de atajos (`reports/deteccion_24ghz/sondas_atajos_*.json`) |
-| Detección dron / no dron, v2 (`configs/deteccion_v2.yaml`) | En curso |
-| Cuantización INT8 y poda estructurada | Pendiente (después de tener un detector válido) |
+| Detección dron / no dron, v2 (`configs/deteccion_v2.yaml`) | **No validada:** ningún pliegue pasó la aceptación (`reports/deteccion_v2/`). DRFF-R2 y DroneRFb-DIR traen una sola grabación de fondo por sesión; queda como trabajo futuro con grabaciones reales sin dron de varias sesiones |
+| Exportación a ONNX Runtime para ARM (y cuantización INT8) | Pendiente |
 | Medición de costo con una sola herramienta (latencia y CPU por etapa, FLOPs, memoria, tamaño) | Hecho: `reports/costo/` |
 | Imágenes de Docker x86 y ARM64 (emulada) | Hechas y probadas |
 | Validación en placa ARM (latencia y energía medidas) | Opcional, pendiente |
@@ -37,7 +38,7 @@ python -m drffr2.predecir ruta/a/captura.mat --modelo n0_boosting
 python -m drffr2.predecir --verificar     # reproduce las 42 capturas de prueba (requiere DRFFR2_DATA)
 ```
 
-Desde Python: `from drffr2.predecir import predecir` recibe un arreglo I/Q complejo a 100 MS/s y devuelve el modelo, su confianza, las probabilidades y datos para auditar la decisión. Antes de cargar el modelo se comprueba su huella SHA-256. Si no hay ráfagas, responde `sin_rafagas` en lugar de adivinar. Solo usa numpy, scipy, scikit-learn y h5py, así que corre en la imagen ligera para ARM64. Calcula solo los rasgos que pide el modelo (3 en el modelo por defecto). **Limitaciones:** solo distingue mavicAir2, mavicAir2s y mini4PRO (cualquier otro dron se asigna igual a uno de los tres) y supone que hay un dron transmitiendo; no es un detector.
+El modelo por defecto (`mobilenet_small_numpy_logistica`) corta la captura en segmentos de 80 ms, calcula el espectrograma con NumPy, extrae 576 rasgos con MobileNetV3-Small congelada y decide con una regresión logística; necesita torch y torchvision (imagen completa de Docker). Antes de cargar se comprueban las huellas SHA-256 del clasificador y de los pesos de la red. Los modelos de rasgos (`goat3_boosting` y `n0_boosting`) solo usan numpy, scipy, scikit-learn y h5py, así que corren en la imagen ligera para ARM64; desde Python, `from drffr2.predecir import predecir` recibe un arreglo I/Q complejo a 100 MS/s y usa esos modelos. **Limitaciones:** solo distingue mavicAir2, mavicAir2s y mini4PRO (cualquier otro dron se asigna igual a uno de los tres) y supone que hay un dron transmitiendo; no es un detector.
 
 ## Datos
 
