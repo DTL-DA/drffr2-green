@@ -132,9 +132,21 @@ Las pruebas verifican los hashes de los modelos, que el modelo N0 carga con 14 e
 - El modelo `models/n0_boosting.joblib` se serializó con scikit-learn 1.9.1; con otra versión puede no cargar.
 - Todas las corridas se hicieron en CPU, sin GPU (Intel Core i5-1235U, 15,7 GB de RAM).
 
+## Docker (modelo por defecto, sin internet)
+
+La imagen completa trae torch y torchvision para CPU y los pesos de MobileNetV3-Small, así que identifica capturas sin conexión, como lo haría un equipo en campo. Las capturas se montan como volumen de solo lectura:
+
+```
+docker build -f docker/Dockerfile -t drffr2-green:0.2.0 .
+docker run --rm drffr2-green:0.2.0                     # pruebas del repositorio
+docker run --rm --network none -v "D:\ruta\a\DRFFR2:/datos:ro" drffr2-green:0.2.0 python -m drffr2.predecir /datos/dataset3-single_drone_hover/<captura>.mat
+```
+
+Verificado el 12 de octubre de 2026: 87 pruebas en verde dentro del contenedor y predicción de capturas reales con la red desactivada (`--network none`), unos 0,2 s por segmento de 80 ms.
+
 ## Compatibilidad con ARM64 (placas como la Raspberry Pi Zero 2 W con sistema de 64 bits)
 
-La inferencia con N0 solo necesita NumPy, SciPy y scikit-learn (`requirements-ci.txt`), sin torch. La imagen ligera se construye y se prueba así:
+La inferencia con los modelos de rasgos (`goat3_boosting` y `n0_boosting`) solo necesita NumPy, SciPy y scikit-learn (`requirements-ci.txt`), sin torch. El modelo por defecto necesita torch en esta versión; llevarlo a ARM con ONNX Runtime está pendiente. La imagen ligera se construye y se prueba así:
 
 ```
 docker buildx build --platform linux/arm64 -f docker/Dockerfile.ligera -t drffr2-green:ligera-arm64 --load .

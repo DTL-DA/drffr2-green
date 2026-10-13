@@ -19,3 +19,4 @@ data/processed/*
 .env
 *.log
 Thumbs.db
+!tests/golden_rasgos.npz
