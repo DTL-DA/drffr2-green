@@ -1,21 +1,59 @@
-# Medición de costo con una sola herramienta para todos los modelos
+# Costo medido de los modelos de identificación (protocolo B), con una sola herramienta y en el mismo equipo.
+# Cada modelo se mide en su propio proceso (memoria pico sin mezcla) con 1 hilo y con todos los hilos.
+# FLOPs = 2 por multiplicación-acumulación (torch.utils.flop_counter); la FFT, con 5 N log2 N por FFT de N puntos.
 nombre: costo
-estado: por_implementar
+semilla: 42
 
-metricas: [parametros, flops, tamano_fp32_kb, tamano_int8_kb, latencia_cpu_ms, energia_estimada]
+datos:
+  subconjunto: dataset3-single_drone_hover
+  particion: data/manifests/particion_por_unidad.csv
+  captura: mavicAir2_1_hover_c1_u1_d2.mat     # primera captura de prueba; la misma para todos los modelos
 
-contador_flops: torch.utils.flop_counter   # FLOPs = 2 por multiplicación-acumulación
+medicion:
+  calentamiento: 1
+  repeticiones: 7                 # se reporta la mediana y el rango intercuartílico
+  hilos: [1, 0]                   # 0 = todos los hilos del equipo
+  fft_flops_por_punto: 5
 
-modelos:
-  n0_boosting: {entrada: "14 rasgos de 16384 muestras"}
-  n1_cnn1d:    {entrada: "I/Q de 2 x 16384", cuantizacion: INT8}
+modelos:                          # exactitud por captura de la validación anidada sobre los 20 drones
+  n0:
+    tipo: rasgos
+    archivo: n0_boosting
+    exactitud: {fuente: reports/goat_anidado/resumen.json, clave: n0}
+  goat3:
+    tipo: rasgos
+    archivo: goat3_boosting
+    exactitud: {fuente: reports/goat_anidado/resumen.json, clave: goat_v2_fija}
+  mobilenet_small:
+    tipo: red
+    red: mobilenet_v3_small
+    agregacion: global
+    clasificador: {tipo: desplegado, archivo: mobilenet_small_logistica}
+    exactitud: {fuente: reports/redes_preentrenadas/resumen.json, clave: mobilenet_v3_small_mejor}
+  mobilenet_large:
+    tipo: red
+    red: mobilenet_v3_large
+    agregacion: global
+    clasificador: {tipo: logistica, C: 0.1}          # el C elegido con más frecuencia en la validación anidada
+    exactitud: {fuente: reports/redes_preentrenadas/resumen.json, clave: mobilenet_v3_large_mejor}
+  vgg16_swinney:
+    tipo: red
+    red: vgg16
+    agregacion: plano
+    clasificador: {tipo: knn, k: 7}                  # la variante de Swinney y Woods (2022) en nuestra réplica
+    exactitud: {fuente: reports/goat_anidado/resumen.json, clave: swinney}
 
-referencia_autores:
+referencia_autores:               # medida el 2 de octubre en este equipo (cuaderno SSL), sin la STFT
   modelo: EfficientNet-B0 (26 clases, entrada 3 x 224 x 224)
   parametros: 4011391
   flops: 769077184
-  latencia_cpu_ms: 29.83     # medida en este equipo, sin contar la STFT
+  latencia_cpu_ms: 29.83
 
-energia:
-  portatil: estimada con CodeCarbon (valor de referencia, no medida en el dispositivo)
-  placa_arm: medida con medidor USB (opcional)
+cache:
+  subcarpeta: costo               # clasificadores de medición de Large y VGG16 (no se despliegan)
+imagenes:
+  cache: referencia_swinney
+redes:
+  cache: redes_preentrenadas
+
+reportes: reports/costo
