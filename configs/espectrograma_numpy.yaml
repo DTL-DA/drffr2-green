@@ -1,0 +1,48 @@
+# Espectrograma calculado con NumPy en lugar de dibujado con Matplotlib (cuello de botella medido: ~570 ms por segmento).
+# Mismo protocolo que configs/redes_preentrenadas.yaml (validación anidada sobre los 20 drones, mismos pliegues) solo con
+# MobileNetV3-Small. Registrado antes de correr.
+nombre: espectrograma_numpy
+semilla: 42
+
+datos:
+  subconjunto: dataset3-single_drone_hover
+  particion: data/manifests/particion_por_unidad.csv
+
+imagenes:
+  cache: referencia_numpy          # imágenes 224 x 224 de drffr2.espectrograma_rapido (17 segmentos de 80 ms por captura)
+  base_segmentos: referencia_swinney   # mismo orden de segmentos que la versión de Matplotlib
+  procesos: 3
+
+redes:
+  mobilenet_v3_small: {pesos: IMAGENET1K_V1, gflops_documentados: 0.06}
+representaciones: [espectrograma_numpy]
+variantes:
+  - {agregacion: global, clasificador: knn}
+  - {agregacion: global, clasificador: logistica}
+  - {agregacion: plano, clasificador: knn}
+hiperparametros:
+  knn: [3, 5, 7, 9]
+  logistica: [0.01, 0.1, 1, 10, 100]
+
+interno:
+  pliegues: 3
+
+decision:
+  tolerancia_f1: 0.02
+  regla: la misma de configs/redes_preentrenadas.yaml
+
+aceptacion:                        # se adopta el espectrograma de NumPy en predecir solo si:
+  f1_matplotlib: 0.984             # F1 por captura de MobileNetV3-Small con Matplotlib (validación anidada)
+  tolerancia_f1: 0.02              # F1 por captura del procedimiento con NumPy >= 0,984 - 0,02 = 0,964
+
+costo_frontal_estimado_gflops: 0.45
+curva_segmentos: [1, 2, 4, 8, 17]
+permutaciones: 10
+comparacion:
+  anidado: reports/goat_anidado/por_captura.csv
+  redes_por_segmento: reports/redes_preentrenadas/por_segmento.csv   # Matplotlib, mismos pliegues
+  modelo_eval: mobilenet_v3_small_mejor
+
+cache:
+  subcarpeta: redes_numpy
+reportes: reports/espectrograma_numpy

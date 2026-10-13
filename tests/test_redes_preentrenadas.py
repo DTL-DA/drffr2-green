@@ -35,3 +35,18 @@ def test_rasgos_de_mobilenet_small():
     plano, glob = rp.rasgos_red(np.random.default_rng(0).integers(0, 256, (2, 224, 224, 3), dtype=np.uint8), red)
     assert plano.shape == (2, 576 * 49) and glob.shape == (2, 576)
     assert np.allclose(glob, plano.reshape(2, 576, 49).mean(axis=2), atol=1e-5)
+
+
+def test_espectrograma_numpy_forma_y_escala():
+    pytest.importorskip("matplotlib")
+    from drffr2 import espectrograma_rapido as er
+
+    rng = np.random.default_rng(0)
+    t = np.arange(200_000) / 100e6
+    x = (rng.normal(size=t.size) * 0.01 + np.cos(2 * np.pi * 12e6 * t)).astype(np.float32)
+    img = er.imagen_espectrograma(x)
+    assert img.shape == (224, 224, 3) and img.dtype == np.uint8
+    Z = er.potencia_db(x)
+    assert Z.shape == (513, 1 + (200_000 - 1024) // 904)
+    fila_tono = int(np.argmax(Z.mean(axis=1)))                    # filas: frecuencias altas arriba
+    assert abs((512 - fila_tono) * 100e6 / 1024 - 12e6) < 100e6 / 1024

@@ -59,7 +59,7 @@ def extraer(cfg):
     destino.mkdir(parents=True, exist_ok=True)
     seg = pd.read_csv(base_img / "segmentos.csv")
     archivos = list(dict.fromkeys(seg["archivo"]))
-    for rep in cfg["representaciones"]:
+    for rep in cfg["representaciones"] if "vgg16" in cfg["redes"] else []:
         v = np.load(base_img / f"rasgos_{rep}.npy", mmap_mode="r")
         np.save(destino / f"vgg16_{rep}_global.npy", np.asarray(v).reshape(len(v), 512, 7, 7).mean(axis=(2, 3)))
     for nombre, d in cfg["redes"].items():
@@ -261,10 +261,21 @@ def resumir(segmentos, elecciones, d, cfg) -> dict:
     acierta = {m: (c.loc[capturas, "real"] == c.loc[capturas, "pred"]).to_numpy() for m, c in por_captura.items()}
     for m in ("goat_v2_fija", "swinney"):
         acierta[f"anidado_{m}"] = (comp.loc[capturas, m] == comp.loc[capturas, "real"]).to_numpy()
+    otra = cfg["comparacion"].get("redes_por_segmento")
+    if otra:                                     # otra corrida con los mismos pliegues (p. ej., Matplotlib frente a NumPy)
+        o = pd.read_csv(RAIZ / otra)
+        cap_o = por_decision(o[o["modelo_eval"] == cfg["comparacion"]["modelo_eval"]], 17, n).set_index("archivo")
+        acierta["referencia_misma_red"] = (cap_o.loc[capturas, "real"] == cap_o.loc[capturas, "pred"]).to_numpy()
+        res["referencia_misma_red_accuracy"] = float(acierta["referencia_misma_red"].mean())
     pares = [("procedimiento", "vgg16_mejor"), ("procedimiento", "anidado_goat_v2_fija"), ("procedimiento", "anidado_swinney"),
              ("mobilenet_v3_small_mejor", "vgg16_mejor"), ("mobilenet_v3_large_mejor", "vgg16_mejor"),
-             ("mobilenet_v3_small_mejor", "anidado_goat_v2_fija")]
-    res["mcnemar"] = {f"{a}_vs_{b}": mcnemar_exacta(acierta[a], acierta[b]) for a, b in pares}
+             ("mobilenet_v3_small_mejor", "anidado_goat_v2_fija"), ("procedimiento", "referencia_misma_red")]
+    res["mcnemar"] = {f"{a}_vs_{b}": mcnemar_exacta(acierta[a], acierta[b]) for a, b in pares
+                      if a in acierta and b in acierta}
+    if cfg.get("aceptacion"):
+        umbral = cfg["aceptacion"]["f1_matplotlib"] - cfg["aceptacion"]["tolerancia_f1"]
+        res["aceptacion"] = {"umbral_f1": umbral, "f1_procedimiento": res["modelos"]["procedimiento"]["f1_macro"],
+                             "se_adopta": res["modelos"]["procedimiento"]["f1_macro"] >= umbral}
     res["referencias_anidado"] = {m: float(acierta[f"anidado_{m}"].mean()) for m in ("goat_v2_fija", "swinney")}
     res["estabilidad_procedimiento"] = elecciones["elegido"].value_counts().to_dict()
     res["estabilidad_por_red"] = {red: elecciones[f"{red}_mejor"].value_counts().to_dict() for red in cfg["redes"]}
