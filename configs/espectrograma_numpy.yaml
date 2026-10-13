@@ -43,6 +43,8 @@ comparacion:
   redes_por_segmento: reports/redes_preentrenadas/por_segmento.csv   # Matplotlib, mismos pliegues
   modelo_eval: mobilenet_v3_small_mejor
 
+modelo_exportado: mobilenet_small_numpy_logistica   # se adopta en predecir (criterio cumplido)
+
 cache:
   subcarpeta: redes_numpy
 reportes: reports/espectrograma_numpy

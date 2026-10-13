@@ -1,12 +1,14 @@
 """Inferencia: recibe una captura I/Q y responde qué modelo de dron es ("mavicAir2 con 85 %").
 
-Modelo por defecto: `mobilenet_small_logistica`, MobileNetV3-Small de ImageNet congelada sobre el espectrograma de
+Modelo por defecto: `mobilenet_small_numpy_logistica`, MobileNetV3-Small de ImageNet congelada sobre el espectrograma de
 80 ms y regresión logística (98,2 % por captura en la validación anidada sobre los 20 drones):
-  1. cada segmento de 80 ms de la captura (I + Q, como en Swinney y Woods, 2022) se dibuja como espectrograma de
-     224 x 224 con Matplotlib (FFT de 1 024, Hanning, traslape de 120);
+  1. cada segmento de 80 ms de la captura (I + Q, como en Swinney y Woods, 2022) se convierte en un espectrograma de
+     224 x 224 calculado con NumPy (FFT de 1 024, Hann, traslape de 120; `drffr2.espectrograma_rapido`), que reproduce
+     la imagen de Matplotlib sin dibujarla; `mobilenet_small_logistica` es la versión dibujada con Matplotlib;
   2. la red da 576 rasgos por segmento (promedio global) y la regresión logística, las probabilidades;
   3. decisión de la captura = promedio de las log-probabilidades de sus segmentos (17 por captura, o los que se pidan).
-Necesita torch, torchvision y matplotlib; los pesos de la red se verifican con su huella SHA-256.
+Necesita torch y torchvision (matplotlib solo para la versión dibujada); los pesos de la red se verifican con su huella
+SHA-256.
 
 Modelos de rasgos (sin torch, para la imagen ligera de ARM): `goat3_boosting`, 3 rasgos (PAPR, curtosis y C42) elegidos
 por GOAT v2, y `n0_boosting` (14 rasgos). Usan el preprocesamiento del cuaderno GOAT:
@@ -34,9 +36,9 @@ import numpy as np
 from drffr2 import rasgos
 
 DIR_MODELOS = Path(__file__).resolve().parents[2] / "models"
-MODELO_POR_DEFECTO = "mobilenet_small_logistica"
+MODELO_POR_DEFECTO = "mobilenet_small_numpy_logistica"
 MODELO_RASGOS = "goat3_boosting"          # modelo por defecto de `predecir(captura_iq)`, que trabaja con rasgos
-MODELOS = ["mobilenet_small_logistica", "goat3_boosting", "n0_boosting"]
+MODELOS = ["mobilenet_small_numpy_logistica", "mobilenet_small_logistica", "goat3_boosting", "n0_boosting"]
 
 
 def _huella(ruta) -> str:
@@ -132,13 +134,20 @@ def leer_segmentos(ruta, meta, n_segmentos=None):
 def predecir_segmentos(segmentos, modelo, meta) -> dict:
     """Identifica el modelo de dron con una red preentrenada a partir de segmentos de 80 ms (señal real I + Q)."""
     from drffr2.redes_preentrenadas import rasgos_red
-    from drffr2.referencia_swinney import imagenes_segmento
 
     p, clases = meta["preprocesamiento"], meta["clases"]
     t0 = time.perf_counter()
-    imagenes = np.stack([imagenes_segmento(x, p["fs_hz"], p["nfft"], p["traslape"], p["pixeles"],
-                                           representaciones=(p["representacion"],))[p["representacion"]]
-                         for x in segmentos])
+    if p["representacion"] == "espectrograma_numpy":          # cálculo directo, sin matplotlib
+        from drffr2.espectrograma_rapido import imagen_espectrograma
+
+        colores = np.asarray(p["colores"], dtype=np.uint8)
+        imagenes = np.stack([imagen_espectrograma(x, p["nfft"], p["traslape"], p["pixeles"], colores) for x in segmentos])
+    else:
+        from drffr2.referencia_swinney import imagenes_segmento
+
+        imagenes = np.stack([imagenes_segmento(x, p["fs_hz"], p["nfft"], p["traslape"], p["pixeles"],
+                                               representaciones=(p["representacion"],))[p["representacion"]]
+                             for x in segmentos])
     proba = modelo["clasificador"].predict_proba(rasgos_red(imagenes, modelo["red"])[1])
     P = np.exp(np.log(np.clip(proba, 1e-9, 1)).mean(axis=0))
     P = P / P.sum()

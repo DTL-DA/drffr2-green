@@ -71,7 +71,7 @@ def _red_disponible():
     torch = pytest.importorskip("torch")
     pytest.importorskip("torchvision")
     pytest.importorskip("matplotlib")
-    meta = json.loads((DIR_MODELOS / "mobilenet_small_logistica.json").read_text(encoding="utf-8"))
+    meta = json.loads((DIR_MODELOS / "mobilenet_small_numpy_logistica.json").read_text(encoding="utf-8"))
     if not (Path(torch.hub.get_dir()) / "checkpoints" / meta["red"]["archivo_pesos"]).exists():
         pytest.skip("los pesos de MobileNetV3-Small no están descargados (requiere internet)")
 
@@ -79,7 +79,8 @@ def _red_disponible():
 def test_modelo_por_defecto_es_mobilenet_con_huellas():
     _red_disponible()
     modelo, meta = pr.cargar_modelo()
-    assert pr.MODELO_POR_DEFECTO == "mobilenet_small_logistica" and meta["tipo"] == "red_preentrenada"
+    assert pr.MODELO_POR_DEFECTO == "mobilenet_small_numpy_logistica" and meta["tipo"] == "red_preentrenada"
+    assert meta["preprocesamiento"]["representacion"] == "espectrograma_numpy" and len(meta["preprocesamiento"]["colores"]) == 256
     assert modelo["clasificador"].n_features_in_ == 576 and meta["clases"] == ["mavicAir2", "mavicAir2s", "mini4PRO"]
 
 

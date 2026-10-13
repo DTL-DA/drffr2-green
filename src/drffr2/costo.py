@@ -81,15 +81,15 @@ def preparar(cfg):
 
     from drffr2.redes_preentrenadas import Datos
 
-    d = Datos(cargar_config(RAIZ / "configs" / "redes_preentrenadas.yaml"))
-    ent = (d.seg["particion"] == "entrenamiento").to_numpy()
     destino = dir_cache() / cfg["cache"]["subcarpeta"]
     destino.mkdir(parents=True, exist_ok=True)
     for nombre, m in cfg["modelos"].items():
         clf_cfg = m.get("clasificador", {})
         if clf_cfg.get("tipo") not in ("logistica", "knn"):
             continue
-        X = np.asarray(d.X(m["red"], "espectrograma", m["agregacion"]))[ent]
+        d = Datos(cargar_config(RAIZ / m.get("config_rasgos", "configs/redes_preentrenadas.yaml")))
+        ent = (d.seg["particion"] == "entrenamiento").to_numpy()
+        X = np.asarray(d.X(m["red"], m.get("representacion", "espectrograma"), m["agregacion"]))[ent]
         if clf_cfg["tipo"] == "logistica":
             clf = make_pipeline(StandardScaler(), LogisticRegression(C=clf_cfg["C"], max_iter=2000,
                                                                      random_state=cfg["semilla"]))
@@ -156,7 +156,13 @@ def medir_uno(cfg, nombre, hilos) -> dict:
         t0 = time.perf_counter()
         x = next(pr.leer_segmentos(ruta, meta_seg, 1))
         res["lectura_ms"] = 1000 * (time.perf_counter() - t0)
-        dibujar = lambda: imagenes_segmento(x, fs, nfft, trasl, pix, representaciones=("espectrograma",))["espectrograma"]
+        if m.get("imagen") == "numpy":
+            from drffr2.espectrograma_rapido import imagen_espectrograma
+
+            colores = np.asarray(meta["preprocesamiento"]["colores"], dtype=np.uint8)   # sin importar matplotlib
+            dibujar = lambda: imagen_espectrograma(x, nfft, trasl, pix, colores)
+        else:
+            dibujar = lambda: imagenes_segmento(x, fs, nfft, trasl, pix, representaciones=("espectrograma",))["espectrograma"]
         img = dibujar()[None]
         agg = 1 if m["agregacion"] == "global" else 0
         feat = rasgos_red(img, red)[agg]
@@ -205,13 +211,16 @@ def medir(cfg):
 
 
 NOMBRES = {"n0": "N0 (14 rasgos)", "goat3": "3 rasgos (GOAT v2)", "mobilenet_small": "MobileNetV3-Small",
+           "mobilenet_small_numpy": "MobileNetV3-Small (NumPy)",
            "mobilenet_large": "MobileNetV3-Large", "vgg16_swinney": "VGG16 + kNN (Swinney)"}
-COLORES = {"n0": "#eda100", "goat3": "#eb6834", "mobilenet_small": "#2a78d6", "mobilenet_large": "#1baf7a",
+COLORES = {"n0": "#eda100", "goat3": "#eb6834", "mobilenet_small": "#2a78d6", "mobilenet_small_numpy": "#256abf",
+           "mobilenet_large": "#1baf7a",
            "vgg16_swinney": "#e87ba4"}            # paleta categórica validada (orden fijo por modelo)
 
 
 POSICION_ETIQUETA = {("goat3", True): (8, 6, "left", "bottom"), ("n0", True): (8, -6, "left", "top"),
-                     ("mobilenet_large", True): (-8, 4, "right", "bottom")}   # desplazamientos para no encimar
+                     ("mobilenet_large", True): (-8, -6, "right", "top"),
+                     ("mobilenet_small_numpy", True): (-8, 6, "right", "bottom")}   # desplazamientos para no encimar
 
 
 def exactitudes(cfg, nombre) -> dict:

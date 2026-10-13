@@ -318,7 +318,7 @@ def ruta_pesos(nombre, pesos="IMAGENET1K_V1") -> Path:
     return Path(torch.hub.get_dir()) / "checkpoints" / url.rsplit("/", 1)[1]
 
 
-def exportar(cfg, nombre="mobilenet_small_logistica"):
+def exportar(cfg, nombre=None):
     """Entrena con los 14 drones de entrenamiento la configuración que eligió la validación anidada (MobileNetV3-Small
     congelada, espectrograma de 80 ms, promedio global y regresión logística), con C elegido con los 3 pliegues por dron,
     y la guarda en models/ con sus metadatos y huellas SHA-256 (clasificador y pesos de la red)."""
@@ -330,7 +330,10 @@ def exportar(cfg, nombre="mobilenet_small_logistica"):
     from sklearn.pipeline import make_pipeline
     from sklearn.preprocessing import StandardScaler
 
-    combo = ("mobilenet_v3_small", "espectrograma", "global", "logistica")
+    rep = cfg["representaciones"][0]
+    numpy_directo = rep == "espectrograma_numpy"
+    nombre = nombre or cfg.get("modelo_exportado", "mobilenet_small_logistica")
+    combo = ("mobilenet_v3_small", rep, "global", "logistica")
     d = Datos(cfg)
     swinney = cargar_config(RAIZ / "configs" / "referencia_swinney.yaml")
     asignacion = {u: int(i) for i, us in swinney["validacion"]["pliegues"].items() for u in us}
@@ -359,10 +362,13 @@ def exportar(cfg, nombre="mobilenet_small_logistica"):
         "red": {"nombre": combo[0], "pesos": cfg["redes"][combo[0]]["pesos"], "archivo_pesos": pesos.name,
                 "sha256_pesos": huella(pesos), "parte": "features (congelada)", "agregacion": "promedio global"},
         "preprocesamiento": {"fs_hz": sw[0]["fs_hz"], "duracion_segmento_s": sw[0]["duracion_s"],
-                             "combinar_iq": sw[0]["combinar_iq"], "representacion": "espectrograma",
+                             "combinar_iq": sw[0]["combinar_iq"], "representacion": rep,
                              "nfft": sw[1]["nfft"], "traslape": sw[1]["traslape"], "pixeles": sw[2]["pixeles"],
-                             "dibujo": "Matplotlib (Agg), sin ejes, como en Swinney y Woods (2022)",
-                             "normalizacion": "ImageNet"},
+                             "dibujo": ("cálculo directo con NumPy (drffr2.espectrograma_rapido), sin Matplotlib"
+                                        if numpy_directo else "Matplotlib (Agg), sin ejes, como en Swinney y Woods (2022)"),
+                             "normalizacion": "ImageNet",
+                             **({"colores": __import__("drffr2.espectrograma_rapido", fromlist=["x"]).tabla_viridis().tolist()}
+                                if numpy_directo else {})},
         "clasificador": {"tipo": "StandardScaler + LogisticRegression", "C": C,
                          "f1_interno_3_pliegues_por_dron": interno["f1"]},
         "decision": "promedio de log-probabilidades de los segmentos de 80 ms de la captura (17 por captura)",
@@ -375,14 +381,15 @@ def exportar(cfg, nombre="mobilenet_small_logistica"):
         "referencia_prueba": {"accuracy": float(accuracy_score(y_cap, P.argmax(1))),
                               "f1_macro": float(f1_score(y_cap, P.argmax(1), average="macro")),
                               "fuente": "rasgos en caché de las 42 capturas de prueba (export de este modelo)"},
-        "reporte_verificacion": "reports/redes_preentrenadas/verificacion_predecir.json",
-        "dependencias": "torch y torchvision (red), matplotlib (espectrograma); ONNX Runtime para ARM está pendiente",
+        "reporte_verificacion": f"{cfg['reportes']}/verificacion_predecir.json",
+        "dependencias": ("torch y torchvision (red); numpy y scipy (espectrograma, sin matplotlib)" if numpy_directo
+                         else "torch y torchvision (red), matplotlib (espectrograma)") + "; ONNX Runtime para ARM está pendiente",
         "limitaciones": [
             "Solo distingue mavicAir2, mavicAir2s y mini4PRO (conjunto cerrado); otro modelo de dron se asigna igual a uno "
             "de los tres.",
             "Supone que hay un dron transmitiendo: no es un detector.",
             "Entrenado con drones en vuelo estacionario (hover) a 5,745 GHz, con un solo tipo de receptor.",
-            "El costo por segmento es una estimación (GFLOPs documentados y FFT); falta medirlo en el equipo y en ARM.",
+            "Costo medido en un i5-1235U (reports/costo/); falta medirlo en una placa ARM.",
         ],
     }
     (dir_modelos / f"{nombre}.json").write_text(json.dumps(metadatos, indent=2, ensure_ascii=False) + "\n",

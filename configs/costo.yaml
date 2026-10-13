@@ -30,6 +30,15 @@ modelos:                          # exactitud por captura de la validación anid
     agregacion: global
     clasificador: {tipo: desplegado, archivo: mobilenet_small_logistica}
     exactitud: {fuente: reports/redes_preentrenadas/resumen.json, clave: mobilenet_v3_small_mejor}
+  mobilenet_small_numpy:          # agregado tras medir el cuello de botella de Matplotlib (configs/espectrograma_numpy.yaml)
+    tipo: red
+    red: mobilenet_v3_small
+    agregacion: global
+    imagen: numpy
+    representacion: espectrograma_numpy
+    config_rasgos: configs/espectrograma_numpy.yaml
+    clasificador: {tipo: desplegado, archivo: mobilenet_small_numpy_logistica}
+    exactitud: {fuente: reports/espectrograma_numpy/resumen.json, clave: procedimiento}
   mobilenet_large:
     tipo: red
     red: mobilenet_v3_large
