@@ -14,7 +14,7 @@ Este trabajo se cataloga como una prueba de concepto con validación experimenta
 | Componente | Estado |
 |---|---|
 | **N0: identificación del modelo de dron** (14 rasgos y *gradient boosting*, afinado con GOAT; protocolo B, 3 modelos en hover) | **Hecho.** 67,0 % por ventana y 81,0 % por captura en 6 unidades no vistas |
-| **Modelo desplegado: MobileNetV3-Small congelada sobre el espectrograma de 80 ms + regresión logística** | **Hecho.** 98,2 % por captura en la validación anidada sobre los 20 drones (96,7 % con 80 ms de señal), frente a 93,8–94,7 % de la VGG16 de Swinney y Woods; unas 31 veces menos cómputo estimado (`reports/redes_preentrenadas/`) |
+| **Modelo desplegado: MobileNetV3-Small congelada sobre el espectrograma de 80 ms + regresión logística** | **Hecho.** 98,2 % por captura en la validación anidada sobre los 20 drones (96,7 % con 80 ms de señal), frente a 93,8–94,7 % de la VGG16 de Swinney y Woods; 55 veces menos FLOPs por segmento y 49 veces menos tiempo en la red que la VGG16, medidos (`reports/redes_preentrenadas/`, `reports/costo/`) |
 | Modelo de 3 rasgos (PAPR, curtosis y C42) elegido por GOAT v2, sin torch | **Hecho.** 78,6 % por captura en las 6 unidades de prueba y 77,9 % en la validación anidada sobre los 20 drones (N0: 81,0 % y 77,0 %), con 172 ms por decisión frente a 447 ms de N0 |
 | **Inferencia `predecir(captura_iq)` y `python -m drffr2.predecir`** | **Hecho y verificado** con los dos modelos: reproduce exactamente las 42 capturas de prueba (`reports/goat_v2/verificacion_predecir.json` y `reports/protocolo_B_goat/verificacion_predecir.json`) |
 | Referencia de Swinney y Woods (2022) sobre DRFF-R2 | Hecho: 92,9 % por captura en la prueba y 94,7 % en la validación anidada (`reports/protocolo_B_swinney/`, `reports/goat_anidado/`) |
@@ -23,7 +23,7 @@ Este trabajo se cataloga como una prueba de concepto con validación experimenta
 | Detección dron / no dron, v1 (2,4 GHz, `configs/deteccion_24ghz.yaml`) | **Descartada:** no pasó las sondas de atajos (`reports/deteccion_24ghz/sondas_atajos_*.json`) |
 | Detección dron / no dron, v2 (`configs/deteccion_v2.yaml`) | En curso |
 | Cuantización INT8 y poda estructurada | Pendiente (después de tener un detector válido) |
-| Medición de costo con una sola herramienta (parámetros, FLOPs, latencia, energía) | Parcial |
+| Medición de costo con una sola herramienta (latencia y CPU por etapa, FLOPs, memoria, tamaño) | Hecho: `reports/costo/` |
 | Imágenes de Docker x86 y ARM64 (emulada) | Hechas y probadas |
 | Validación en placa ARM (latencia y energía medidas) | Opcional, pendiente |
 

@@ -10,7 +10,7 @@ Identificación del modelo de dron con una red preentrenada liviana, apta para A
 - Decisión: promedio de las log-probabilidades de los segmentos de la captura (17 por captura, o los que se pidan con `--segmentos`).
 - Selección: validación anidada sobre los 20 drones entre 3 redes, 2 representaciones y 3 variantes (`configs/redes_preentrenadas.yaml`, `reports/redes_preentrenadas/`).
 - Desempeño por captura en la validación anidada: **98,2 %** [93,5–100] (96,7 % con un solo segmento de 80 ms), frente a 93,8–94,7 % de la VGG16 y 77,9 % del modelo de 3 rasgos.
-- Costo estimado: unos 0,51 GFLOPs por segmento de 80 ms (0,06 de la red y unos 0,45 de la FFT), unas 31 veces menos que con la VGG16. En el i5, dibujar el espectrograma con Matplotlib domina el tiempo (unos 0,7 s por segmento): falta medir el costo con detalle y pasar a ONNX Runtime para ARM.
+- Costo medido (`reports/costo/`, 1 hilo en el i5-1235U): 0,56 GFLOPs por segmento de 80 ms (0,11 de la red y 0,45 de la FFT), 55 veces menos que la VGG16 de Swinney (31,1); la red sola tarda 13 ms frente a 651 ms de la VGG16 (49 veces menos). De punta a punta, un segmento tarda 585 ms frente a 1 326 ms (2,2 veces menos) porque dibujar el espectrograma con Matplotlib toma unos 570 ms en los dos casos: es el cuello de botella. Memoria pico del proceso: 966 MB frente a 2 003 MB; tamaño: 3,6 MB frente a 172 MB (el kNN de la VGG16 guarda los rasgos de entrenamiento).
 - Limitaciones: conjunto cerrado (3 modelos de dron); supone que hay un dron transmitiendo; vuelo estacionario a 5,745 GHz con un solo tipo de receptor.
 - Se regenera con `python -m drffr2.redes_preentrenadas exportar` y se verifica con `python -m drffr2.predecir --verificar`.
 

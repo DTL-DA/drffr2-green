@@ -1,0 +1,91 @@
+{
+  "filas": 16,
+  "captura_de_medicion": "mavicAir2_1_hover_c1_u1_d2.mat",
+  "nota": "Lectura del disco aparte (disco USB); latencias del i5-1235U, no de ARM; las proporciones entre modelos son lo que se traslada. Memoria pico = proceso completo (incluye las librerías).",
+  "una_hebra": [
+    {
+      "nombre": "3 rasgos (GOAT v2)",
+      "unidad_decision": "captura",
+      "exactitud": 0.779,
+      "ms_decision": 367.821,
+      "cpu_ms_decision": 375.0,
+      "gflops_decision": NaN,
+      "memoria_pico_mb": 451.766,
+      "tamano_kb": 543.75,
+      "veces_menos_cpu_que_vgg16": 58.083,
+      "veces_menos_gflops_que_vgg16": NaN
+    },
+    {
+      "nombre": "N0 (14 rasgos)",
+      "unidad_decision": "captura",
+      "exactitud": 0.77,
+      "ms_decision": 690.887,
+      "cpu_ms_decision": 687.5,
+      "gflops_decision": NaN,
+      "memoria_pico_mb": 579.199,
+      "tamano_kb": 568.328,
+      "veces_menos_cpu_que_vgg16": 31.682,
+      "veces_menos_gflops_que_vgg16": NaN
+    },
+    {
+      "nombre": "MobileNetV3-Small",
+      "unidad_decision": "captura",
+      "exactitud": 0.982,
+      "ms_decision": 9945.447,
+      "cpu_ms_decision": 9828.125,
+      "gflops_decision": 9.569,
+      "memoria_pico_mb": 965.508,
+      "tamano_kb": 3642.755,
+      "veces_menos_cpu_que_vgg16": 2.216,
+      "veces_menos_gflops_que_vgg16": 55.443
+    },
+    {
+      "nombre": "MobileNetV3-Large",
+      "unidad_decision": "captura",
+      "exactitud": 0.956,
+      "ms_decision": 10487.873,
+      "cpu_ms_decision": 10359.375,
+      "gflops_decision": 14.981,
+      "memoria_pico_mb": 1060.285,
+      "tamano_kb": 11644.317,
+      "veces_menos_cpu_que_vgg16": 2.103,
+      "veces_menos_gflops_que_vgg16": 35.413
+    },
+    {
+      "nombre": "VGG16 + kNN (Swinney)",
+      "unidad_decision": "captura",
+      "exactitud": 0.947,
+      "ms_decision": 22544.035,
+      "cpu_ms_decision": 21781.25,
+      "gflops_decision": 530.517,
+      "memoria_pico_mb": 2002.867,
+      "tamano_kb": 175775.473,
+      "veces_menos_cpu_que_vgg16": 1.0,
+      "veces_menos_gflops_que_vgg16": 1.0
+    },
+    {
+      "nombre": "MobileNetV3-Small",
+      "unidad_decision": "segmento 80 ms",
+      "exactitud": 0.967,
+      "ms_decision": 585.026,
+      "cpu_ms_decision": 578.125,
+      "gflops_decision": 0.563,
+      "memoria_pico_mb": 965.508,
+      "tamano_kb": 3642.755,
+      "veces_menos_cpu_que_vgg16": 2.216,
+      "veces_menos_gflops_que_vgg16": 55.443
+    },
+    {
+      "nombre": "MobileNetV3-Large",
+      "unidad_decision": "segmento 80 ms",
+      "exactitud": 0.935,
+      "ms_decision": 616.934,
+      "cpu_ms_decision": 609.375,
+      "gflops_decision": 0.881,
+      "memoria_pico_mb": 1060.285,
+      "tamano_kb": 11644.317,
+      "veces_menos_cpu_que_vgg16": 2.103,
+      "veces_menos_gflops_que_vgg16": 35.413
+    }
+  ]
+}

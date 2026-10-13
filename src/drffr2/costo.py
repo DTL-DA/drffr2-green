@@ -210,6 +210,10 @@ COLORES = {"n0": "#eda100", "goat3": "#eb6834", "mobilenet_small": "#2a78d6", "m
            "vgg16_swinney": "#e87ba4"}            # paleta categórica validada (orden fijo por modelo)
 
 
+POSICION_ETIQUETA = {("goat3", True): (8, 6, "left", "bottom"), ("n0", True): (8, -6, "left", "top"),
+                     ("mobilenet_large", True): (-8, 4, "right", "bottom")}   # desplazamientos para no encimar
+
+
 def exactitudes(cfg, nombre) -> dict:
     """Exactitud por captura (con IC) y, para las redes, con un solo segmento de 80 ms, de la validación anidada."""
     e = cfg["modelos"][nombre]["exactitud"]
@@ -269,8 +273,9 @@ def tabla(cfg):
         ax.scatter(f["cpu_ms_decision"], 100 * f["exactitud"], s=70, marker="s" if captura else "o",
                    color=COLORES[f["modelo"]], edgecolor="#fcfcfb", linewidth=2, zorder=3)
         texto = f"{f['nombre']}\n{'captura de 1,4 s' if captura else 'segmento de 80 ms'}"
-        ax.annotate(texto, (f["cpu_ms_decision"], 100 * f["exactitud"]), xytext=(8, -4), textcoords="offset points",
-                    fontsize=7.5, color="#52514e", va="top")
+        dx, dy, ha, va = POSICION_ETIQUETA.get((f["modelo"], captura), (8, -4, "left", "top"))
+        ax.annotate(texto, (f["cpu_ms_decision"], 100 * f["exactitud"]), xytext=(dx, dy), textcoords="offset points",
+                    fontsize=7.5, color="#52514e", ha=ha, va=va)
     ax.set_xscale("log")
     ax.set_xlabel("Tiempo de CPU por decisión (ms, 1 hilo, i5-1235U; escala logarítmica)", color="#52514e")
     ax.set_ylabel("Exactitud con drones nunca vistos (%)", color="#52514e")
@@ -286,6 +291,7 @@ def tabla(cfg):
     ax.scatter([], [], marker="s", color="#898781", label="decide con la captura completa (17 segmentos)")
     ax.legend(loc="lower right", fontsize=7.5, frameon=False, labelcolor="#52514e")
     ax.set_xlim(u["cpu_ms_decision"].min() / 2, u["cpu_ms_decision"].max() * 6)
+    ax.set_ylim(100 * u["exactitud"].min() - 4, 100)
     fig.tight_layout()
     fig.savefig(salida / "frontera_exactitud_costo.png", facecolor=fig.get_facecolor())
     plt.close(fig)
