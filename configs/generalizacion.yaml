@@ -1,0 +1,63 @@
+# Generalización del modelo desplegado a condiciones de DRFF-R2 que no se usaron para elegirlo ni para entrenarlo.
+# Registrado el 14 de octubre de 2026, antes de correr. Responde dos críticas: la validez externa (una sola campaña en
+# vuelo estacionario) y la elección del modelo después de ver la validación anidada.
+#
+# Uso:  python -m drffr2.generalizacion imagenes    # espectrogramas de 80 ms (17 por captura), con caché
+#       python -m drffr2.generalizacion evaluar     # rasgos, decisiones por captura, resumen y veredictos
+nombre: generalizacion
+semilla: 42
+
+conjuntos:                        # solo las capturas de los tres modelos del trabajo (mavicAir2, mavicAir2s, mini4PRO)
+  dataset1-single_drone_states:
+    pregunta: Otros estados de vuelo (26, como ascenso, crucero o giro) en la misma banda de 5,745 GHz
+    capturas_esperadas: 78        # mavicAir2_1, mavicAir2s_1 y mini4PRO_1 en 26 estados
+    hipotesis: generaliza
+  dataset4-single_drone_dual_frequency:
+    pregunta: El enlace en modo de doble frecuencia, en vuelo estacionario a 5,745 GHz
+    capturas_esperadas: 24        # 8 unidades en 3 canales
+    hipotesis: generaliza
+  dataset6-wifi_mixed:
+    pregunta: Otra banda (2,437 GHz) con Wi-Fi presente
+    capturas_esperadas: 48        # 12 unidades en 4 condiciones
+    hipotesis: falla              # el modelo se entrenó a 5,745 GHz; documenta el límite de la banda
+
+modelo: >-
+  El procedimiento que eligió la validación anidada en sus 20 pliegues, sin cambios: MobileNetV3-Small de ImageNet
+  congelada sobre el espectrograma de NumPy de 80 ms (FFT de 1 024, Hann, traslape de 120, 224 x 224), promedio global
+  (576 rasgos) y regresión logística estandarizada. Cada captura se decide con el modelo del pliegue que excluyó a su
+  unidad: el C que eligió ese pliegue (reports/espectrograma_numpy/elecciones.csv) y entrenado con los segmentos de los
+  otros 19 drones. Las 12 unidades de estos conjuntos están entre los 20 drones, así que ninguna se vio al entrenar el
+  modelo que la decide. Decisión de la captura = promedio de las log-probabilidades de sus 17 segmentos.
+
+entrenamiento:
+  config: configs/espectrograma_numpy.yaml        # caché de rasgos de los 20 drones (redes_numpy)
+  elecciones: reports/espectrograma_numpy/elecciones.csv
+  configuracion: mobilenet_v3_small|espectrograma_numpy|global|logistica
+
+uso_previo: >-
+  Ninguno de los tres conjuntos se usó para entrenar ni para elegir el modelo de identificación, que salió solo de
+  dataset3. dataset1 sí se usó antes para otras tareas: el protocolo A (reconocimiento del estado de vuelo con la
+  partición de los autores) y, con dataset6, como ejemplos de "dron" en la detección v2. Ninguna de esas tareas
+  informó la configuración ni el C de este modelo.
+
+metrica_principal: exactitud por captura (17 segmentos), con intervalo de Wilson al 95 % sobre las capturas
+bandas:                           # veredicto por conjunto, con la exactitud por captura
+  sin_perdida: 0.935              # >= límite inferior del IC 95 % de la validación anidada en vuelo estacionario
+  con_perdida: 0.80               # entre 0,80 y 0,935: generaliza con pérdida; por debajo de 0,80: no generaliza
+reportes_adicionales: >-
+  Exactitud por segmento y curva de 1, 2, 4, 8 y 17 segmentos; exactitud por unidad, por modelo y por condición
+  (estado de vuelo o canal); matriz de confusión y distribución de las clases predichas.
+limitaciones: >-
+  dataset1 tiene una sola unidad por modelo, así que habla de estados de vuelo, no de unidades nuevas; las capturas de
+  una misma unidad no son independientes y el intervalo de Wilson es optimista. No se ajusta nada con estos datos: si
+  el resultado es malo, se reporta como límite del alcance.
+control: >-
+  Antes de correr, con el mismo código: la captura mavicAir2_1_hover_c1_u1_d2 de dataset3 da imágenes idénticas a las
+  de la caché de la validación anidada y probabilidades iguales a las de su pliegue (diferencia máxima 1e-16).
+curva_segmentos: [1, 2, 4, 8, 17]
+
+imagenes:
+  procesos: 2                     # el disco USB limita la lectura
+cache:
+  subcarpeta: generalizacion
+reportes: reports/generalizacion
