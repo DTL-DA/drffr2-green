@@ -66,7 +66,9 @@ def cronometrar(funcion, repeticiones=7, calentamiento=1) -> dict:
 
 def memoria_mb() -> dict:
     """Memoria del proceso en MB, la actual y la pico. En Windows el pico es `peak_wset`; en Linux (la Raspberry Pi)
-    psutil no lo expone y `rss` sería la memoria del momento, así que se toma `ru_maxrss` de getrusage (en KB)."""
+    psutil no lo expone y `rss` sería la memoria del momento, así que se toma `ru_maxrss` de getrusage (en KB). El
+    núcleo actualiza ese máximo con retraso y puede quedar un poco por debajo del `rss` del momento (0,1 MB en la Pi),
+    así que el pico es el mayor de los dos."""
     import psutil
 
     info = psutil.Process().memory_info()
@@ -74,7 +76,7 @@ def memoria_mb() -> dict:
     if pico is None:
         import resource
 
-        pico = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * 1024
+        pico = max(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * 1024, info.rss)
     return {"actual_mb": info.rss / 2 ** 20, "pico_mb": pico / 2 ** 20}
 
 
