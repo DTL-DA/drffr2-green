@@ -11,6 +11,8 @@ Uso:  python -m drffr2.costo preparar      # clasificadores de medición de Mobi
       python -m drffr2.costo medir         # todos los modelos, con 1 hilo y con todos
       python -m drffr2.costo tabla         # tabla de costo y frontera exactitud-costo
       python -m drffr2.costo medir --config configs/costo_arm.yaml --corrida 1 [--modelos goat3,n0]   # en la Pi
+      python -m drffr2.costo latencia --config configs/costo_arm.yaml --corrida 1   # p95 por segmento, en la Pi
+      python -m drffr2.costo requisito --config configs/costo_arm.yaml              # regla del requisito registrado
 """
 import argparse
 import json
@@ -260,6 +262,130 @@ def medicion_valida(r, temperatura_max=80.0) -> bool:
     return not ((ra | rd) & 0xF or (rd & ~ra) & 0xF0000)
 
 
+# ---------------------------------------------------------------- requisito de latencia (p95 por segmento)
+
+def segmentos_requisito(manifiesto, n, segmentos_por_captura=17, semilla=42) -> list:
+    """`n` pares (captura de prueba, segmento de 80 ms) distintos, al azar con la semilla, entre las 42 capturas de
+    prueba y sus 17 segmentos; ordenados por captura para abrir cada archivo una sola vez seguida."""
+    archivos = manifiesto.loc[manifiesto["particion"] == "prueba", "archivo"].tolist()
+    pares = [(a, k) for a in archivos for k in range(segmentos_por_captura)]
+    elegidos = np.random.default_rng(semilla).choice(len(pares), size=n, replace=False)
+    return sorted(pares[i] for i in elegidos)
+
+
+def medir_latencia_uno(cfg, hilos) -> dict:
+    """Latencia de una decisión con un segmento de 80 ms del modelo desplegado (espectrograma, red y clasificador,
+    con `predecir_segmentos`, el mismo camino de `predecir`), sin la lectura del disco: en campo la señal llega del
+    radio. Cada segmento se lee antes de cronometrarlo."""
+    import h5py
+
+    from drffr2 import predecir as pr
+
+    req = cfg["requisito"]
+    if hilos:
+        import torch
+
+        torch.set_num_threads(hilos)
+    res = {"modelo": req["modelo"], "hilos": hilos or os.cpu_count(), "hilos_pedidos": hilos,
+           "placa_antes": estado_placa()}
+    modelo, meta = pr.cargar_modelo(req["modelo"])
+    p = meta["preprocesamiento"]
+    m = int(round(p["fs_hz"] * p["duracion_segmento_s"]))
+    base = dir_datos() / cfg["datos"]["subconjunto"]
+    pares = segmentos_requisito(pd.read_csv(RAIZ / cfg["datos"]["particion"]), req["segmentos_p95"],
+                                semilla=cfg["semilla"])
+
+    def leer(archivo, k):
+        with h5py.File(base / archivo, "r") as f:
+            return f["RF0_I"][k * m:(k + 1) * m, 0] + f["RF0_Q"][k * m:(k + 1) * m, 0]
+
+    pr.predecir_segmentos([leer(*pares[0])], modelo, meta)          # calentamiento
+    segundos = []
+    for archivo, k in pares:
+        x = leer(archivo, k)
+        t0 = time.perf_counter()
+        pr.predecir_segmentos([x], modelo, meta)
+        segundos.append(time.perf_counter() - t0)
+    res.update({"segmentos": [f"{a}#{k}" for a, k in pares], "segundos": segundos,
+                "p50_s": float(np.percentile(segundos, 50)), "p95_s": float(np.percentile(segundos, req["percentil"])),
+                "max_s": float(max(segundos)), "memoria": memoria_mb(), "placa_despues": estado_placa()})
+    return res
+
+
+def latencia(cfg, config, corrida=None):
+    """Mide la latencia por segmento con cada número de hilos del requisito, cada uno en su propio proceso."""
+    salida = RAIZ / cfg["reportes"] / "latencia"
+    salida.mkdir(parents=True, exist_ok=True)
+    for hilos in cfg["requisito"]["hilos"]:
+        entorno = dict(os.environ)
+        for v in VARIABLES_HILOS:
+            if hilos:
+                entorno[v] = str(hilos)
+            else:
+                entorno.pop(v, None)
+        destino = salida / f"corrida{corrida or 1}_hilos{hilos or 'todos'}.json"
+        subprocess.run([sys.executable, "-m", "drffr2.costo", "latencia_uno", "--config", str(config),
+                        "--hilos", str(hilos), "--salida", str(destino)], env=entorno, check=True)
+        r = json.loads(destino.read_text(encoding="utf-8"))
+        placa = r.get("placa_despues") or {}
+        extra = (f" | {placa['temperatura_c']:.0f} °C, recorte {placa['recorte']}"
+                 if placa.get("temperatura_c") is not None else "")
+        print(f"latencia hilos {r['hilos']:>2}: p50 {r['p50_s']:.3f} s, p95 {r['p95_s']:.3f} s, máximo "
+              f"{r['max_s']:.3f} s por segmento ({len(r['segundos'])} segmentos){extra}", flush=True)
+
+
+def evaluar_requisito(p95_segmento_s, curva, duracion_segmento_s, latencia_max_s) -> dict:
+    """Latencia de una decisión con N segmentos, L(N) = N x (duración del segmento + p95 por segmento): la señal se
+    adquiere y se procesa en serie, y sumar los p95 acota por arriba el p95 de la suma. La unidad de decisión del
+    despliegue es el mayor N de la curva que cumple L(N) <= latencia máxima; None si ninguno cumple."""
+    filas = [{"segmentos": n, "senal_s": n * duracion_segmento_s,
+              "latencia_s": n * (duracion_segmento_s + p95_segmento_s),
+              "cumple": n * (duracion_segmento_s + p95_segmento_s) <= latencia_max_s} for n in curva]
+    cumplen = [f["segmentos"] for f in filas if f["cumple"]]
+    return {"filas": filas, "unidad_decision_segmentos": max(cumplen) if cumplen else None}
+
+
+def requisito(cfg) -> dict:
+    """Aplica la regla registrada a las mediciones de latencia válidas: p95 de los segmentos de todas las corridas
+    válidas juntas, por número de hilos; el despliegue usa los hilos con menor p95 (se reportan todos)."""
+    req = cfg["requisito"]
+    carpeta = RAIZ / cfg["reportes"] / "latencia"
+    todas = {f.name: json.loads(f.read_text(encoding="utf-8")) for f in sorted(carpeta.glob("*.json"))}
+    descartadas = [k for k, r in todas.items() if not medicion_valida(r)]
+    por_hilos = {}
+    for k, r in todas.items():
+        if k not in descartadas:
+            por_hilos.setdefault(r["hilos"], []).extend(r["segundos"])
+    if not por_hilos:
+        raise FileNotFoundError(f"No hay mediciones de latencia válidas en {carpeta}")
+    p95 = {h: float(np.percentile(s, req["percentil"])) for h, s in por_hilos.items()}
+    hilos = min(p95, key=p95.get)
+    curva = json.loads((RAIZ / req["exactitud"]["fuente"]).read_text(encoding="utf-8"))["curva_observacion"]
+    curva = curva[req["exactitud"]["clave"]]
+    dur = req["duracion_segmento_s"]
+    ev = evaluar_requisito(p95[hilos], req["curva_segmentos"], dur, req["latencia_max_s"])
+    for f in ev["filas"]:
+        f["exactitud"] = curva[f"{f['segmentos']}_segmentos_{round(1000 * dur * f['segmentos'])}_ms"]["accuracy"]
+    sensibilidad = [{"t_reaccion_s": t, "factor_seguridad": F, "latencia_max_s": t / F,
+                     "unidad_decision_segmentos": evaluar_requisito(p95[hilos], req["curva_segmentos"], dur,
+                                                                    t / F)["unidad_decision_segmentos"]}
+                    for t, F in req["sensibilidad"]]
+    res = {"modelo": req["modelo"], "latencia_max_s": req["latencia_max_s"], "percentil": req["percentil"],
+           "segmentos_por_hilos": {h: len(s) for h, s in por_hilos.items()}, "p95_segmento_s_por_hilos": p95,
+           "hilos_despliegue": hilos, "descartadas": descartadas, **ev,
+           "cumple": ev["unidad_decision_segmentos"] is not None, "sensibilidad": sensibilidad}
+    (RAIZ / cfg["reportes"] / "requisito.json").write_text(json.dumps(res, indent=2, ensure_ascii=False),
+                                                           encoding="utf-8")
+    if descartadas:
+        print(f"Mediciones de latencia descartadas por recorte o temperatura: {descartadas}")
+    print("p95 por segmento: " + ", ".join(f"{h} hilos {v:.3f} s" for h, v in p95.items()) + f" | despliegue: {hilos}")
+    for f in ev["filas"]:
+        print(f"  {f['segmentos']:>2} segmentos: L = {f['latencia_s']:.2f} s, exactitud {100 * f['exactitud']:.1f} %"
+              f" | {'cumple' if f['cumple'] else 'no cumple'} {req['latencia_max_s']} s")
+    print(f"Unidad de decisión del despliegue: {ev['unidad_decision_segmentos']} segmentos")
+    return res
+
+
 def combinar_corridas(mediciones) -> list:
     """Une las mediciones repetidas de un mismo modelo y número de hilos: mediana de la latencia y del tiempo de CPU de
     cada etapa, de la lectura y de la carga, y máximo de la memoria pico. Con una sola corrida la deja igual."""
@@ -401,22 +527,27 @@ def tabla(cfg):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description="Costo medido de los modelos de identificación (protocolo B)")
-    ap.add_argument("paso", choices=["preparar", "medir", "tabla", "uno"])
+    ap.add_argument("paso", choices=["preparar", "medir", "tabla", "uno", "latencia", "latencia_uno", "requisito"])
     ap.add_argument("--config", default="configs/costo.yaml")
     ap.add_argument("--modelo")
     ap.add_argument("--hilos", type=int, default=0)
     ap.add_argument("--salida")
     ap.add_argument("--modelos", help="solo con medir: modelos separados por comas (por defecto, todos los del config)")
-    ap.add_argument("--corrida", type=int, help="solo con medir: número de la corrida, para repetir sin sobrescribir")
+    ap.add_argument("--corrida", type=int, help="con medir y latencia: número de la corrida, para repetir sin "
+                                                "sobrescribir")
     a = ap.parse_args(argv)
     cfg = cargar_config(RAIZ / a.config)
     if a.paso == "preparar":
         preparar(cfg)
     elif a.paso == "medir":
         medir(cfg, a.config, a.modelos.split(",") if a.modelos else None, a.corrida)
-    elif a.paso == "uno":
-        r = medir_uno(cfg, a.modelo, a.hilos)
+    elif a.paso in ("uno", "latencia_uno"):
+        r = medir_uno(cfg, a.modelo, a.hilos) if a.paso == "uno" else medir_latencia_uno(cfg, a.hilos)
         Path(a.salida).write_text(json.dumps(r, indent=2, ensure_ascii=False), encoding="utf-8")
+    elif a.paso == "latencia":
+        latencia(cfg, a.config, a.corrida)
+    elif a.paso == "requisito":
+        requisito(cfg)
     else:
         tabla(cfg)
 

@@ -6,8 +6,13 @@
 #   python -m drffr2.predecir --verificar --salida reports/arm/verificacion.json
 #   python -m drffr2.predecir --verificar --modelo goat3_boosting --salida reports/arm/verificacion_goat3.json
 #   python -m drffr2.costo medir --config configs/costo_arm.yaml --corrida 1 --modelos mobilenet_small_numpy,goat3,n0
+#   python -m drffr2.costo latencia --config configs/costo_arm.yaml --corrida 1
 #   (repetir --corrida 2 y 3 en momentos distintos)
 #   python -m drffr2.costo tabla --config configs/costo_arm.yaml
+#   python -m drffr2.costo requisito --config configs/costo_arm.yaml
+#
+# El 14 de octubre de 2026, con la placa en la mano y antes de cualquier medición en ella, se agregaron las secciones
+# `requisito` y `desviaciones`. El resto del registro del 13 de octubre no cambió.
 nombre: costo_arm
 semilla: 42
 equipo: Raspberry Pi 4 (Cortex-A72)
@@ -38,6 +43,57 @@ protocolo:                        # condiciones de validez, fijadas antes de cor
   vgg16_y_large: >-
     Solo con 8 GB de RAM (la VGG16 usó 2 003 MB de memoria pico en el portátil). Con 4 GB se miden
     mobilenet_small_numpy, goat3 y n0, y la comparación con la VGG16 se reporta con la proporción medida en x86.
+
+requisito:                        # registrado el 14 de octubre de 2026, antes de medir en la placa
+  modelo: mobilenet_small_numpy_logistica
+  latencia_max_s: 6.75            # L_id <= T_reac / F = 13,5 s / 2
+  percentil: 95
+  t_reaccion_s: 13.5
+  factor_seguridad: 2
+  derivacion: >-
+    Requisito derivado, de elaboración propia. La detección dispara la reacción y la identificación corre en paralelo
+    con ella (no está en la ruta crítica): su resultado debe estar listo al terminar la primera respuesta, para
+    escalar o cambiar la contramedida, evaluar la amenaza y dejar registro. Por eso L_id <= T_reac / F y no depende de
+    la velocidad del dron. T_reac = 13,5 s es un supuesto de diseño sin fuente publicada; F = 2 es una decisión de
+    diseño; el percentil 95 es la práctica habitual para especificar latencias. La tabla de sensibilidad muestra el
+    resultado con otros valores.
+  medida: >-
+    p95 del tiempo de una decisión con un segmento de 80 ms del modelo desplegado (espectrograma, red y clasificador,
+    sin la lectura del disco, porque en campo la señal llega del radio), sobre 100 segmentos distintos elegidos al azar
+    con la semilla entre las 42 capturas de prueba. Se juntan los segmentos de las corridas válidas. La latencia de una
+    decisión con N segmentos es L(N) = N x (0,08 s + p95 por segmento): adquisición y proceso en serie, y la suma de
+    los p95 acota por arriba el p95 de la suma.
+  regla: >-
+    La unidad de decisión del despliegue es el mayor N de la curva (1, 2, 4, 8 y 17 segmentos) con L(N) <= 6,75 s;
+    la exactitud de cada N ya está medida en x86 (curva de tiempo de observación) y no depende de la placa. Se miden
+    1 hilo y 4; el despliegue usa el que dé menor p95 y se reportan los dos. Si ningún N cumple, se reporta que no
+    cumple; afinar el espectrograma (FFT, resolución o diezmado), ONNX o los hilos sería un registro aparte.
+  hilos: [1, 0]
+  segmentos_p95: 100
+  duracion_segmento_s: 0.08
+  curva_segmentos: [1, 2, 4, 8, 17]
+  exactitud: {fuente: reports/espectrograma_numpy/resumen.json, clave: procedimiento}
+  sensibilidad:                   # [T_reac en s, F]
+    - [8, 2]
+    - [13.5, 2]
+    - [20, 2]
+    - [13.5, 1.5]
+    - [13.5, 3]
+
+desviaciones:                     # frente al protocolo del 13 de octubre, declaradas el 14 de octubre antes de medir
+  placa: >-
+    Raspberry Pi 4 Model B Rev 1.5 de 8 GB (CanaKit Raspberry Pi 4 Extreme Kit), en caja con ventilador a 5 V
+    (46 °C en reposo con el escritorio activo).
+  fuente: >-
+    CanaKit DCAR-RSP-3A5C de 5,1 V y 3,5 A, certificada UL, en lugar de la oficial de 5,1 V y 3 A: el mismo voltaje y
+    más corriente. La validez la sigue decidiendo get_throttled antes y después de cada medición.
+  sistema: >-
+    Raspberry Pi OS de 64 bits (Debian 13 Trixie, núcleo 6.18) con escritorio instalado, arrancando en consola
+    (multi-user.target), en lugar de la versión Lite: el entorno gráfico no corre durante las mediciones. Docker 26.1.5
+    de los repositorios de Debian.
+  almacenamiento: >-
+    microSD de 32 GB. Los datos se leen del disco Toshiba por USB 3 y en solo lectura, como estaba registrado.
+  energia: Sin medidor USB-C; la energía por decisión no se mide.
 
 aceptacion:                       # criterios de la verificación funcional en ARM
   red: >-

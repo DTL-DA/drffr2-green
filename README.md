@@ -169,6 +169,8 @@ docker run --rm --network none -v /mnt/drffr2/DRFFR2/DRFFR2%22:/datos:ro -v "$PW
   python -m drffr2.costo medir --config configs/costo_arm.yaml --corrida 1 --modelos mobilenet_small_numpy,goat3,n0"
 ```
 
+El requisito de latencia quedó registrado el 14 de octubre, con la placa en la mano y antes de medir en ella (sección `requisito` de `configs/costo_arm.yaml`): L_id ≤ T_reac / F = 13,5 / 2 = 6,75 s en el percentil 95, un requisito derivado con sus supuestos explícitos. `python -m drffr2.costo latencia --config configs/costo_arm.yaml --corrida N` mide el p95 por segmento del modelo desplegado sobre 100 segmentos de las capturas de prueba, con 1 y 4 hilos y sin la lectura del disco, y `python -m drffr2.costo requisito --config configs/costo_arm.yaml` aplica la regla registrada: la unidad de decisión del despliegue es el mayor número de segmentos (1, 2, 4, 8 o 17) con N × (0,08 s + p95) ≤ 6,75 s, con su tabla de sensibilidad. Las desviaciones frente al protocolo (fuente de CanaKit de 5,1 V y 3,5 A, sistema con escritorio que arranca en consola, microSD de 32 GB) quedaron declaradas antes de medir en la sección `desviaciones`.
+
 `--verificar --salida` compara captura por captura con la verificación versionada del portátil (misma clase y diferencia de confianza). Cada medición guarda la temperatura, la frecuencia y el estado de recorte de la placa antes y después; la memoria pico en Linux se toma de `getrusage`. Las corridas 2 y 3 se lanzan con `--corrida 2` y `--corrida 3`, y `python -m drffr2.costo tabla --config configs/costo_arm.yaml` escribe la tabla en `reports/costo_arm/` con la mediana de las corridas.
 
 ## Resultados de referencia (protocolo B, seis unidades de prueba no vistas)

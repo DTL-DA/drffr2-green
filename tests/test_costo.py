@@ -58,3 +58,49 @@ def test_medicion_valida_descarta_recorte_y_temperatura():
     assert not costo.medicion_valida(med("0", "50000"))          # bajo voltaje durante la medición
     assert not costo.medicion_valida(med("0", "4"))              # recorte en ese momento
     assert not costo.medicion_valida(med("0", "0", t=81.0))
+
+
+def test_segmentos_requisito_distintos_reproducibles_y_solo_de_prueba():
+    import pandas as pd
+
+    manifiesto = pd.DataFrame({"archivo": [f"c{i}.mat" for i in range(6)],
+                               "particion": ["prueba", "entrenamiento"] * 3})
+    pares = costo.segmentos_requisito(manifiesto, 20, segmentos_por_captura=17, semilla=42)
+    assert len(set(pares)) == 20 and pares == sorted(pares)
+    assert {a for a, _ in pares} <= {"c0.mat", "c2.mat", "c4.mat"} and all(0 <= k < 17 for _, k in pares)
+    assert pares == costo.segmentos_requisito(manifiesto, 20, segmentos_por_captura=17, semilla=42)
+
+
+def test_evaluar_requisito_elige_el_mayor_n_que_cumple():
+    ev = costo.evaluar_requisito(1.0, [1, 2, 4, 8, 17], 0.08, 6.75)
+    assert [f["cumple"] for f in ev["filas"]] == [True, True, True, False, False]   # 4 x 1,08 = 4,32 s
+    assert ev["unidad_decision_segmentos"] == 4
+    assert ev["filas"][-1]["latencia_s"] == pytest.approx(17 * 1.08)
+    assert costo.evaluar_requisito(7.0, [1, 2], 0.08, 6.75)["unidad_decision_segmentos"] is None
+
+
+def test_requisito_junta_corridas_validas_y_descarta_las_de_recorte(tmp_path):
+    import json
+
+    (tmp_path / "latencia").mkdir()
+
+    def guardar(nombre, hilos, segundos, recorte="0x0"):
+        placa = {"recorte": recorte, "temperatura_c": 55.0}
+        (tmp_path / "latencia" / nombre).write_text(json.dumps(
+            {"hilos": hilos, "segundos": segundos, "placa_antes": {"recorte": "0x0", "temperatura_c": 55.0},
+             "placa_despues": placa}), encoding="utf-8")
+
+    guardar("corrida1_hilos1.json", 1, [1.0] * 50)
+    guardar("corrida2_hilos1.json", 1, [1.2] * 50)
+    guardar("corrida1_hilostodos.json", 4, [0.9] * 50, recorte="0x50000")      # bajo voltaje durante la medición
+    cfg = {"reportes": str(tmp_path), "requisito": {
+        "modelo": "mobilenet_small_numpy_logistica", "latencia_max_s": 6.75, "percentil": 95,
+        "duracion_segmento_s": 0.08, "curva_segmentos": [1, 2, 4, 8, 17], "sensibilidad": [[13.5, 2], [20, 1.5]],
+        "exactitud": {"fuente": "reports/espectrograma_numpy/resumen.json", "clave": "procedimiento"}}}
+    r = costo.requisito(cfg)
+    assert r["descartadas"] == ["corrida1_hilostodos.json"] and r["hilos_despliegue"] == 1
+    assert r["segmentos_por_hilos"] == {1: 100} and r["p95_segmento_s_por_hilos"][1] == pytest.approx(1.2)
+    assert r["unidad_decision_segmentos"] == 4 and r["cumple"]                  # 4 x 1,28 = 5,12 s
+    assert r["filas"][2]["exactitud"] == pytest.approx(0.9823, abs=1e-4)
+    assert [s["unidad_decision_segmentos"] for s in r["sensibilidad"]] == [4, 8]
+    assert (tmp_path / "requisito.json").exists()
