@@ -1,0 +1,271 @@
+{
+  "clases": [
+    "mavicAir2",
+    "mavicAir2s",
+    "mini4PRO"
+  ],
+  "C_por_unidad": {
+    "mavicAir2_1": 1.0,
+    "mavicAir2_2": 1.0,
+    "mavicAir2_3": 1.0,
+    "mavicAir2_4": 10.0,
+    "mavicAir2s_1": 1.0,
+    "mavicAir2s_2": 1.0,
+    "mavicAir2s_3": 1.0,
+    "mavicAir2s_4": 1.0,
+    "mini4PRO_1": 1.0,
+    "mini4PRO_2": 1.0,
+    "mini4PRO_3": 1.0,
+    "mini4PRO_4": 1.0
+  },
+  "conjuntos": {
+    "dataset1-single_drone_states": {
+      "capturas": 78,
+      "accuracy": 0.9102564102564102,
+      "accuracy_IC95_wilson": [
+        0.826,
+        0.956
+      ],
+      "f1_macro": 0.9104377688191464,
+      "veredicto": "generaliza con pérdida",
+      "curva_observacion": {
+        "1_segmentos_80_ms": {
+          "decisiones": 1326,
+          "accuracy": 0.830316742081448
+        },
+        "2_segmentos_160_ms": {
+          "decisiones": 624,
+          "accuracy": 0.842948717948718
+        },
+        "4_segmentos_320_ms": {
+          "decisiones": 312,
+          "accuracy": 0.8621794871794872
+        },
+        "8_segmentos_640_ms": {
+          "decisiones": 156,
+          "accuracy": 0.8782051282051282
+        },
+        "17_segmentos_1360_ms": {
+          "decisiones": 78,
+          "accuracy": 0.9102564102564102
+        }
+      },
+      "accuracy_por_unidad": {
+        "mavicAir2_1": 0.962,
+        "mavicAir2s_1": 0.769,
+        "mini4PRO_1": 1.0
+      },
+      "accuracy_por_modelo": {
+        "mavicAir2": 0.962,
+        "mavicAir2s": 0.769,
+        "mini4PRO": 1.0
+      },
+      "accuracy_por_condicion": {
+        "Ascend": 1.0,
+        "Cruise": 0.956,
+        "Descend": 1.0,
+        "Landing": 1.0,
+        "Shading": 0.667,
+        "TakeOff": 1.0
+      },
+      "predichas": {
+        "mavicAir2": 25,
+        "mavicAir2s": 20,
+        "mini4PRO": 33
+      },
+      "matriz_confusion": {
+        "clases": [
+          "mavicAir2",
+          "mavicAir2s",
+          "mini4PRO"
+        ],
+        "filas_reales": [
+          [
+            25,
+            0,
+            1
+          ],
+          [
+            0,
+            20,
+            6
+          ],
+          [
+            0,
+            0,
+            26
+          ]
+        ]
+      },
+      "hipotesis": "generaliza"
+    },
+    "dataset4-single_drone_dual_frequency": {
+      "capturas": 24,
+      "accuracy": 0.7916666666666666,
+      "accuracy_IC95_wilson": [
+        0.595,
+        0.908
+      ],
+      "f1_macro": 0.7301587301587302,
+      "veredicto": "no generaliza",
+      "curva_observacion": {
+        "1_segmentos_80_ms": {
+          "decisiones": 408,
+          "accuracy": 0.7426470588235294
+        },
+        "2_segmentos_160_ms": {
+          "decisiones": 192,
+          "accuracy": 0.7760416666666666
+        },
+        "4_segmentos_320_ms": {
+          "decisiones": 96,
+          "accuracy": 0.7916666666666666
+        },
+        "8_segmentos_640_ms": {
+          "decisiones": 48,
+          "accuracy": 0.7916666666666666
+        },
+        "17_segmentos_1360_ms": {
+          "decisiones": 24,
+          "accuracy": 0.7916666666666666
+        }
+      },
+      "accuracy_por_unidad": {
+        "mavicAir2_1": 1.0,
+        "mavicAir2_2": 1.0,
+        "mavicAir2_3": 1.0,
+        "mavicAir2s_1": 1.0,
+        "mavicAir2s_2": 1.0,
+        "mavicAir2s_3": 0.667,
+        "mini4PRO_1": 0.0,
+        "mini4PRO_2": 0.667
+      },
+      "accuracy_por_modelo": {
+        "mavicAir2": 1.0,
+        "mavicAir2s": 0.889,
+        "mini4PRO": 0.333
+      },
+      "accuracy_por_condicion": {
+        "hover": 0.792
+      },
+      "predichas": {
+        "mavicAir2": 12,
+        "mavicAir2s": 9,
+        "mini4PRO": 3
+      },
+      "matriz_confusion": {
+        "clases": [
+          "mavicAir2",
+          "mavicAir2s",
+          "mini4PRO"
+        ],
+        "filas_reales": [
+          [
+            9,
+            0,
+            0
+          ],
+          [
+            0,
+            8,
+            1
+          ],
+          [
+            3,
+            1,
+            2
+          ]
+        ]
+      },
+      "hipotesis": "generaliza"
+    },
+    "dataset6-wifi_mixed": {
+      "capturas": 48,
+      "accuracy": 0.6875,
+      "accuracy_IC95_wilson": [
+        0.547,
+        0.801
+      ],
+      "f1_macro": 0.6888888888888888,
+      "veredicto": "no generaliza",
+      "curva_observacion": {
+        "1_segmentos_80_ms": {
+          "decisiones": 816,
+          "accuracy": 0.6470588235294118
+        },
+        "2_segmentos_160_ms": {
+          "decisiones": 384,
+          "accuracy": 0.65625
+        },
+        "4_segmentos_320_ms": {
+          "decisiones": 192,
+          "accuracy": 0.6770833333333334
+        },
+        "8_segmentos_640_ms": {
+          "decisiones": 96,
+          "accuracy": 0.6979166666666666
+        },
+        "17_segmentos_1360_ms": {
+          "decisiones": 48,
+          "accuracy": 0.6875
+        }
+      },
+      "accuracy_por_unidad": {
+        "mavicAir2_1": 0.5,
+        "mavicAir2_2": 0.5,
+        "mavicAir2_3": 0.25,
+        "mavicAir2_4": 0.75,
+        "mavicAir2s_1": 1.0,
+        "mavicAir2s_2": 1.0,
+        "mavicAir2s_3": 1.0,
+        "mavicAir2s_4": 0.0,
+        "mini4PRO_1": 1.0,
+        "mini4PRO_2": 1.0,
+        "mini4PRO_3": 0.25,
+        "mini4PRO_4": 1.0
+      },
+      "accuracy_por_modelo": {
+        "mavicAir2": 0.5,
+        "mavicAir2s": 0.75,
+        "mini4PRO": 0.812
+      },
+      "accuracy_por_condicion": {
+        "c1": 0.5,
+        "c2": 0.833,
+        "c4": 0.667,
+        "c6": 0.75
+      },
+      "predichas": {
+        "mavicAir2": 14,
+        "mavicAir2s": 20,
+        "mini4PRO": 14
+      },
+      "matriz_confusion": {
+        "clases": [
+          "mavicAir2",
+          "mavicAir2s",
+          "mini4PRO"
+        ],
+        "filas_reales": [
+          [
+            8,
+            8,
+            0
+          ],
+          [
+            3,
+            12,
+            1
+          ],
+          [
+            3,
+            0,
+            13
+          ]
+        ]
+      },
+      "hipotesis": "falla"
+    }
+  },
+  "minutos": 0.3236634183335506
+}

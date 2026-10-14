@@ -186,6 +186,18 @@ El modelo N0 pesa 568 KB y procesa una ventana en 2,73 ms en lote (2,65 ms de ra
 
 **Limitaciones.** Son seis unidades de prueba y 42 capturas, por lo que los intervalos son amplios. mini4PRO tiene solo tres unidades de entrenamiento. Las cifras de costo se midieron en un portátil x86, no en el dispositivo objetivo.
 
+## Generalización a condiciones no usadas (registro previo)
+
+Diseño en `configs/generalizacion.yaml`, registrado antes de correr; resultados en `reports/generalizacion/`. Cada captura de mavicAir2, mavicAir2s y mini4PRO se decide con el modelo del pliegue anidado que excluyó a su unidad (MobileNetV3-Small con NumPy, promedio global y regresión logística). Ninguno de estos conjuntos se usó para entrenar ni para elegir el modelo; dataset1 y dataset6 sí se usaron antes en otras tareas (protocolo A y detección v2).
+
+| Conjunto | Pregunta | Capturas | Exactitud por captura (IC 95 % de Wilson) | Un segmento | Veredicto registrado (hipótesis) |
+|---|---|---|---|---|---|
+| dataset1 | 26 estados de vuelo, 5,745 GHz | 78 | 0,910 (0,826 a 0,956) | 0,830 | Generaliza con pérdida (generaliza) |
+| dataset4 | Enlace en doble frecuencia, 5,745 GHz | 24 | 0,792 (0,595 a 0,908) | 0,743 | No generaliza (generaliza) |
+| dataset6 | 2,437 GHz con Wi-Fi | 48 | 0,688 (0,547 a 0,801) | 0,647 | No generaliza (falla) |
+
+Bandas registradas: sin pérdida desde 0,935 (límite inferior del IC de vuelo estacionario), con pérdida desde 0,80. En dataset1, 5 de los 7 errores son del estado *Shading* (mavicAir2s_1 confundido con mini4PRO) y los estados de ascenso, descenso, despegue y aterrizaje no tienen errores; en dataset4 falla sobre todo mini4PRO (2 de 6), y mini4PRO_1 se asigna a mavicAir2 en sus 3 canales. En dataset6 el modelo falla como se esperaba, aunque queda por encima del azar (0,33). **Limitaciones:** dataset1 tiene una sola unidad por modelo (habla de estados de vuelo, no de unidades), las capturas de una unidad no son independientes y dataset4 tiene solo 24 capturas; los desgloses por estado y por unidad son exploratorios.
+
 ## Cómo citar los datos
 
 Zheng et al. (2026). DRFF-R2. Science Data Bank. https://doi.org/10.57760/sciencedb.36815
