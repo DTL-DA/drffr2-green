@@ -1,0 +1,64 @@
+# Receptor portátil simulado: ¿se mantiene la identificación si el receptor ve 50 MHz en lugar de 100 MHz?
+# Registrado el 14 de octubre de 2026, antes de correr. Responde la crítica de que la entrada (100 MS/s, 100 MHz de
+# ancho de banda) solo la da un receptor de laboratorio: un radio portátil como el Ettus B200 llega a 61,44 MS/s y
+# 56 MHz, y una Raspberry Pi no puede recibir 100 MS/s complejas en vivo (unos 400 MB/s con 16 bits).
+#
+# Uso:  python -m drffr2.receptor_50mhz imagenes                                   # señal diezmada y espectrogramas
+#       python -m drffr2.redes_preentrenadas extraer --config configs/receptor_50mhz.yaml
+#       python -m drffr2.redes_preentrenadas anidada --config configs/receptor_50mhz.yaml
+nombre: receptor_50mhz
+semilla: 42
+
+datos:
+  subconjunto: dataset3-single_drone_hover
+  particion: data/manifests/particion_por_unidad.csv
+
+simulacion: >-
+  Cada segmento de 80 ms de la señal compleja I + jQ a 100 MS/s se filtra con un FIR antialias (ventana de Kaiser,
+  scipy.signal.resample_poly) y se diezma por 2: 50 MS/s complejas, 50 MHz centrados en 5,745 GHz (5,720 a
+  5,770 GHz). Después sigue el mismo camino del modelo desplegado: señal real I + Q, espectrograma de NumPy con FFT de
+  1 024, Hann y traslape de 120 (los mismos parámetros en muestras, así que la mitad de FFT por segmento), imagen de
+  224 x 224 y MobileNetV3-Small congelada con promedio global. Cada segmento se diezma por separado (el borde del
+  filtro afecta 20 de 4 000 000 muestras).
+diezmado: 2
+
+imagenes:
+  cache: receptor_50mhz            # imágenes de 224 x 224 (17 segmentos de 80 ms por captura)
+  base_segmentos: referencia_numpy   # mismo orden de segmentos que la validación a 100 MHz
+  procesos: 2
+
+redes:
+  mobilenet_v3_small: {pesos: IMAGENET1K_V1, gflops_documentados: 0.06}
+representaciones: [espectrograma_50mhz]
+variantes:                         # solo la configuración desplegada; únicamente C se elige en los pliegues internos
+  - {agregacion: global, clasificador: logistica}
+hiperparametros:
+  knn: [3, 5, 7, 9]
+  logistica: [0.01, 0.1, 1, 10, 100]
+
+interno:
+  pliegues: 3
+
+decision:
+  tolerancia_f1: 0.02
+  regla: la misma de configs/redes_preentrenadas.yaml (aquí solo elige C)
+
+aceptacion:                        # la identificación se mantiene a 50 MHz si:
+  f1_matplotlib: 0.984             # (nombre de clave heredado) F1 por captura de referencia a 100 MHz con NumPy
+  tolerancia_f1: 0.02              # F1 por captura a 50 MHz >= 0,984 - 0,02 = 0,964, la misma tolerancia de antes
+hipotesis: >-
+  Sin dirección registrada: el enlace de DJI ocupa de 10 a 40 MHz dentro de la banda de 5,725 a 5,850 GHz, así que con
+  50 MHz puede quedar fuera parte de los saltos de frecuencia. Se reporta el veredicto de la tolerancia, la curva de
+  1 a 17 segmentos, McNemar frente a 100 MHz con las mismas capturas y el costo del espectrograma (la mitad de FFT).
+
+costo_frontal_estimado_gflops: 0.225   # la mitad de las FFT de 80 ms a 100 MS/s
+curva_segmentos: [1, 2, 4, 8, 17]
+permutaciones: 10
+comparacion:
+  anidado: reports/goat_anidado/por_captura.csv
+  redes_por_segmento: reports/espectrograma_numpy/por_segmento.csv   # 100 MHz, mismos pliegues
+  modelo_eval: procedimiento
+
+cache:
+  subcarpeta: redes_50mhz
+reportes: reports/receptor_50mhz
