@@ -1,0 +1,21 @@
+afirmacion,valor,archivo,commit
+"Exactitud anidada por captura, 100 MHz",0.9823008849557522,reports/espectrograma_numpy/resumen.json,475804d
+Misma clase en la Pi que en x86 (desplegado),42 de 42,reports/arm/verificacion.csv,2286a4e
+Misma clase en la Pi que en x86 (3 rasgos),42 de 42,reports/arm/verificacion_goat3.csv,2286a4e
+p95 por segmento en la Pi (s),0.5140169367004092,reports/costo_arm/requisito.json,2286a4e
+Unidad de decisión (segmentos),8,reports/costo_arm/requisito.json,2286a4e
+Temperatura máxima en la Pi (°C),60.861,reports/costo_arm/mediciones,2286a4e
+ECE por captura,0.022873166322527574,reports/espectrograma_numpy/por_segmento.csv,475804d
+AUC macro por segmento,0.9942056595585423,reports/espectrograma_numpy/por_segmento.csv,475804d
+Exactitud con etiquetas barajadas (media),0.2929203539823009,reports/espectrograma_numpy/resumen.json,475804d
+"Exactitud: Validación anidada, 50 MHz simulado (113 capturas, 20 drones)",0.9734513274336283,reports/receptor_50mhz/resumen.json,2f57a0f
+"Exactitud: Raspberry Pi 4, capturas de prueba (42, 6 drones)",1.0,reports/arm/verificacion.csv,2286a4e
+Exactitud: dataset1: 26 estados de vuelo (78 capturas),0.9102564102564102,reports/generalizacion/por_captura.csv,6c3df57
+Exactitud: dataset4: doble frecuencia (24 capturas),0.7916666666666666,reports/generalizacion/por_captura.csv,6c3df57
+"Exactitud: dataset6: 2,437 GHz con Wi-Fi (48 capturas)",0.6875,reports/generalizacion/por_captura.csv,6c3df57
+Veces menos CPU que la VGG16 en la Pi: goat3,89.35667368291024,reports/costo_arm/tabla_costo.csv,2286a4e
+Veces menos CPU que la VGG16 en la Pi: n0,39.13008300756112,reports/costo_arm/tabla_costo.csv,2286a4e
+Veces menos CPU que la VGG16 en la Pi: mobilenet_small_numpy,14.486342794012812,reports/costo_arm/tabla_costo.csv,2286a4e
+Veces menos CPU que la VGG16 en la Pi: mobilenet_large,2.6954119748481067,reports/costo_arm/tabla_costo.csv,2286a4e
+Veces menos CPU que la VGG16 en la Pi: vgg16_swinney,1.0,reports/costo_arm/tabla_costo.csv,2286a4e
+AUROC conocidos frente a no vistos,0.717032967032967,reports/modelos_no_vistos/por_captura.csv,2f57a0f

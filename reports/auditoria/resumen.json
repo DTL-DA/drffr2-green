@@ -1,0 +1,376 @@
+{
+  "equivalencia": {
+    "MobileNetV3-Small (desplegado)": {
+      "misma_clase": "42 de 42",
+      "max_dif_confianza": 0.0007437467575073242
+    },
+    "3 rasgos (GOAT v2)": {
+      "misma_clase": "42 de 42",
+      "max_dif_confianza": 0.0
+    }
+  },
+  "latencia": {
+    "hilos_1": {
+      "segmentos": 300,
+      "p50_s": 0.468892183999742,
+      "p95_s": 0.5324017539490342,
+      "max_s": 0.5446219080004084
+    },
+    "hilos_4": {
+      "segmentos": 300,
+      "p50_s": 0.454173334999723,
+      "p95_s": 0.5140169367004092,
+      "max_s": 0.5257857979995606
+    }
+  },
+  "requisito": {
+    "p95_segmento_s": 0.5140169367004092,
+    "unidad_decision": 8,
+    "cumple": true,
+    "sensibilidad": {
+      "T8_F1.5": 8,
+      "T8_F2": 4,
+      "T8_F3": 4,
+      "T13.5_F1.5": 8,
+      "T13.5_F2": 8,
+      "T13.5_F3": 4,
+      "T20_F1.5": 17,
+      "T20_F2": 8,
+      "T20_F3": 8
+    }
+  },
+  "placa": {
+    "temperatura_max_c": 60.861,
+    "lecturas_get_throttled": 10,
+    "valores_get_throttled": [
+      "0x0"
+    ]
+  },
+  "frontera": {
+    "goat3": {
+      "cpu_ms_x86": 421.875,
+      "cpu_ms_pi": 1214.4571459999954,
+      "veces_mas_lento_pi": 2.878713234962952,
+      "veces_menos_cpu_que_vgg16_pi": 89.35667368291024
+    },
+    "n0": {
+      "cpu_ms_x86": 750.0,
+      "cpu_ms_pi": 2773.310009999998,
+      "veces_mas_lento_pi": 3.697746679999997,
+      "veces_menos_cpu_que_vgg16_pi": 39.13008300756112
+    },
+    "mobilenet_small_numpy": {
+      "cpu_ms_x86": 2921.875,
+      "cpu_ms_pi": 7491.183416000013,
+      "veces_mas_lento_pi": 2.5638274792727316,
+      "veces_menos_cpu_que_vgg16_pi": 14.486342794012812
+    },
+    "mobilenet_large": {
+      "cpu_ms_x86": 13281.25,
+      "cpu_ms_pi": 40260.95153900006,
+      "veces_mas_lento_pi": 3.0314128217600045,
+      "veces_menos_cpu_que_vgg16_pi": 2.6954119748481067
+    },
+    "vgg16_swinney": {
+      "cpu_ms_x86": 35593.75,
+      "cpu_ms_pi": 108519.85089700008,
+      "veces_mas_lento_pi": 3.0488456792835845,
+      "veces_menos_cpu_que_vgg16_pi": 1.0
+    }
+  },
+  "forest": [
+    {
+      "condicion": "Validación anidada, 100 MHz (113 capturas, 20 drones)",
+      "exactitud": 0.9823008849557522,
+      "IC95": [
+        0.935,
+        1.0
+      ],
+      "metodo_IC": "bootstrap por dron"
+    },
+    {
+      "condicion": "Validación anidada, 50 MHz simulado (113 capturas, 20 drones)",
+      "exactitud": 0.9734513274336283,
+      "IC95": [
+        0.903,
+        1.0
+      ],
+      "metodo_IC": "bootstrap por dron"
+    },
+    {
+      "condicion": "Raspberry Pi 4, capturas de prueba (42, 6 drones)",
+      "exactitud": 1.0,
+      "IC95": [
+        0.916,
+        1.0
+      ],
+      "metodo_IC": "Wilson"
+    },
+    {
+      "condicion": "dataset1: 26 estados de vuelo (78 capturas)",
+      "exactitud": 0.9102564102564102,
+      "IC95": [
+        0.826,
+        0.956
+      ],
+      "metodo_IC": "Wilson"
+    },
+    {
+      "condicion": "dataset4: doble frecuencia (24 capturas)",
+      "exactitud": 0.7916666666666666,
+      "IC95": [
+        0.595,
+        0.908
+      ],
+      "metodo_IC": "Wilson"
+    },
+    {
+      "condicion": "dataset6: 2,437 GHz con Wi-Fi (48 capturas)",
+      "exactitud": 0.6875,
+      "IC95": [
+        0.547,
+        0.801
+      ],
+      "metodo_IC": "Wilson"
+    }
+  ],
+  "confusion": {
+    "Anidada, por captura (113)": [
+      [
+        45,
+        0,
+        0
+      ],
+      [
+        2,
+        36,
+        0
+      ],
+      [
+        0,
+        0,
+        30
+      ]
+    ],
+    "Anidada, por segmento (1 921)": [
+      [
+        759,
+        6,
+        0
+      ],
+      [
+        37,
+        603,
+        6
+      ],
+      [
+        1,
+        15,
+        494
+      ]
+    ],
+    "Raspberry Pi 4, prueba (42)": [
+      [
+        15,
+        0,
+        0
+      ],
+      [
+        0,
+        12,
+        0
+      ],
+      [
+        0,
+        0,
+        15
+      ]
+    ],
+    "dataset1 (78)": [
+      [
+        25,
+        0,
+        1
+      ],
+      [
+        0,
+        20,
+        6
+      ],
+      [
+        0,
+        0,
+        26
+      ]
+    ],
+    "dataset4 (24)": [
+      [
+        9,
+        0,
+        0
+      ],
+      [
+        0,
+        8,
+        1
+      ],
+      [
+        3,
+        1,
+        2
+      ]
+    ],
+    "dataset6 (48)": [
+      [
+        8,
+        8,
+        0
+      ],
+      [
+        3,
+        12,
+        1
+      ],
+      [
+        3,
+        0,
+        13
+      ]
+    ]
+  },
+  "por_clase_anidada": {
+    "mavicAir2": {
+      "precision": {
+        "valor": 0.957,
+        "IC95": [
+          0.866,
+          1.0
+        ]
+      },
+      "recall": {
+        "valor": 1.0,
+        "IC95": [
+          1.0,
+          1.0
+        ]
+      },
+      "f1": {
+        "valor": 0.978,
+        "IC95": [
+          0.928,
+          1.0
+        ]
+      }
+    },
+    "mavicAir2s": {
+      "precision": {
+        "valor": 1.0,
+        "IC95": [
+          1.0,
+          1.0
+        ]
+      },
+      "recall": {
+        "valor": 0.947,
+        "IC95": [
+          0.778,
+          1.0
+        ]
+      },
+      "f1": {
+        "valor": 0.973,
+        "IC95": [
+          0.875,
+          1.0
+        ]
+      }
+    },
+    "mini4PRO": {
+      "precision": {
+        "valor": 1.0,
+        "IC95": [
+          1.0,
+          1.0
+        ]
+      },
+      "recall": {
+        "valor": 1.0,
+        "IC95": [
+          1.0,
+          1.0
+        ]
+      },
+      "f1": {
+        "valor": 1.0,
+        "IC95": [
+          1.0,
+          1.0
+        ]
+      }
+    }
+  },
+  "permutacion": {
+    "100 MHz": {
+      "observada": 0.9823008849557522,
+      "configuracion": "mobilenet_v3_small|espectrograma_numpy|global|logistica",
+      "hiper": 1,
+      "permutaciones": 10,
+      "accuracy_media": 0.2929203539823009,
+      "accuracy_rango": [
+        0.1592920353982301,
+        0.4778761061946903
+      ]
+    },
+    "50 MHz simulado": {
+      "observada": 0.9734513274336283,
+      "configuracion": "mobilenet_v3_small|espectrograma_50mhz|global|logistica",
+      "hiper": 0.01,
+      "permutaciones": 10,
+      "accuracy_media": 0.26991150442477874,
+      "accuracy_rango": [
+        0.08849557522123894,
+        0.48672566371681414
+      ]
+    }
+  },
+  "calibracion": {
+    "por segmento": {
+      "ece": 0.014274106849176866,
+      "brier": 0.05417499802432499,
+      "log_loss": 0.15112540921397755,
+      "n": 1921
+    },
+    "por captura": {
+      "ece": 0.022873166322527574,
+      "brier": 0.035060985366254495,
+      "log_loss": 0.11632039854396585,
+      "n": 113
+    }
+  },
+  "roc_pr": {
+    "auc_macro": 0.9942056595585423,
+    "por_clase": {
+      "mavicAir2": {
+        "auc": 0.9966788791641225,
+        "ap": 0.9946955058956305
+      },
+      "mavicAir2s": {
+        "auc": 0.9863522127117101,
+        "ap": 0.9836996365692947
+      },
+      "mini4PRO": {
+        "auc": 0.9995858867997944,
+        "ap": 0.9988759671423502
+      }
+    }
+  },
+  "abierto": {
+    "auroc": 0.717032967032967,
+    "IC95": [
+      0.535,
+      0.898
+    ],
+    "conocidos": 42,
+    "no_vistos": 52
+  }
+}

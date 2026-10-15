@@ -132,6 +132,21 @@ def _figura(filas, columnas, ancho, alto):
     return fig, axes
 
 
+def _c(v, d=3) -> str:
+    """Número con coma decimal, como en el resto de la tesis."""
+    return f"{v:.{d}f}".replace(".", ",")
+
+
+def _comas(ax, ejes="xy"):
+    from matplotlib.ticker import FuncFormatter
+
+    f = FuncFormatter(lambda v, _: f"{v:g}".replace(".", ","))
+    if "x" in ejes:
+        ax.xaxis.set_major_formatter(f)
+    if "y" in ejes:
+        ax.yaxis.set_major_formatter(f)
+
+
 def _titulo(ax, texto):
     ax.set_title(texto, fontsize=9.5, color=TEXTO, loc="left")
 
@@ -165,7 +180,9 @@ def a1_equivalencia(cfg, salida, res):
         ax.scatter(a["confianza"], b["confianza"], s=36, color=SERIE[0], edgecolor=FONDO, linewidth=1.5, zorder=3)
         ax.set_xlim(0.3, 1.01), ax.set_ylim(0.3, 1.01)
         ax.set_xlabel("Confianza en el portátil (x86)"), ax.set_ylabel("Confianza en la Raspberry Pi 4 (ARM)")
-        _titulo(ax, f"{nombre}\n{misma} de {len(a)} capturas con la misma clase; diferencia máxima {dif:.1e}")
+        _comas(ax)
+        _titulo(ax, f"{nombre}\nmisma clase en {misma} de {len(a)} capturas\n"
+                    f"diferencia máxima de confianza: {format(dif, '.2g').replace('.', ',')}")
         res.setdefault("equivalencia", {})[nombre] = {"misma_clase": f"{misma} de {len(a)}", "max_dif_confianza": dif}
     _guardar(fig, salida, "A1_equivalencia")
 
@@ -188,7 +205,7 @@ def a2_latencia(cfg, salida, res):
         s = np.sort(np.concatenate([f["segundos"] for f in filas if f["hilos"] == hilos]))
         p50, p95 = np.percentile(s, [50, 95])
         ax.step(s, np.arange(1, len(s) + 1) / len(s), where="post", color=SERIE[k], linewidth=2,
-                label=f"{hilos} hilo{'s' if hilos > 1 else ''}: p50 {p50:.3f} s, p95 {p95:.3f} s ({len(s)} segmentos)")
+                label=f"{hilos} hilo{'s' if hilos > 1 else ''}: p50 {_c(p50)} s, p95 {_c(p95)} s ({len(s)} segmentos)")
         ax.scatter([p95], [0.95], s=40, color=SERIE[k], edgecolor=FONDO, linewidth=1.5, zorder=3)
         res.setdefault("latencia", {})[f"hilos_{hilos}"] = {"segmentos": int(len(s)), "p50_s": float(p50),
                                                             "p95_s": float(p95), "max_s": float(s.max())}
@@ -196,6 +213,7 @@ def a2_latencia(cfg, salida, res):
     ax.set_xlabel("Tiempo de una decisión con un segmento de 80 ms (s, sin la lectura del disco)")
     ax.set_ylabel("Fracción de segmentos")
     ax.legend(fontsize=7.5, frameon=False, labelcolor=TEXTO2, loc="lower right")
+    _comas(ax)
     _titulo(ax, "Latencia por segmento en la Raspberry Pi 4 (corridas válidas juntas)")
     _guardar(fig, salida, "A2_latencia")
 
@@ -212,19 +230,21 @@ def a3_requisito(cfg, salida, res):
     a = axes[0, 0]
     a.bar(x, filas["latencia_s"], color=[SERIE[0] if e else EJE for e in elegido], width=0.6)
     a.axhline(req["latencia_max_s"], color=SERIE[1], linewidth=2)
-    a.text(len(x) - 0.5, req["latencia_max_s"], f"requisito {req['latencia_max_s']} s (p95)", color=TEXTO2,
-           fontsize=7.5, ha="right", va="bottom")
+    a.text(-0.45, req["latencia_max_s"], f"requisito {_c(req['latencia_max_s'], 2)} s (p95)", color=TEXTO2,
+           fontsize=7.5, ha="left", va="bottom")
     for i, v in zip(x, filas["latencia_s"]):
-        a.text(i, v, f"{v:.2f} s", ha="center", va="bottom", fontsize=7.5, color=TEXTO2)
+        a.text(i, v, f"{_c(v, 2)} s", ha="center", va="bottom", fontsize=7.5, color=TEXTO2)
+    _comas(a, "y")
     a.set_xticks(x, [f"{n}" for n in filas["segmentos"]]), a.set_xlabel("Segmentos de 80 ms por decisión")
     a.set_ylabel("L(N) = N x (0,08 s + p95)  (s)")
-    _titulo(a, f"Latencia por decisión (p95 por segmento {p95:.3f} s)")
+    _titulo(a, f"Latencia por decisión (p95 por segmento {_c(p95)} s)")
     b = axes[0, 1]
     b.plot(x, 100 * filas["exactitud"], color=SERIE[0], linewidth=2, marker="o", markersize=6)
     for i, v in zip(x, filas["exactitud"]):
-        b.text(i, 100 * v + 0.15, f"{100 * v:.1f} %", ha="center", va="bottom", fontsize=7.5, color=TEXTO2)
+        b.text(i, 100 * v + 0.15, f"{_c(100 * v, 1)} %", ha="center", va="bottom", fontsize=7.5, color=TEXTO2)
     b.set_xticks(x, [f"{n}" for n in filas["segmentos"]]), b.set_xlabel("Segmentos de 80 ms por decisión")
     b.set_ylabel("Exactitud con drones no vistos (%)"), b.set_ylim(95.5, 99)
+    _comas(b, "y")
     _titulo(b, "Exactitud de la validación anidada (x86)")
     g = cfg["sensibilidad_grilla"]
     curva = filas["segmentos"].tolist()
@@ -236,12 +256,18 @@ def a3_requisito(cfg, salida, res):
     for i, t in enumerate(g["t_reaccion_s"]):
         for j, F in enumerate(g["factor_seguridad"]):
             n = M[i, j]
-            c.text(j, i, f"N = {n}\n{t / F:.1f} s" if n else f"ninguno\n{t / F:.1f} s", ha="center", va="center",
+            limite = f"{t / F:.2f}".rstrip("0").rstrip(".").replace(".", ",")
+            c.text(j, i, f"N = {n}\n{limite} s" if n else f"ninguno\n{limite} s", ha="center", va="center",
                    fontsize=8, color=TEXTO if n < 8 else FONDO)
+            if t == 13.5 and F == 2:                   # el escenario registrado
+                from matplotlib.patches import Rectangle
+
+                c.add_patch(Rectangle((j - 0.47, i - 0.47), 0.94, 0.94, fill=False, edgecolor=SERIE[1],
+                                      linewidth=2))
     c.set_xticks(range(len(g["factor_seguridad"])), [str(F).replace(".", ",") for F in g["factor_seguridad"]])
     c.set_yticks(range(len(g["t_reaccion_s"])), [str(t).replace(".", ",") for t in g["t_reaccion_s"]])
     c.set_xlabel("Factor de seguridad F"), c.set_ylabel("Tiempo de reacción T_reac (s)")
-    _titulo(c, "Sensibilidad: N elegida y límite T_reac / F")
+    _titulo(c, "Sensibilidad: N elegida y límite T_reac / F\n(recuadro: el escenario registrado)")
     res["requisito"] = {"p95_segmento_s": p95, "unidad_decision": req["unidad_decision_segmentos"],
                         "cumple": req["cumple"], "sensibilidad": {f"T{t}_F{F}": int(M[i, j]) for i, t in
                                                                  enumerate(g["t_reaccion_s"]) for j, F in
@@ -297,8 +323,9 @@ def a5_frontera(cfg, salida, res):
     ax.set_xscale("log")
     ax.set_xlabel("Tiempo de CPU por decisión con la captura completa (ms, 1 hilo; escala logarítmica)")
     ax.set_ylabel("Exactitud con drones no vistos (%)")
-    ax.legend(fontsize=7.5, frameon=False, labelcolor=TEXTO2, loc="lower left")
+    ax.legend(fontsize=7.5, frameon=False, labelcolor=TEXTO2, loc="upper left")
     ax.set_xlim(ax.get_xlim()[0], ax.get_xlim()[1] * 4)
+    _comas(ax, "y")
     _titulo(ax, "Frontera exactitud-costo en las dos máquinas")
     res["frontera"] = {m: {"cpu_ms_x86": float(x86.loc[m, "cpu_ms_decision"]),
                            "cpu_ms_pi": float(pi.loc[m, "cpu_ms_decision"]),
@@ -338,14 +365,17 @@ def b1_forest(cfg, salida, res):
     ax = axes[0, 0]
     y = np.arange(len(filas))[::-1]
     for yi, (etiqueta, acc, lo, hi, metodo) in zip(y, filas):
-        ax.plot([lo, hi], [yi, yi], color=SERIE[0], linewidth=2)
-        ax.scatter([acc], [yi], s=46, color=SERIE[0], edgecolor=FONDO, linewidth=1.5, zorder=3)
-        ax.text(1.02, yi, f"{acc:.3f} ({lo:.3f} a {hi:.3f})", va="center", fontsize=7.5, color=TEXTO2)
-    for v_, txt in ((cfg["bandas"]["sin_perdida"], "0,935"), (cfg["bandas"]["con_perdida"], "0,80"), (1 / 3, "azar")):
+        ax.plot([lo, hi], [yi, yi], color=SERIE[0], linewidth=2, clip_on=False)
+        ax.scatter([acc], [yi], s=46, color=SERIE[0], edgecolor=FONDO, linewidth=1.5, zorder=3, clip_on=False)
+        ax.text(1.025, yi, f"{_c(acc)} ({_c(lo)} a {_c(hi)})", va="center", fontsize=7.5, color=TEXTO2)
+    for v_, txt in ((cfg["bandas"]["sin_perdida"], "0,935"), (cfg["bandas"]["con_perdida"], "0,80"),
+                    (1 / 3, "azar (1/3)")):
         ax.axvline(v_, color=EJE, linewidth=1, linestyle="--")
-        ax.text(v_, len(filas) - 0.4, txt, fontsize=7, color=MARCA, ha="center")
+        ax.text(v_, -0.85, txt, fontsize=7, color=MARCA, ha="center", va="center")
+    ax.set_ylim(-1.1, len(filas) - 0.5)
     ax.set_yticks(y, [f[0] for f in filas], fontsize=8, color=TEXTO2)
     ax.set_xlim(0.25, 1.0), ax.set_xlabel("Exactitud por captura (IC 95 %)")
+    _comas(ax, "x")
     _titulo(ax, "Modelo desplegado en cada condición evaluada")
     res["forest"] = [{"condicion": f[0], "exactitud": f[1], "IC95": [f[2], f[3]], "metodo_IC": f[4]} for f in filas]
     _guardar(fig, salida, "B1_forest")
@@ -399,13 +429,14 @@ def b3_permutacion(cfg, salida, res):
                    label="etiquetas barajadas entre drones (media y rango)" if yi == len(filas) - 1 else None)
         ax.scatter([obs], [yi], s=60, color=SERIE[0], edgecolor=FONDO, linewidth=1.5, zorder=4,
                    label="observada" if yi == len(filas) - 1 else None)
-        ax.text(obs, yi + 0.18, f"{obs:.3f}", ha="center", fontsize=7.5, color=TEXTO2)
-        ax.text(perm["accuracy_media"], yi + 0.18, f"{perm['accuracy_media']:.3f} ({perm['permutaciones']} perm.)",
+        ax.text(obs, yi + 0.18, _c(obs), ha="center", fontsize=7.5, color=TEXTO2)
+        ax.text(perm["accuracy_media"], yi + 0.18, f"{_c(perm['accuracy_media'])} ({perm['permutaciones']} perm.)",
                 ha="center", fontsize=7.5, color=TEXTO2)
     ax.axvline(1 / 3, color=EJE, linewidth=1, linestyle="--")
     ax.set_yticks(range(len(filas))[::-1], [f[0] for f in filas], fontsize=8, color=TEXTO2)
     ax.set_xlim(0, 1.05), ax.set_ylim(-0.6, len(filas) - 0.2), ax.set_xlabel("Exactitud por captura")
     ax.legend(fontsize=7.5, frameon=False, labelcolor=TEXTO2, loc="lower right")
+    _comas(ax, "x")
     _titulo(ax, "Prueba de permutación: el modelo cae al azar (1/3, línea) sin la etiqueta real")
     res["permutacion"] = {f[0]: {"observada": f[1], **f[2]} for f in filas}
     _guardar(fig, salida, "B3_permutacion")
@@ -433,8 +464,9 @@ def b4_calibracion(cfg, salida, res):
         res["calibracion"][nombre] = m
         ax.set_xlim(0.3, 1.02), ax.set_ylim(0.3, 1.02)
         ax.set_xlabel("Confianza media del bin"), ax.set_ylabel("Exactitud del bin")
-        _titulo(ax, f"Calibración {nombre} (fuera de pliegue)\nECE {m['ece']:.3f} | Brier {m['brier']:.3f} | "
-                    f"log-loss {m['log_loss']:.3f}")
+        _comas(ax)
+        _titulo(ax, f"Calibración {nombre} (fuera de pliegue)\nECE {_c(m['ece'])} | Brier {_c(m['brier'])} | "
+                    f"log-loss {_c(m['log_loss'])}")
     _guardar(fig, salida, "B4_calibracion")
 
 
@@ -449,15 +481,16 @@ def b5_roc_pr(cfg, salida, res):
         fpr, tpr, _ = roc_curve(y == c, P[:, c])
         pr, rc, _ = precision_recall_curve(y == c, P[:, c])
         a, ap = auc(fpr, tpr), average_precision_score(y == c, P[:, c])
-        axes[0, 0].plot(fpr, tpr, color=SERIE[c], linewidth=2, label=f"{clase}: AUC {a:.4f}")
-        axes[0, 1].plot(rc, pr, color=SERIE[c], linewidth=2, label=f"{clase}: AP {ap:.4f}")
+        axes[0, 0].plot(fpr, tpr, color=SERIE[c], linewidth=2, label=f"{clase}: AUC {_c(a, 4)}")
+        axes[0, 1].plot(rc, pr, color=SERIE[c], linewidth=2, label=f"{clase}: AP {_c(ap, 4)}")
         res["roc_pr"]["por_clase"][clase] = {"auc": float(a), "ap": float(ap)}
     axes[0, 0].plot([0, 1], [0, 1], color=EJE, linewidth=1, linestyle="--")
     axes[0, 0].set_xlabel("Tasa de falsos positivos"), axes[0, 0].set_ylabel("Recall (tasa de verdaderos positivos)")
     axes[0, 1].set_xlabel("Recall"), axes[0, 1].set_ylabel("Precisión")
     for ax in axes[0]:
+        _comas(ax)
         ax.legend(fontsize=7.5, frameon=False, labelcolor=TEXTO2, loc="lower right" if ax is axes[0, 0] else "lower left")
-    _titulo(axes[0, 0], f"ROC uno contra el resto, por segmento (AUC macro {res['roc_pr']['auc_macro']:.4f})")
+    _titulo(axes[0, 0], f"ROC uno contra el resto, por segmento (AUC macro {_c(res['roc_pr']['auc_macro'], 4)})")
     _titulo(axes[0, 1], "Precisión-recall uno contra el resto, por segmento")
     _guardar(fig, salida, "B5_roc_pr")
 
@@ -479,12 +512,16 @@ def c1_abierto(cfg, salida, res):
     axes[0, 0].plot([0, 1], [0, 1], color=EJE, linewidth=1, linestyle="--")
     axes[0, 0].set_xlabel("Fracción de no vistos aceptados como conocidos")
     axes[0, 0].set_ylabel("Fracción de conocidos aceptados")
-    _titulo(axes[0, 0], f"Conocidos frente a no vistos con la confianza\nAUROC {r['auroc']:.3f} "
-                        f"(IC 95 % {r['IC95'][0]:.3f} a {r['IC95'][1]:.3f}, bootstrap por unidad)")
+    _comas(axes[0, 0])
+    _titulo(axes[0, 0], f"Conocidos frente a no vistos con la confianza\nAUROC {_c(r['auroc'])} "
+                        f"(IC 95 % {_c(r['IC95'][0])} a {_c(r['IC95'][1])}, bootstrap por unidad)")
     ax = axes[0, 1]
     bins = np.linspace(0.3, 1, 15)
-    ax.hist(con["confianza"], bins=bins, color=SERIE[0], alpha=0.85, label=f"conocidos ({len(con)} capturas de prueba)")
-    ax.hist(nv["confianza"], bins=bins, color=SERIE[1], alpha=0.6, label=f"no vistos ({len(nv)} capturas)")
+    ax.hist(con["confianza"], bins=bins, histtype="step", color=SERIE[0], linewidth=2,
+            label=f"conocidos ({len(con)} capturas de prueba)")
+    ax.hist(nv["confianza"], bins=bins, histtype="step", color=SERIE[1], linewidth=2,
+            label=f"no vistos ({len(nv)} capturas)")
+    _comas(ax, "x")
     ax.set_xlabel("Confianza del modelo desplegado"), ax.set_ylabel("Capturas")
     ax.legend(fontsize=7.5, frameon=False, labelcolor=TEXTO2, loc="upper left")
     _titulo(ax, "Distribución de la confianza")

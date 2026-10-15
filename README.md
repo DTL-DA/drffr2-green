@@ -236,6 +236,20 @@ Diseño en `configs/receptor_50mhz.yaml`; resultados en `reports/receptor_50mhz/
 
 McNemar con las mismas 113 capturas: solo una cambia (acierta a 100 MHz y falla a 50 MHz; p = 1,0). La identificación no depende del receptor de laboratorio de 100 MHz.
 
+## Auditoría de los resultados (registro previo)
+
+Métricas y figuras fijadas en `configs/auditoria.yaml` antes de calcularlas y reportadas todas; `python -m drffr2.auditoria` las regenera desde los reportes versionados, en `reports/auditoria/` (11 figuras, `resumen.json` y `trazabilidad.csv`, que enlaza cada cifra con su archivo y su commit).
+
+| Auditoría | Resultado |
+|---|---|
+| Equivalencia Pi frente a x86 (A1) | Misma clase en 42 de 42 capturas; diferencia máxima de confianza 0,00074 (desplegado) y 0 (3 rasgos) |
+| Estado de la placa (A4) | `get_throttled` 0x0 en las 10 lecturas de los logs; máximo 60,9 °C (límite 80 °C) |
+| Recall por clase, anidada por captura (B2) | mavicAir2 1,0; mavicAir2s 0,947 (IC por dron 0,778 a 1,0); mini4PRO 1,0 |
+| Permutación (B3) | 0,293 con etiquetas barajadas (100 MHz) y 0,270 (50 MHz), frente a 0,982 y 0,973 |
+| Calibración, fuera de pliegue (B4) | ECE 0,014 por segmento y 0,023 por captura; Brier 0,054 y 0,035 |
+| ROC uno contra el resto por segmento (B5) | AUC macro 0,994 (mavicAir2s 0,986) |
+| Conocidos frente a no vistos con la confianza (C1) | AUROC 0,717 (IC por unidad 0,535 a 0,898): la confianza sola no basta para rechazar drones desconocidos |
+
 ## Cómo citar los datos
 
 Zheng et al. (2026). DRFF-R2. Science Data Bank. https://doi.org/10.57760/sciencedb.36815
