@@ -1,0 +1,55 @@
+# Auditoría de los resultados: métricas y figuras fijadas antes de calcularlas, que se reportan todas, salgan como
+# salgan. Registrada el 14 de octubre de 2026, con las pruebas aún en curso; se corre al final, cuando terminen la
+# medición en la Raspberry Pi (3 corridas), los modelos no vistos y el receptor de 50 MHz.
+#
+# Uso:  python -m drffr2.auditoria
+nombre: auditoria
+semilla: 42
+bootstrap: 1000                   # remuestreo por dron (la unidad independiente), no por captura
+
+fuentes:
+  anidada_100mhz: reports/espectrograma_numpy/por_segmento.csv          # predicciones fuera de pliegue, 20 drones
+  resumen_100mhz: reports/espectrograma_numpy/resumen.json
+  anidada_50mhz: reports/receptor_50mhz/por_segmento.csv
+  resumen_50mhz: reports/receptor_50mhz/resumen.json
+  generalizacion: reports/generalizacion/por_captura.csv
+  no_vistos: reports/modelos_no_vistos/por_captura.csv
+  verificacion_x86: reports/espectrograma_numpy/verificacion_predecir.csv
+  verificacion_pi: reports/arm/verificacion.csv
+  verificacion_goat3_x86: reports/goat_v2/verificacion_predecir.csv
+  verificacion_goat3_pi: reports/arm/verificacion_goat3.csv
+  latencia_pi: reports/costo_arm/latencia
+  costo_x86: reports/costo/tabla_costo.csv
+  costo_pi: reports/costo_arm/tabla_costo.csv
+  mediciones_pi: reports/costo_arm/mediciones
+  requisito: reports/costo_arm/requisito.json
+  logs_pi: reports/costo_arm           # corrida1.log a corrida3.log (vcgencmd get_throttled al inicio y al final)
+
+figuras:
+  A1_equivalencia: Confianza por captura en la Pi frente al portátil (modelo desplegado y de 3 rasgos), con la diagonal
+  A2_latencia: Distribución acumulada del tiempo por segmento en la Pi (corridas válidas juntas), 1 y 4 hilos, p50 y p95
+  A3_requisito: Latencia L(N) y exactitud contra N segmentos con el límite de 6,75 s, y la N elegida en la grilla de sensibilidad
+  A4_placa: Temperatura antes y después de cada medición en la Pi, por corrida
+  A5_frontera: Exactitud contra tiempo de CPU por decisión en el portátil y en la Pi, modelo por modelo
+  B1_forest: Exactitud por captura con su IC del modelo desplegado en cada condición evaluada
+  B2_confusion: Matrices de confusión por captura (anidada, Pi y validación externa) y por segmento (anidada)
+  B3_permutacion: Exactitud observada frente a la de etiquetas barajadas entre drones y el azar
+  B4_calibracion: Diagrama de confiabilidad por segmento y por captura (fuera de pliegue)
+  B5_roc_pr: Curvas ROC y precisión-recall uno contra el resto, por segmento (fuera de pliegue)
+  C1_abierto: ROC de la confianza para separar modelos conocidos (42 capturas de prueba) de no vistos
+
+metricas:
+  por_clase: recall, precisión y F1 por modelo de dron, con IC por bootstrap por dron (anidada, por captura)
+  calibracion: ECE con 10 bins de igual ancho sobre la probabilidad máxima, Brier multiclase y log-loss
+  discriminacion: AUC uno contra el resto por clase y macro, y precisión promedio, por segmento
+  abierto: AUROC de la confianza máxima (conocido = positivo) con IC por bootstrap por unidad
+  sensibilidad: N elegida para T_reac en {8, 13,5, 20} s y F en {1,5, 2, 3}
+sensibilidad_grilla: {t_reaccion_s: [8, 13.5, 20], factor_seguridad: [1.5, 2, 3]}
+bandas: {sin_perdida: 0.935, con_perdida: 0.80}   # las de configs/generalizacion.yaml, solo como referencia visual
+advertencias: >-
+  Con exactitudes cercanas a 98 % el AUC por segmento saldrá cerca de 1 y aporta poco: la calibración y el AUROC de
+  conocidos frente a no vistos son las métricas informativas. Las 42 capturas de prueba son de 6 drones, los no
+  vistos de pocas unidades por modelo: los IC se calculan por dron o por unidad, no por captura.
+
+trazabilidad: reports/auditoria/trazabilidad.csv   # afirmación, valor, archivo y commit de cada cifra que se presenta
+reportes: reports/auditoria
