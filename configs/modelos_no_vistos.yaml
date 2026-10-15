@@ -1,0 +1,48 @@
+# Modelos de dron no vistos: ¿el modelo identifica el modelo de dron o la generación de su enlace de video?
+# Registrado el 14 de octubre de 2026, antes de correr.
+#
+# Uso:  python -m drffr2.modelos_no_vistos
+nombre: modelos_no_vistos
+semilla: 42
+
+datos:
+  subconjunto: dataset3-single_drone_hover      # misma campaña, vuelo estacionario y 5,745 GHz que el entrenamiento
+  conocidos: [mavicAir2, mavicAir2s, mini4PRO]
+
+modelo: mobilenet_small_numpy_logistica         # el desplegado, tal cual (lo que respondería el equipo en campo)
+
+enlace:                           # generación del enlace de video según las fichas de DJI
+  mavicAir2: OcuSync 2.0
+  mavicAir2s: O3
+  mini4PRO: O4
+  mini3pro: O3
+  mavic3: O3+
+  mavic3C: O3+                    # Mavic 3 Classic
+  mini5PRO: O4+
+  mavic3S: sin verificar          # no se identificó el producto; se reporta sin predicción
+
+hipotesis: >-
+  Si el modelo reconoce la generación del enlace y no el modelo de dron, cada modelo no visto se asigna a la clase
+  conocida con el enlace más cercano: mini3pro (O3), mavic3 y mavic3C (O3+) a mavicAir2s (O3), y mini5PRO (O4+) a
+  mini4PRO (O4). La alternativa es que reconozca rasgos propios de cada modelo: entonces los no vistos se reparten sin
+  ese patrón.
+prediccion:
+  mini3pro: mavicAir2s
+  mavic3: mavicAir2s
+  mavic3C: mavicAir2s
+  mini5PRO: mini4PRO
+criterio: >-
+  Por modelo, apoya la hipótesis si más de la mitad de sus capturas van a la clase predicha. En conjunto, la hipótesis
+  queda apoyada si al menos 3 de los 4 modelos con predicción la apoyan y la proporción conjunta de capturas en la
+  clase predicha es de al menos 2/3; refutada si esa proporción es de 1/3 o menos (el azar con tres clases);
+  no concluyente en otro caso.
+umbrales: {modelos_minimos: 3, proporcion_apoyada: 0.6667, proporcion_refutada: 0.3333}
+confianza: >-
+  Se reporta además la confianza (probabilidad máxima) de los no vistos frente a la de las 42 capturas de prueba de
+  los modelos conocidos (reports/espectrograma_numpy/verificacion_predecir.csv): si los no vistos salen con confianza
+  alta, el conjunto cerrado es un riesgo operativo y motiva el rechazo de desconocidos.
+limitaciones: >-
+  Las generaciones del enlace vienen de las fichas comerciales de DJI, no de una medición. Pocas unidades por modelo
+  y capturas de una misma unidad no independientes. Un resultado a favor muestra una asociación, no la causa.
+
+reportes: reports/modelos_no_vistos
