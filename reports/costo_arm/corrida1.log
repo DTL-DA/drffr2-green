@@ -1,0 +1,105 @@
+== Corrida 1, inicio: 2026-10-14 18:59:52 | throttled=0x0 | temp=49.6'C | performance
+mavicAir2_1_hover_c1_u1_d2.mat           real mavicAir2   predicho mavicAir2   (99 %, 17 segmentos de 80 ms)
+mavicAir2_1_hover_c1_u2_d1.mat           real mavicAir2   predicho mavicAir2   (100 %, 17 segmentos de 80 ms)
+mavicAir2_1_hover_c1_u2_d2.mat           real mavicAir2   predicho mavicAir2   (98 %, 17 segmentos de 80 ms)
+mavicAir2_1_hover_c1_u2_d3.mat           real mavicAir2   predicho mavicAir2   (100 %, 17 segmentos de 80 ms)
+mavicAir2_1_hover_c2_u1_d2.mat           real mavicAir2   predicho mavicAir2   (100 %, 17 segmentos de 80 ms)
+mavicAir2_1_hover_c2_u2_d1.mat           real mavicAir2   predicho mavicAir2   (100 %, 17 segmentos de 80 ms)
+mavicAir2_1_hover_c2_u2_d2.mat           real mavicAir2   predicho mavicAir2   (100 %, 17 segmentos de 80 ms)
+mavicAir2_1_hover_c2_u2_d3.mat           real mavicAir2   predicho mavicAir2   (100 %, 17 segmentos de 80 ms)
+mavicAir2_1_hover_c3_u1_d2.mat           real mavicAir2   predicho mavicAir2   (100 %, 17 segmentos de 80 ms)
+mavicAir2_1_hover_c3_u2_d1.mat           real mavicAir2   predicho mavicAir2   (100 %, 17 segmentos de 80 ms)
+mavicAir2_1_hover_c3_u2_d2.mat           real mavicAir2   predicho mavicAir2   (100 %, 17 segmentos de 80 ms)
+mavicAir2_1_hover_c3_u2_d3.mat           real mavicAir2   predicho mavicAir2   (100 %, 17 segmentos de 80 ms)
+mavicAir2_7_hover_c1_u2_d1.mat           real mavicAir2   predicho mavicAir2   (100 %, 17 segmentos de 80 ms)
+mavicAir2_7_hover_c2_u2_d1.mat           real mavicAir2   predicho mavicAir2   (100 %, 17 segmentos de 80 ms)
+mavicAir2_7_hover_c3_u2_d1.mat           real mavicAir2   predicho mavicAir2   (100 %, 17 segmentos de 80 ms)
+mavicAir2s_3_hover_c1_u2_d1.mat          real mavicAir2s  predicho mavicAir2s  (99 %, 17 segmentos de 80 ms)
+mavicAir2s_3_hover_c1_u2_d2.mat          real mavicAir2s  predicho mavicAir2s  (100 %, 17 segmentos de 80 ms)
+mavicAir2s_3_hover_c1_u2_d3.mat          real mavicAir2s  predicho mavicAir2s  (100 %, 17 segmentos de 80 ms)
+mavicAir2s_3_hover_c2_u2_d1.mat          real mavicAir2s  predicho mavicAir2s  (100 %, 17 segmentos de 80 ms)
+mavicAir2s_3_hover_c2_u2_d2.mat          real mavicAir2s  predicho mavicAir2s  (95 %, 17 segmentos de 80 ms)
+mavicAir2s_3_hover_c2_u2_d3.mat          real mavicAir2s  predicho mavicAir2s  (100 %, 17 segmentos de 80 ms)
+mavicAir2s_3_hover_c3_u2_d1.mat          real mavicAir2s  predicho mavicAir2s  (100 %, 17 segmentos de 80 ms)
+mavicAir2s_3_hover_c3_u2_d2.mat          real mavicAir2s  predicho mavicAir2s  (98 %, 17 segmentos de 80 ms)
+mavicAir2s_3_hover_c3_u2_d3.mat          real mavicAir2s  predicho mavicAir2s  (98 %, 17 segmentos de 80 ms)
+mavicAir2s_4_hover_c1_u2_d1.mat          real mavicAir2s  predicho mavicAir2s  (100 %, 17 segmentos de 80 ms)
+mavicAir2s_4_hover_c2_u2_d1.mat          real mavicAir2s  predicho mavicAir2s  (100 %, 17 segmentos de 80 ms)
+mavicAir2s_4_hover_c3_u2_d1.mat          real mavicAir2s  predicho mavicAir2s  (100 %, 17 segmentos de 80 ms)
+mini4PRO_1_hover_c1_u1_d2.mat            real mini4PRO    predicho mini4PRO    (99 %, 17 segmentos de 80 ms)
+mini4PRO_1_hover_c1_u2_d1.mat            real mini4PRO    predicho mini4PRO    (100 %, 17 segmentos de 80 ms)
+mini4PRO_1_hover_c1_u2_d2.mat            real mini4PRO    predicho mini4PRO    (93 %, 17 segmentos de 80 ms)
+mini4PRO_1_hover_c1_u2_d3.mat            real mini4PRO    predicho mini4PRO    (100 %, 17 segmentos de 80 ms)
+mini4PRO_1_hover_c2_u1_d2.mat            real mini4PRO    predicho mini4PRO    (66 %, 17 segmentos de 80 ms)
+mini4PRO_1_hover_c2_u2_d1.mat            real mini4PRO    predicho mini4PRO    (100 %, 17 segmentos de 80 ms)
+mini4PRO_1_hover_c2_u2_d2.mat            real mini4PRO    predicho mini4PRO    (100 %, 17 segmentos de 80 ms)
+mini4PRO_1_hover_c2_u2_d3.mat            real mini4PRO    predicho mini4PRO    (100 %, 17 segmentos de 80 ms)
+mini4PRO_1_hover_c3_u1_d2.mat            real mini4PRO    predicho mini4PRO    (58 %, 17 segmentos de 80 ms)
+mini4PRO_1_hover_c3_u2_d1.mat            real mini4PRO    predicho mini4PRO    (100 %, 17 segmentos de 80 ms)
+mini4PRO_1_hover_c3_u2_d2.mat            real mini4PRO    predicho mini4PRO    (100 %, 17 segmentos de 80 ms)
+mini4PRO_1_hover_c3_u2_d3.mat            real mini4PRO    predicho mini4PRO    (98 %, 17 segmentos de 80 ms)
+mini4PRO_4_hover_c1_u2_d1.mat            real mini4PRO    predicho mini4PRO    (100 %, 17 segmentos de 80 ms)
+mini4PRO_4_hover_c2_u2_d1.mat            real mini4PRO    predicho mini4PRO    (100 %, 17 segmentos de 80 ms)
+mini4PRO_4_hover_c3_u2_d1.mat            real mini4PRO    predicho mini4PRO    (100 %, 17 segmentos de 80 ms)
+
+Accuracy 1.0000 (referencia 1.0000) | F1 macro 1.0000 (referencia 1.0000) | coincide: True | 6.81 s por captura (mediana) | misma clase que la referencia: 42 de 42
+mavicAir2_1_hover_c1_u1_d2.mat           real mavicAir2   predicho mavicAir2   (70 %, 200 ventanas con ráfaga)
+mavicAir2_1_hover_c1_u2_d1.mat           real mavicAir2   predicho mavicAir2   (87 %, 200 ventanas con ráfaga)
+mavicAir2_1_hover_c1_u2_d2.mat           real mavicAir2   predicho mavicAir2   (94 %, 200 ventanas con ráfaga)
+mavicAir2_1_hover_c1_u2_d3.mat           real mavicAir2   predicho mavicAir2   (90 %, 200 ventanas con ráfaga)
+mavicAir2_1_hover_c2_u1_d2.mat           real mavicAir2   predicho mavicAir2   (74 %, 200 ventanas con ráfaga)
+mavicAir2_1_hover_c2_u2_d1.mat           real mavicAir2   predicho mavicAir2   (71 %, 200 ventanas con ráfaga)
+mavicAir2_1_hover_c2_u2_d2.mat           real mavicAir2   predicho mavicAir2   (82 %, 200 ventanas con ráfaga)
+mavicAir2_1_hover_c2_u2_d3.mat           real mavicAir2   predicho mavicAir2   (67 %, 200 ventanas con ráfaga)
+mavicAir2_1_hover_c3_u1_d2.mat           real mavicAir2   predicho mavicAir2   (97 %, 200 ventanas con ráfaga)
+mavicAir2_1_hover_c3_u2_d1.mat           real mavicAir2   predicho mavicAir2   (83 %, 50 ventanas con ráfaga)
+mavicAir2_1_hover_c3_u2_d2.mat           real mavicAir2   predicho mavicAir2   (78 %, 73 ventanas con ráfaga)
+mavicAir2_1_hover_c3_u2_d3.mat           real mavicAir2   predicho mavicAir2   (78 %, 73 ventanas con ráfaga)
+mavicAir2_7_hover_c1_u2_d1.mat           real mavicAir2   predicho mavicAir2   (65 %, 200 ventanas con ráfaga)
+mavicAir2_7_hover_c2_u2_d1.mat           real mavicAir2   predicho mavicAir2   (95 %, 200 ventanas con ráfaga)
+mavicAir2_7_hover_c3_u2_d1.mat           real mavicAir2   predicho mavicAir2   (99 %, 200 ventanas con ráfaga)
+mavicAir2s_3_hover_c1_u2_d1.mat          real mavicAir2s  predicho mavicAir2s  (76 %, 200 ventanas con ráfaga)
+mavicAir2s_3_hover_c1_u2_d2.mat          real mavicAir2s  predicho mavicAir2s  (73 %, 200 ventanas con ráfaga)
+mavicAir2s_3_hover_c1_u2_d3.mat          real mavicAir2s  predicho mavicAir2s  (60 %, 200 ventanas con ráfaga)
+mavicAir2s_3_hover_c2_u2_d1.mat          real mavicAir2s  predicho mavicAir2s  (75 %, 200 ventanas con ráfaga)
+mavicAir2s_3_hover_c2_u2_d2.mat          real mavicAir2s  predicho mavicAir2s  (72 %, 200 ventanas con ráfaga)
+mavicAir2s_3_hover_c2_u2_d3.mat          real mavicAir2s  predicho mavicAir2s  (76 %, 200 ventanas con ráfaga)
+mavicAir2s_3_hover_c3_u2_d1.mat          real mavicAir2s  predicho mavicAir2s  (67 %, 200 ventanas con ráfaga)
+mavicAir2s_3_hover_c3_u2_d2.mat          real mavicAir2s  predicho mavicAir2s  (55 %, 200 ventanas con ráfaga)
+mavicAir2s_3_hover_c3_u2_d3.mat          real mavicAir2s  predicho mavicAir2s  (77 %, 200 ventanas con ráfaga)
+mavicAir2s_4_hover_c1_u2_d1.mat          real mavicAir2s  predicho mavicAir2s  (72 %, 200 ventanas con ráfaga)
+mavicAir2s_4_hover_c2_u2_d1.mat          real mavicAir2s  predicho mavicAir2s  (75 %, 200 ventanas con ráfaga)
+mavicAir2s_4_hover_c3_u2_d1.mat          real mavicAir2s  predicho mavicAir2s  (75 %, 200 ventanas con ráfaga)
+mini4PRO_1_hover_c1_u1_d2.mat            real mini4PRO    predicho mavicAir2   (37 %, 200 ventanas con ráfaga)
+mini4PRO_1_hover_c1_u2_d1.mat            real mini4PRO    predicho mini4PRO    (47 %, 200 ventanas con ráfaga)
+mini4PRO_1_hover_c1_u2_d2.mat            real mini4PRO    predicho mini4PRO    (48 %, 200 ventanas con ráfaga)
+mini4PRO_1_hover_c1_u2_d3.mat            real mini4PRO    predicho mini4PRO    (45 %, 200 ventanas con ráfaga)
+mini4PRO_1_hover_c2_u1_d2.mat            real mini4PRO    predicho mavicAir2s  (46 %, 200 ventanas con ráfaga)
+mini4PRO_1_hover_c2_u2_d1.mat            real mini4PRO    predicho mini4PRO    (43 %, 200 ventanas con ráfaga)
+mini4PRO_1_hover_c2_u2_d2.mat            real mini4PRO    predicho mavicAir2s  (48 %, 200 ventanas con ráfaga)
+mini4PRO_1_hover_c2_u2_d3.mat            real mini4PRO    predicho mavicAir2s  (48 %, 200 ventanas con ráfaga)
+mini4PRO_1_hover_c3_u1_d2.mat            real mini4PRO    predicho mavicAir2s  (46 %, 200 ventanas con ráfaga)
+mini4PRO_1_hover_c3_u2_d1.mat            real mini4PRO    predicho mini4PRO    (46 %, 38 ventanas con ráfaga)
+mini4PRO_1_hover_c3_u2_d2.mat            real mini4PRO    predicho mavicAir2s  (48 %, 60 ventanas con ráfaga)
+mini4PRO_1_hover_c3_u2_d3.mat            real mini4PRO    predicho mavicAir2s  (50 %, 200 ventanas con ráfaga)
+mini4PRO_4_hover_c1_u2_d1.mat            real mini4PRO    predicho mini4PRO    (47 %, 200 ventanas con ráfaga)
+mini4PRO_4_hover_c2_u2_d1.mat            real mini4PRO    predicho mavicAir2s  (49 %, 200 ventanas con ráfaga)
+mini4PRO_4_hover_c3_u2_d1.mat            real mini4PRO    predicho mavicAir2   (48 %, 43 ventanas con ráfaga)
+
+Accuracy 0.7857 (referencia 0.7857) | F1 macro 0.7610 (referencia 0.7610) | coincide: True | 1.20 s por captura (mediana) | misma clase que la referencia: 42 de 42
+== Verificación lista: 2026-10-14 19:16:21 | throttled=0x0 | temp=52.1'C | performance
+latencia hilos  1: p50 0.479 s, p95 0.493 s, máximo 0.502 s por segmento (100 segmentos) | 53 °C, recorte None
+latencia hilos  4: p50 0.457 s, p95 0.467 s, máximo 0.476 s por segmento (100 segmentos) | 56 °C, recorte None
+== Latencia lista: 2026-10-14 19:21:17 | throttled=0x0 | temp=54.0'C | performance
+n0               hilos  1:    2777.7 ms por captura | memoria pico 599 MB | 36 s | 54 °C, recorte None
+n0               hilos  4:    2793.6 ms por captura | memoria pico 600 MB | 34 s | 55 °C, recorte None
+goat3            hilos  1:    1225.4 ms por captura | memoria pico 498 MB | 19 s | 53 °C, recorte None
+goat3            hilos  4:    1222.1 ms por captura | memoria pico 500 MB | 19 s | 55 °C, recorte None
+mobilenet_small_numpy hilos  1:     441.5 ms por segmento de 80 ms | memoria pico 641 MB | 22 s | 53 °C, recorte None
+mobilenet_small_numpy hilos  4:     422.3 ms por segmento de 80 ms | memoria pico 641 MB | 22 s | 54 °C, recorte None
+mobilenet_large  hilos  1:    2414.1 ms por segmento de 80 ms | memoria pico 1188 MB | 43 s | 52 °C, recorte None
+mobilenet_large  hilos  4:    2367.6 ms por segmento de 80 ms | memoria pico 1153 MB | 41 s | 56 °C, recorte None
+vgg16_swinney    hilos  1:    6430.7 ms por segmento de 80 ms | memoria pico 2056 MB | 97 s | 56 °C, recorte None
+vgg16_swinney    hilos  4:    4252.6 ms por segmento de 80 ms | memoria pico 2057 MB | 62 s | 60 °C, recorte None
+== Corrida 1, fin: 2026-10-14 19:27:55 | throttled=0x0 | temp=56.4'C | performance
+FIN_CORRIDA 0

@@ -1,0 +1,16 @@
+== Corrida 3, inicio: 2026-10-14 20:36:08 | throttled=0x0 | temp=46.7'C | performance
+latencia hilos  1: p50 0.440 s, p95 0.532 s, máximo 0.541 s por segmento (100 segmentos) | 53 °C, recorte None
+latencia hilos  4: p50 0.425 s, p95 0.487 s, máximo 0.524 s por segmento (100 segmentos) | 55 °C, recorte None
+== Latencia lista: 2026-10-14 20:40:39 | throttled=0x0 | temp=53.5'C | performance
+n0               hilos  1:    2804.2 ms por captura | memoria pico 599 MB | 34 s | 55 °C, recorte None
+n0               hilos  4:    2808.0 ms por captura | memoria pico 600 MB | 34 s | 55 °C, recorte None
+goat3            hilos  1:    1215.0 ms por captura | memoria pico 498 MB | 19 s | 54 °C, recorte None
+goat3            hilos  4:    1202.1 ms por captura | memoria pico 498 MB | 19 s | 55 °C, recorte None
+mobilenet_small_numpy hilos  1:     435.5 ms por segmento de 80 ms | memoria pico 641 MB | 22 s | 55 °C, recorte None
+mobilenet_small_numpy hilos  4:     428.9 ms por segmento de 80 ms | memoria pico 641 MB | 22 s | 55 °C, recorte None
+mobilenet_large  hilos  1:    2367.6 ms por segmento de 80 ms | memoria pico 1188 MB | 41 s | 55 °C, recorte None
+mobilenet_large  hilos  4:    2344.5 ms por segmento de 80 ms | memoria pico 1153 MB | 40 s | 56 °C, recorte None
+vgg16_swinney    hilos  1:    6354.5 ms por segmento de 80 ms | memoria pico 2057 MB | 83 s | 56 °C, recorte None
+vgg16_swinney    hilos  4:    4219.0 ms por segmento de 80 ms | memoria pico 2057 MB | 61 s | 61 °C, recorte None
+== Corrida 3, fin: 2026-10-14 20:46:58 | throttled=0x0 | temp=56.0'C | performance
+FIN_CORRIDA 0
