@@ -1,0 +1,15 @@
+{
+  "modelo": "goat3_boosting",
+  "capturas": 42,
+  "accuracy": 0.7857142857142857,
+  "f1_macro": 0.7610407066052227,
+  "accuracy_referencia": 0.7857142857142857,
+  "f1_macro_referencia": 0.7610407066052227,
+  "fuente": "reports/goat_v2/prueba.json",
+  "segundos_medianos_por_captura": 1.198368982500142,
+  "coincide": true,
+  "maquina": "aarch64",
+  "plataforma": "Linux-6.18.50+rpt-rpi-v8-aarch64-with-glibc2.41",
+  "misma_clase_que_referencia": "42 de 42",
+  "max_dif_confianza": 1.1102230246251565e-16
+}

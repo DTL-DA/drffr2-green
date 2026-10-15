@@ -1,0 +1,86 @@
+{
+  "modelo": "mobilenet_small_numpy_logistica",
+  "latencia_max_s": 6.75,
+  "percentil": 95,
+  "segmentos_por_hilos": {
+    "1": 300,
+    "4": 300
+  },
+  "p95_segmento_s_por_hilos": {
+    "1": 0.5324017539490342,
+    "4": 0.5140169367004092
+  },
+  "hilos_despliegue": 4,
+  "descartadas": [],
+  "filas": [
+    {
+      "segmentos": 1,
+      "senal_s": 0.08,
+      "latencia_s": 0.5940169367004091,
+      "cumple": true,
+      "exactitud": 0.9661634565330557
+    },
+    {
+      "segmentos": 2,
+      "senal_s": 0.16,
+      "latencia_s": 1.1880338734008182,
+      "cumple": true,
+      "exactitud": 0.9778761061946902
+    },
+    {
+      "segmentos": 4,
+      "senal_s": 0.32,
+      "latencia_s": 2.3760677468016365,
+      "cumple": true,
+      "exactitud": 0.9823008849557522
+    },
+    {
+      "segmentos": 8,
+      "senal_s": 0.64,
+      "latencia_s": 4.752135493603273,
+      "cumple": true,
+      "exactitud": 0.9823008849557522
+    },
+    {
+      "segmentos": 17,
+      "senal_s": 1.36,
+      "latencia_s": 10.098287923906955,
+      "cumple": false,
+      "exactitud": 0.9823008849557522
+    }
+  ],
+  "unidad_decision_segmentos": 8,
+  "cumple": true,
+  "sensibilidad": [
+    {
+      "t_reaccion_s": 8,
+      "factor_seguridad": 2,
+      "latencia_max_s": 4.0,
+      "unidad_decision_segmentos": 4
+    },
+    {
+      "t_reaccion_s": 13.5,
+      "factor_seguridad": 2,
+      "latencia_max_s": 6.75,
+      "unidad_decision_segmentos": 8
+    },
+    {
+      "t_reaccion_s": 20,
+      "factor_seguridad": 2,
+      "latencia_max_s": 10.0,
+      "unidad_decision_segmentos": 8
+    },
+    {
+      "t_reaccion_s": 13.5,
+      "factor_seguridad": 1.5,
+      "latencia_max_s": 9.0,
+      "unidad_decision_segmentos": 8
+    },
+    {
+      "t_reaccion_s": 13.5,
+      "factor_seguridad": 3,
+      "latencia_max_s": 4.5,
+      "unidad_decision_segmentos": 4
+    }
+  ]
+}

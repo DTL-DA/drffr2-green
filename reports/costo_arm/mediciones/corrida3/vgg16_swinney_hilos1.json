@@ -1,0 +1,76 @@
+{
+  "modelo": "vgg16_swinney",
+  "hilos": 1,
+  "hilos_pedidos": 1,
+  "memoria_inicial": {
+    "actual_mb": 75.25390625,
+    "pico_mb": 75.25390625
+  },
+  "placa_antes": {
+    "temperatura_c": 55.017,
+    "frecuencia_mhz": 1800.0,
+    "recorte": null
+  },
+  "carga_ms": 7992.390852999961,
+  "lectura_ms": 765.740213000754,
+  "etapas": {
+    "preparacion": {
+      "ms": 2256.3680180010124,
+      "ms_iqr": [
+        2251.4750149994143,
+        2272.7464210001926
+      ],
+      "cpu_ms": 2254.0549739999988,
+      "cpu_ms_iqr": [
+        2249.261684500002,
+        2269.6342585
+      ]
+    },
+    "rasgos": {
+      "ms": 3773.4929280013603,
+      "ms_iqr": [
+        3750.5960085009065,
+        3778.1534415007627
+      ],
+      "cpu_ms": 3772.0657250000045,
+      "cpu_ms_iqr": [
+        3748.6595159999965,
+        3774.5306350000014
+      ]
+    },
+    "clasificador": {
+      "ms": 324.6445919994585,
+      "ms_iqr": [
+        324.0844660003859,
+        324.9218210003164
+      ],
+      "cpu_ms": 324.435016999999,
+      "cpu_ms_iqr": [
+        324.0349344999984,
+        324.76433100000435
+      ]
+    }
+  },
+  "unidad_decision": "segmento de 80 ms",
+  "muestras_analizadas_por_decision": 8000000,
+  "parametros_red": 14714688,
+  "pesos_red_kb": 57479.25,
+  "clasificador_kb": 118296.22265625,
+  "datos_clasificador_kb": 118286.0,
+  "flops": {
+    "espectrograma": 453068800.0,
+    "red": 30693261312.0,
+    "clasificador": 60562432.0
+  },
+  "flops_por_decision": 31206892544.0,
+  "tamano_kb": 175775.47265625,
+  "memoria": {
+    "actual_mb": 995.23046875,
+    "pico_mb": 2056.6875
+  },
+  "placa_despues": {
+    "temperatura_c": 55.504,
+    "frecuencia_mhz": 1800.0,
+    "recorte": null
+  }
+}

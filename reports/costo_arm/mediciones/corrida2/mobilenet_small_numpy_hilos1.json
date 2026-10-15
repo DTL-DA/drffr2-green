@@ -1,0 +1,76 @@
+{
+  "modelo": "mobilenet_small_numpy",
+  "hilos": 1,
+  "hilos_pedidos": 1,
+  "memoria_inicial": {
+    "actual_mb": 75.19140625,
+    "pico_mb": 75.19140625
+  },
+  "placa_antes": {
+    "temperatura_c": 57.452,
+    "frecuencia_mhz": 1800.0,
+    "recorte": null
+  },
+  "carga_ms": 4914.498980000644,
+  "lectura_ms": 767.2734349998791,
+  "etapas": {
+    "preparacion": {
+      "ms": 387.74879300035536,
+      "ms_iqr": [
+        387.3619559999497,
+        389.3305074998352
+      ],
+      "cpu_ms": 387.71005500000297,
+      "cpu_ms_iqr": [
+        387.20060099999995,
+        389.09167249999933
+      ]
+    },
+    "rasgos": {
+      "ms": 51.71381900072447,
+      "ms_iqr": [
+        51.64811600025132,
+        51.7818834996433
+      ],
+      "cpu_ms": 51.73075900000157,
+      "cpu_ms_iqr": [
+        51.64369499999921,
+        51.782463000000334
+      ]
+    },
+    "clasificador": {
+      "ms": 1.4144189990474842,
+      "ms_iqr": [
+        1.3881414997740649,
+        1.4888169998812373
+      ],
+      "cpu_ms": 1.423019000000636,
+      "cpu_ms_iqr": [
+        1.397278000000668,
+        1.498601999999849
+      ]
+    }
+  },
+  "unidad_decision": "segmento de 80 ms",
+  "muestras_analizadas_por_decision": 8000000,
+  "parametros_red": 927008,
+  "pesos_red_kb": 3621.125,
+  "clasificador_kb": 21.6298828125,
+  "datos_clasificador_kb": 6.75,
+  "flops": {
+    "espectrograma": 453068800.0,
+    "red": 109793152.0,
+    "clasificador": 3456.0
+  },
+  "flops_por_decision": 562865408.0,
+  "tamano_kb": 3642.7548828125,
+  "memoria": {
+    "actual_mb": 608.48046875,
+    "pico_mb": 640.78515625
+  },
+  "placa_despues": {
+    "temperatura_c": 56.478,
+    "frecuencia_mhz": 1800.0,
+    "recorte": null
+  }
+}

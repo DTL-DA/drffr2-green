@@ -94,6 +94,13 @@ desviaciones:                     # frente al protocolo del 13 de octubre, decla
   almacenamiento: >-
     microSD de 32 GB. Los datos se leen del disco Toshiba por USB 3 y en solo lectura, como estaba registrado.
   energia: Sin medidor USB-C; la energía por decisión no se mide.
+  recorte: >-
+    Hallado en la corrida 1 (14 de octubre, 19:00) y declarado antes de las corridas 2 y 3: el núcleo 6.18 ya no
+    publica get_throttled en /sys, así que el campo `recorte` de cada medición quedó en None y costo.medicion_valida
+    solo pudo aplicar el límite de temperatura. El recorte se verifica con `vcgencmd get_throttled` en la placa al
+    inicio y al final de cada corrida (scripts/corrida_pi.sh): sus bits 16 a 19 quedan marcados desde el arranque si
+    hubo bajo voltaje o recorte en cualquier momento, así que 0x0 al final, sin reiniciar entre medio, certifica toda
+    la corrida. El código no se cambió, para que las tres corridas usen el mismo commit.
 
 aceptacion:                       # criterios de la verificación funcional en ARM
   red: >-

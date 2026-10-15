@@ -1,0 +1,105 @@
+{
+  "filas": 16,
+  "captura_de_medicion": "mavicAir2_1_hover_c1_u1_d2.mat",
+  "equipo": "Raspberry Pi 4 (Cortex-A72)",
+  "corridas": {
+    "goat3_hilos1": 3,
+    "goat3_hilos4": 3,
+    "mobilenet_large_hilos1": 3,
+    "mobilenet_large_hilos4": 3,
+    "mobilenet_small_numpy_hilos1": 3,
+    "mobilenet_small_numpy_hilos4": 3,
+    "n0_hilos1": 3,
+    "n0_hilos4": 3,
+    "vgg16_swinney_hilos1": 3,
+    "vgg16_swinney_hilos4": 3
+  },
+  "descartadas": [],
+  "nota": "Medido en la Raspberry Pi 4 con capturas grabadas; lectura del disco aparte (disco USB); mediana de las corridas válidas. Memoria pico = proceso completo (incluye las librerías).",
+  "una_hebra": [
+    {
+      "nombre": "3 rasgos (GOAT v2)",
+      "unidad_decision": "captura",
+      "exactitud": 0.779,
+      "ms_decision": 1215.044,
+      "cpu_ms_decision": 1214.457,
+      "gflops_decision": NaN,
+      "memoria_pico_mb": 498.719,
+      "tamano_kb": 543.75,
+      "veces_menos_cpu_que_vgg16": 89.357,
+      "veces_menos_gflops_que_vgg16": NaN
+    },
+    {
+      "nombre": "N0 (14 rasgos)",
+      "unidad_decision": "captura",
+      "exactitud": 0.77,
+      "ms_decision": 2774.518,
+      "cpu_ms_decision": 2773.31,
+      "gflops_decision": NaN,
+      "memoria_pico_mb": 600.516,
+      "tamano_kb": 568.328,
+      "veces_menos_cpu_que_vgg16": 39.13,
+      "veces_menos_gflops_que_vgg16": NaN
+    },
+    {
+      "nombre": "MobileNetV3-Small (NumPy)",
+      "unidad_decision": "captura",
+      "exactitud": 0.982,
+      "ms_decision": 7493.802,
+      "cpu_ms_decision": 7491.183,
+      "gflops_decision": 9.569,
+      "memoria_pico_mb": 640.852,
+      "tamano_kb": 3642.755,
+      "veces_menos_cpu_que_vgg16": 14.486,
+      "veces_menos_gflops_que_vgg16": 55.443
+    },
+    {
+      "nombre": "MobileNetV3-Large",
+      "unidad_decision": "captura",
+      "exactitud": 0.956,
+      "ms_decision": 40351.866,
+      "cpu_ms_decision": 40260.952,
+      "gflops_decision": 14.981,
+      "memoria_pico_mb": 1187.547,
+      "tamano_kb": 11644.317,
+      "veces_menos_cpu_que_vgg16": 2.695,
+      "veces_menos_gflops_que_vgg16": 35.413
+    },
+    {
+      "nombre": "VGG16 + kNN (Swinney)",
+      "unidad_decision": "captura",
+      "exactitud": 0.947,
+      "ms_decision": 108571.894,
+      "cpu_ms_decision": 108519.851,
+      "gflops_decision": 530.517,
+      "memoria_pico_mb": 2056.816,
+      "tamano_kb": 175775.473,
+      "veces_menos_cpu_que_vgg16": 1.0,
+      "veces_menos_gflops_que_vgg16": 1.0
+    },
+    {
+      "nombre": "MobileNetV3-Small (NumPy)",
+      "unidad_decision": "segmento 80 ms",
+      "exactitud": 0.966,
+      "ms_decision": 440.812,
+      "cpu_ms_decision": 440.658,
+      "gflops_decision": 0.563,
+      "memoria_pico_mb": 640.852,
+      "tamano_kb": 3642.755,
+      "veces_menos_cpu_que_vgg16": 14.486,
+      "veces_menos_gflops_que_vgg16": 55.443
+    },
+    {
+      "nombre": "MobileNetV3-Large",
+      "unidad_decision": "segmento 80 ms",
+      "exactitud": 0.935,
+      "ms_decision": 2373.639,
+      "cpu_ms_decision": 2368.291,
+      "gflops_decision": 0.881,
+      "memoria_pico_mb": 1187.547,
+      "tamano_kb": 11644.317,
+      "veces_menos_cpu_que_vgg16": 2.695,
+      "veces_menos_gflops_que_vgg16": 35.413
+    }
+  ]
+}

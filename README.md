@@ -26,7 +26,7 @@ Este trabajo se cataloga como una prueba de concepto con validación experimenta
 | Exportación a ONNX Runtime para ARM (y cuantización INT8) | Pendiente |
 | Medición de costo con una sola herramienta (latencia y CPU por etapa, FLOPs, memoria, tamaño) | Hecho: `reports/costo/` |
 | Imágenes de Docker x86 y ARM64 (emulada) | Hechas y probadas |
-| Validación en placa ARM (latencia y energía medidas) | Diseño registrado para una Raspberry Pi 4 (`configs/costo_arm.yaml`); pendiente de correr en la placa |
+| Validación en placa ARM (latencia y energía medidas) | Hecho en una Raspberry Pi 4 (latencia, memoria y costo; energía sin medidor): `reports/costo_arm/` |
 
 ## Identificar una captura
 
@@ -170,6 +170,16 @@ docker run --rm --network none -v /mnt/drffr2/DRFFR2/DRFFR2%22:/datos:ro -v "$PW
 ```
 
 El requisito de latencia quedó registrado el 14 de octubre, con la placa en la mano y antes de medir en ella (sección `requisito` de `configs/costo_arm.yaml`): L_id ≤ T_reac / F = 13,5 / 2 = 6,75 s en el percentil 95, un requisito derivado con sus supuestos explícitos. `python -m drffr2.costo latencia --config configs/costo_arm.yaml --corrida N` mide el p95 por segmento del modelo desplegado sobre 100 segmentos de las capturas de prueba, con 1 y 4 hilos y sin la lectura del disco, y `python -m drffr2.costo requisito --config configs/costo_arm.yaml` aplica la regla registrada: la unidad de decisión del despliegue es el mayor número de segmentos (1, 2, 4, 8 o 17) con N × (0,08 s + p95) ≤ 6,75 s, con su tabla de sensibilidad. Las desviaciones frente al protocolo (fuente de CanaKit de 5,1 V y 3,5 A, sistema con escritorio que arranca en consola, microSD de 32 GB) quedaron declaradas antes de medir en la sección `desviaciones`.
+
+**Resultados (14 de octubre de 2026, 3 corridas válidas con `v0.3.2-arm` e imagen `drffr2-green:0.3.2`; `reports/arm/` y `reports/costo_arm/`).** Raspberry Pi 4 Model B de 8 GB, Raspberry Pi OS de 64 bits en consola, gobernador en `performance`; `vcgencmd get_throttled` dio `0x0` al inicio y al final de cada corrida y la temperatura máxima fue 61 °C.
+
+| Resultado | Valor |
+|---|---|
+| Verificación funcional | 42 de 42 capturas correctas y la misma clase que en x86 en las 42; el modelo de 3 rasgos repite su 78,57 % con la misma clase en las 42 |
+| p95 por segmento del modelo desplegado (300 segmentos) | 0,514 s con 4 hilos; 0,532 s con 1 |
+| Requisito de 6,75 s (p95) | Cumple: la regla registrada elige 8 segmentos (640 ms de señal), L = 4,75 s y exactitud de 98,2 %; la captura completa (17 segmentos) daría 10,1 s |
+| Costo por captura, 1 hilo | MobileNetV3-Small 7,5 s (0,44 s por segmento) y 641 MB; 3 rasgos 1,2 s y 499 MB; VGG16 de Swinney 108,6 s y 2 057 MB |
+| Frente a la VGG16, en la Pi | 14,5 veces menos tiempo de CPU (12,2 en el portátil) y 55 veces menos FLOPs |
 
 `--verificar --salida` compara captura por captura con la verificación versionada del portátil (misma clase y diferencia de confianza). Cada medición guarda la temperatura, la frecuencia y el estado de recorte de la placa antes y después; la memoria pico en Linux se toma de `getrusage`. Las corridas 2 y 3 se lanzan con `--corrida 2` y `--corrida 3`, y `python -m drffr2.costo tabla --config configs/costo_arm.yaml` escribe la tabla en `reports/costo_arm/` con la mediana de las corridas.
 

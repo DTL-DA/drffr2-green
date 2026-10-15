@@ -1,0 +1,85 @@
+{
+  "modelo": "n0",
+  "hilos": 1,
+  "hilos_pedidos": 1,
+  "memoria_inicial": {
+    "actual_mb": 75.20703125,
+    "pico_mb": 75.20703125
+  },
+  "placa_antes": {
+    "temperatura_c": 54.043,
+    "frecuencia_mhz": 1800.0,
+    "recorte": null
+  },
+  "carga_ms": 1052.7723640007025,
+  "lectura_ms": 1167.3638140000548,
+  "etapas": {
+    "preparacion": {
+      "ms": 290.62874400005967,
+      "ms_iqr": [
+        290.29273749983986,
+        291.8445224995594
+      ],
+      "cpu_ms": 290.4606110000003,
+      "cpu_ms_iqr": [
+        290.21583249999946,
+        291.7161755000004
+      ]
+    },
+    "rasgos": {
+      "ms": 2477.3978410012205,
+      "ms_iqr": [
+        2476.666964999822,
+        2480.987859999914
+      ],
+      "cpu_ms": 2475.9811739999977,
+      "cpu_ms_iqr": [
+        2471.7749725000012,
+        2479.7729255000004
+      ]
+    },
+    "clasificador": {
+      "ms": 36.22276300120575,
+      "ms_iqr": [
+        36.19471650108608,
+        36.279475500123226
+      ],
+      "cpu_ms": 36.21575900000096,
+      "cpu_ms_iqr": [
+        36.1914910000003,
+        36.27129550000063
+      ]
+    }
+  },
+  "unidad_decision": "captura",
+  "muestras_analizadas_por_decision": 3276800,
+  "ventanas_por_decision": 200,
+  "rasgos": [
+    "snr_dB",
+    "papr_dB",
+    "curtosis_amplitud",
+    "desbalance_IQ_dB",
+    "C20",
+    "C40",
+    "C41",
+    "C42",
+    "C60",
+    "C63",
+    "centroide_MHz",
+    "ancho_banda_99_MHz",
+    "planitud",
+    "entropia_espectral"
+  ],
+  "tamano_kb": 568.328125,
+  "nodos_arboles": 7800,
+  "flops_por_decision": null,
+  "memoria": {
+    "actual_mb": 298.86328125,
+    "pico_mb": 598.6328125
+  },
+  "placa_despues": {
+    "temperatura_c": 54.53,
+    "frecuencia_mhz": 1800.0,
+    "recorte": null
+  }
+}
