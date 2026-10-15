@@ -1,0 +1,69 @@
+{
+  "modelo": "mobilenet_small_numpy_logistica",
+  "capturas": 52,
+  "asignacion": {
+    "mavic3": {
+      "mavicAir2s": 12
+    },
+    "mavic3C": {
+      "mavicAir2s": 6
+    },
+    "mavic3S": {
+      "mini4PRO": 7
+    },
+    "mini3pro": {
+      "mavicAir2s": 9,
+      "mavicAir2": 6
+    },
+    "mini5PRO": {
+      "mavicAir2": 6,
+      "mini4PRO": 4,
+      "mavicAir2s": 2
+    }
+  },
+  "unidades": {
+    "mavic3": 1,
+    "mavic3C": 1,
+    "mavic3S": 1,
+    "mini3pro": 2,
+    "mini5PRO": 1
+  },
+  "hipotesis_enlace": {
+    "por_modelo": {
+      "mini3pro": {
+        "capturas": 15,
+        "clase_predicha": "mavicAir2s",
+        "proporcion": 0.6,
+        "apoya": true
+      },
+      "mavic3": {
+        "capturas": 12,
+        "clase_predicha": "mavicAir2s",
+        "proporcion": 1.0,
+        "apoya": true
+      },
+      "mavic3C": {
+        "capturas": 6,
+        "clase_predicha": "mavicAir2s",
+        "proporcion": 1.0,
+        "apoya": true
+      },
+      "mini5PRO": {
+        "capturas": 12,
+        "clase_predicha": "mini4PRO",
+        "proporcion": 0.3333333333333333,
+        "apoya": false
+      }
+    },
+    "modelos_que_apoyan": 3,
+    "proporcion_conjunta": 0.6888888888888889,
+    "veredicto": "apoyada"
+  },
+  "confianza": {
+    "no_vistos_mediana": 0.988326221704483,
+    "no_vistos_fraccion_mayor_0_9": 0.7115384615384616,
+    "vistos_mediana": 0.9995962381362914,
+    "vistos_fraccion_mayor_0_9": 0.9523809523809523
+  },
+  "minutos": 14.56148119000039
+}

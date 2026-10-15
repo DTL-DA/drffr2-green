@@ -1,0 +1,150 @@
+{
+  "modelos": {
+    "mobilenet_v3_small_mejor": {
+      "capturas": 113,
+      "accuracy": 0.9734513274336283,
+      "f1_macro": 0.9755486816909706,
+      "accuracy_IC95": [
+        0.903,
+        1.0
+      ],
+      "f1_IC95": [
+        0.889,
+        1.0
+      ],
+      "accuracy_por_modelo": {
+        "mavicAir2": 1.0,
+        "mavicAir2s": 0.921,
+        "mini4PRO": 1.0
+      }
+    },
+    "procedimiento": {
+      "capturas": 113,
+      "accuracy": 0.9734513274336283,
+      "f1_macro": 0.9755486816909706,
+      "accuracy_IC95": [
+        0.903,
+        1.0
+      ],
+      "f1_IC95": [
+        0.889,
+        1.0
+      ],
+      "accuracy_por_modelo": {
+        "mavicAir2": 1.0,
+        "mavicAir2s": 0.921,
+        "mini4PRO": 1.0
+      }
+    }
+  },
+  "curva_observacion": {
+    "mobilenet_v3_small_mejor": {
+      "1_segmentos_80_ms": {
+        "decisiones": 1921,
+        "accuracy": 0.9703279541905258,
+        "f1_macro": 0.9717475959288734
+      },
+      "2_segmentos_160_ms": {
+        "decisiones": 904,
+        "accuracy": 0.9712389380530974,
+        "f1_macro": 0.9728458064282451
+      },
+      "4_segmentos_320_ms": {
+        "decisiones": 452,
+        "accuracy": 0.9712389380530974,
+        "f1_macro": 0.9730630781276224
+      },
+      "8_segmentos_640_ms": {
+        "decisiones": 226,
+        "accuracy": 0.9734513274336283,
+        "f1_macro": 0.9755486816909706
+      },
+      "17_segmentos_1360_ms": {
+        "decisiones": 113,
+        "accuracy": 0.9734513274336283,
+        "f1_macro": 0.9755486816909706
+      }
+    },
+    "procedimiento": {
+      "1_segmentos_80_ms": {
+        "decisiones": 1921,
+        "accuracy": 0.9703279541905258,
+        "f1_macro": 0.9717475959288734
+      },
+      "2_segmentos_160_ms": {
+        "decisiones": 904,
+        "accuracy": 0.9712389380530974,
+        "f1_macro": 0.9728458064282451
+      },
+      "4_segmentos_320_ms": {
+        "decisiones": 452,
+        "accuracy": 0.9712389380530974,
+        "f1_macro": 0.9730630781276224
+      },
+      "8_segmentos_640_ms": {
+        "decisiones": 226,
+        "accuracy": 0.9734513274336283,
+        "f1_macro": 0.9755486816909706
+      },
+      "17_segmentos_1360_ms": {
+        "decisiones": 113,
+        "accuracy": 0.9734513274336283,
+        "f1_macro": 0.9755486816909706
+      }
+    }
+  },
+  "referencia_misma_red_accuracy": 0.9823008849557522,
+  "mcnemar": {
+    "procedimiento_vs_anidado_goat_v2_fija": {
+      "solo_acierta_a": 24,
+      "solo_acierta_b": 2,
+      "p_valor": 1.049041748046875e-05
+    },
+    "procedimiento_vs_anidado_swinney": {
+      "solo_acierta_a": 4,
+      "solo_acierta_b": 1,
+      "p_valor": 0.375
+    },
+    "mobilenet_v3_small_mejor_vs_anidado_goat_v2_fija": {
+      "solo_acierta_a": 24,
+      "solo_acierta_b": 2,
+      "p_valor": 1.049041748046875e-05
+    },
+    "procedimiento_vs_referencia_misma_red": {
+      "solo_acierta_a": 0,
+      "solo_acierta_b": 1,
+      "p_valor": 1.0
+    }
+  },
+  "aceptacion": {
+    "umbral_f1": 0.964,
+    "f1_procedimiento": 0.9755486816909706,
+    "se_adopta": true
+  },
+  "referencias_anidado": {
+    "goat_v2_fija": 0.7787610619469026,
+    "swinney": 0.9469026548672567
+  },
+  "estabilidad_procedimiento": {
+    "mobilenet_v3_small|espectrograma_50mhz|global|logistica": 20
+  },
+  "estabilidad_por_red": {
+    "mobilenet_v3_small": {
+      "mobilenet_v3_small|espectrograma_50mhz|global|logistica": 20
+    }
+  },
+  "costo_estimado_gflops_por_segmento": {
+    "mobilenet_v3_small": 0.28500000000000003
+  },
+  "permutacion": {
+    "configuracion": "mobilenet_v3_small|espectrograma_50mhz|global|logistica",
+    "hiper": 0.01,
+    "permutaciones": 10,
+    "accuracy_media": 0.26991150442477874,
+    "accuracy_rango": [
+      0.08849557522123894,
+      0.48672566371681414
+    ]
+  },
+  "minutos": 7.323064321666607
+}

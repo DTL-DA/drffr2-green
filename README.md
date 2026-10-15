@@ -208,6 +208,34 @@ Diseño en `configs/generalizacion.yaml`, registrado antes de correr; resultados
 
 Bandas registradas: sin pérdida desde 0,935 (límite inferior del IC de vuelo estacionario), con pérdida desde 0,80. En dataset1, 5 de los 7 errores son del estado *Shading* (mavicAir2s_1 confundido con mini4PRO) y los estados de ascenso, descenso, despegue y aterrizaje no tienen errores; en dataset4 falla sobre todo mini4PRO (2 de 6), y mini4PRO_1 se asigna a mavicAir2 en sus 3 canales. En dataset6 el modelo falla como se esperaba, aunque queda por encima del azar (0,33). **Limitaciones:** dataset1 tiene una sola unidad por modelo (habla de estados de vuelo, no de unidades), las capturas de una unidad no son independientes y dataset4 tiene solo 24 capturas; los desgloses por estado y por unidad son exploratorios.
 
+## Modelos de dron no vistos (registro previo)
+
+Diseño en `configs/modelos_no_vistos.yaml`; resultados en `reports/modelos_no_vistos/`. El modelo desplegado decide las 52 capturas de dataset3 de los cinco modelos que nunca vio. Hipótesis registrada: si reconoce la generación del enlace de video (según las fichas de DJI) y no el modelo, mini3pro (O3), mavic3 y mavic3C (O3+) irían a mavicAir2s (O3), y mini5PRO (O4+) a mini4PRO (O4).
+
+| Modelo no visto (enlace) | Unidades | Capturas | Asignación | Clase predicha por la hipótesis |
+|---|---|---|---|---|
+| mavic3 (O3+) | 1 | 12 | mavicAir2s 12 | mavicAir2s: 100 % |
+| mavic3C (O3+) | 1 | 6 | mavicAir2s 6 | mavicAir2s: 100 % |
+| mini3pro (O3) | 2 | 15 | mavicAir2s 9, mavicAir2 6 | mavicAir2s: 60 % |
+| mini5PRO (O4+) | 1 | 12 | mavicAir2 6, mini4PRO 4, mavicAir2s 2 | mini4PRO: 33 % |
+| mavic3S (sin verificar) | 1 | 7 | mini4PRO 7 | sin predicción |
+
+Veredicto con el criterio registrado: **apoyada**, por poco (3 de 4 modelos y 0,689 de las capturas en la clase predicha, con un umbral de 2/3); la sostienen la familia Mavic 3 y en parte el Mini 3 Pro, y el Mini 5 Pro no la sigue. Con una o dos unidades por modelo es una asociación, no una prueba de causa. El modelo responde con confianza alta a drones que no conoce (mediana 0,988; 71 % de las capturas por encima de 0,9, frente a 95 % de las conocidas): el conjunto cerrado es un riesgo operativo.
+
+## Receptor portátil simulado de 50 MHz (registro previo)
+
+Diseño en `configs/receptor_50mhz.yaml`; resultados en `reports/receptor_50mhz/`. Cada segmento se filtra y se diezma de 100 a 50 MS/s (como un radio portátil del tipo B200) y se repite la validación anidada con los mismos pliegues.
+
+| | 100 MHz | 50 MHz simulado |
+|---|---|---|
+| Exactitud por captura (IC 95 % por dron) | 0,982 (0,935 a 1,0) | 0,973 (0,903 a 1,0) |
+| F1 macro por captura | 0,984 | 0,976 (criterio registrado: al menos 0,964; **se mantiene**) |
+| Exactitud con un segmento de 80 ms | 0,966 | 0,970 |
+| Etiquetas barajadas (10 permutaciones) | 0,293 | 0,270 |
+| FFT por segmento | 8 849 | 4 424 |
+
+McNemar con las mismas 113 capturas: solo una cambia (acierta a 100 MHz y falla a 50 MHz; p = 1,0). La identificación no depende del receptor de laboratorio de 100 MHz.
+
 ## Cómo citar los datos
 
 Zheng et al. (2026). DRFF-R2. Science Data Bank. https://doi.org/10.57760/sciencedb.36815
