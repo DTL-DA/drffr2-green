@@ -1,0 +1,29 @@
+# Control del confusor de H1: ¿el salto de 33,6 puntos viene del preentrenamiento o solo del espectrograma 2D?
+# Misma imagen (espectrograma de 80 ms con NumPy), misma validación anidada dejando un dron fuera (20 pliegues, 113
+# capturas), mismos 3 pliegues internos por dron y el mismo clasificador del modelo desplegado (estandarización +
+# regresión logística, C elegido dentro de cada pliegue, decisión por captura con el promedio de log-probabilidades).
+# Solo cambia la representación. Diseño y regla de decisión fijados antes de correr.
+nombre: control_representacion
+semilla: 42
+base: configs/espectrograma_numpy.yaml   # imágenes, segmentos y rasgos preentrenados ya extraídos
+
+representaciones:
+  preentrenada: MobileNetV3-Small con pesos de ImageNet, congelada, promedio global (576 rasgos); la del modelo desplegado
+  aleatoria: MobileNetV3-Small con pesos aleatorios (inicialización de torchvision, semilla 42), congelada, promedio global (576)
+  pixeles_32: espectrograma reducido a 32 x 32 x 3 por promedio de celdas (3 072 rasgos), como la ablación sin VGG16
+  pca_pixeles: PCA ajustada solo con los segmentos de entrenamiento de cada pliegue sobre los 224 x 224 x 3 píxeles (256 componentes)
+
+logistica: [0.01, 0.1, 1, 10, 100]
+interno: {pliegues: 3}
+pca_componentes: 256
+
+decision:                         # sobre la exactitud por captura con drones no vistos (113 capturas)
+  referencia: 0.982               # MobileNetV3-Small preentrenada (reports/espectrograma_numpy)
+  regla: >
+    Si el mejor control sin preentrenamiento (aleatoria, pixeles_32 o pca_pixeles) llega a 0,95 o más, el salto se
+    atribuye a la representación tiempo-frecuencia y H1 se reformula ("la representación tiempo-frecuencia generaliza
+    mejor que los rasgos escalares"). Si no pasa de 0,90 y la preentrenada lo supera en la prueba de signos por dron, H1
+    se sostiene como está (el preentrenamiento aporta). Entre 0,90 y 0,95 se reportan ambas contribuciones por separado.
+  prueba: signos por dron (exactitud por dron) y McNemar por captura, frente a la preentrenada
+
+reportes: reports/control_representacion
