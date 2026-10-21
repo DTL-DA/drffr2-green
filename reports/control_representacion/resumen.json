@@ -1,0 +1,146 @@
+{
+  "capturas": 113,
+  "drones": 20,
+  "modelos": {
+    "preentrenada": {
+      "accuracy": 0.9823008849557522,
+      "f1_macro": 0.9837446141793968,
+      "accuracy_IC95": [
+        0.935,
+        1.0
+      ],
+      "accuracy_por_modelo": {
+        "mavicAir2": 1.0,
+        "mavicAir2s": 0.947,
+        "mini4PRO": 1.0
+      }
+    },
+    "aleatoria": {
+      "accuracy": 0.8672566371681416,
+      "f1_macro": 0.8731371439351067,
+      "accuracy_IC95": [
+        0.785,
+        0.938
+      ],
+      "accuracy_por_modelo": {
+        "mavicAir2": 0.867,
+        "mavicAir2s": 0.868,
+        "mini4PRO": 0.867
+      }
+    },
+    "pixeles_32": {
+      "accuracy": 0.7876106194690266,
+      "f1_macro": 0.7764912212073204,
+      "accuracy_IC95": [
+        0.707,
+        0.875
+      ],
+      "accuracy_por_modelo": {
+        "mavicAir2": 0.844,
+        "mavicAir2s": 0.816,
+        "mini4PRO": 0.667
+      }
+    },
+    "pca_pixeles": {
+      "accuracy": 0.6194690265486725,
+      "f1_macro": 0.6077204090397988,
+      "accuracy_IC95": [
+        0.516,
+        0.739
+      ],
+      "accuracy_por_modelo": {
+        "mavicAir2": 0.667,
+        "mavicAir2s": 0.684,
+        "mini4PRO": 0.467
+      }
+    },
+    "gradient_boosting_14_rasgos": {
+      "accuracy": 0.7699115044247787
+    }
+  },
+  "frente_a_preentrenada": {
+    "aleatoria": {
+      "mcnemar_capturas": {
+        "solo_acierta_a": 13,
+        "solo_acierta_b": 0,
+        "p_valor": 0.000244140625
+      },
+      "signos_por_dron": {
+        "drones_mejor_a": 7,
+        "drones_mejor_b": 0,
+        "empates": 13,
+        "p_valor": 0.015625
+      }
+    },
+    "pixeles_32": {
+      "mcnemar_capturas": {
+        "solo_acierta_a": 24,
+        "solo_acierta_b": 2,
+        "p_valor": 1.049041748046875e-05
+      },
+      "signos_por_dron": {
+        "drones_mejor_a": 10,
+        "drones_mejor_b": 1,
+        "empates": 9,
+        "p_valor": 0.01171875
+      }
+    },
+    "pca_pixeles": {
+      "mcnemar_capturas": {
+        "solo_acierta_a": 43,
+        "solo_acierta_b": 2,
+        "p_valor": 5.88897819397971e-11
+      },
+      "signos_por_dron": {
+        "drones_mejor_a": 15,
+        "drones_mejor_b": 1,
+        "empates": 4,
+        "p_valor": 0.000518798828125
+      }
+    },
+    "gradient_boosting_14_rasgos": {
+      "mcnemar_capturas": {
+        "solo_acierta_a": 25,
+        "solo_acierta_b": 1,
+        "p_valor": 8.046627044677734e-07
+      },
+      "signos_por_dron": {
+        "drones_mejor_a": 13,
+        "drones_mejor_b": 1,
+        "empates": 6,
+        "p_valor": 0.0018310546875
+      }
+    }
+  },
+  "frente_a_rasgos_escalares": {
+    "preentrenada": {
+      "drones_mejor_a": 13,
+      "drones_mejor_b": 1,
+      "empates": 6,
+      "p_valor": 0.0018310546875
+    },
+    "aleatoria": {
+      "drones_mejor_a": 10,
+      "drones_mejor_b": 4,
+      "empates": 6,
+      "p_valor": 0.1795654296875
+    },
+    "pixeles_32": {
+      "drones_mejor_a": 7,
+      "drones_mejor_b": 4,
+      "empates": 9,
+      "p_valor": 0.548828125
+    },
+    "pca_pixeles": {
+      "drones_mejor_a": 2,
+      "drones_mejor_b": 8,
+      "empates": 10,
+      "p_valor": 0.109375
+    }
+  },
+  "decision": {
+    "mejor_control_sin_preentrenamiento": 0.8672566371681416,
+    "conclusion": "H1 se sostiene: el preentrenamiento aporta"
+  },
+  "minutos": 41.14839544999995
+}

@@ -8,7 +8,7 @@ Verificado contra el código y, para las figuras, contra las imágenes generadas
 
 | Carpeta | Contenido |
 |---|---|
-| [src/drffr2/](src/drffr2/) | Los 29 scripts del pipeline (uno por experimento o etapa) |
+| [src/drffr2/](src/drffr2/) | Los 30 scripts del pipeline (uno por experimento o etapa) |
 | [configs/](configs/) | Un YAML por experimento: semilla, partición, hiperparámetros — lo que hay que fijar *antes* de correr |
 | [reports/](reports/) | Salida de cada experimento: `resumen.json`, CSVs y figuras `.png`, una subcarpeta por config |
 | [models/](models/) | Los 4 modelos finales entrenados (`.joblib` + `.json` con metadata + `SHA256SUMS`) |
@@ -34,6 +34,7 @@ Verificado contra el código y, para las figuras, contra las imágenes generadas
 | 9. Redes preentrenadas (modelo final) | [redes_preentrenadas.py](src/drffr2/redes_preentrenadas.py) | `redes_preentrenadas.yaml` | [redes_preentrenadas/](reports/redes_preentrenadas/) → modelos `mobilenet_small_*` |
 | 10. Costo (portátil y ARM) | [costo.py](src/drffr2/costo.py) | `costo.yaml`, `costo_arm.yaml` | [costo/](reports/costo/), [costo_arm/](reports/costo_arm/) |
 | 10b. Clasificadores clásicos (logística, LDA, kNN, SVM, Random Forest, XGBoost) frente a rasgos profundos | [comparacion_clasificadores.py](src/drffr2/comparacion_clasificadores.py) | `comparacion_clasificadores.yaml` | [comparacion_clasificadores/](reports/comparacion_clasificadores/) |
+| 10c. Control de H1: MobileNetV3-Small preentrenada frente a pesos aleatorios, píxeles 32 × 32 y PCA de píxeles | [control_representacion.py](src/drffr2/control_representacion.py) | `control_representacion.yaml` | [control_representacion/](reports/control_representacion/) |
 | 11. Inferencia / despliegue | [predecir.py](src/drffr2/predecir.py) | — | verificación en [arm/](reports/arm/) |
 | 12. Robustez — otros estados/bandas | [generalizacion.py](src/drffr2/generalizacion.py) | `generalizacion.yaml` | [generalizacion/](reports/generalizacion/) |
 | 12b. Robustez — receptor simulado | [receptor_50mhz.py](src/drffr2/receptor_50mhz.py) | `receptor_50mhz.yaml` | [receptor_50mhz/](reports/receptor_50mhz/) |
