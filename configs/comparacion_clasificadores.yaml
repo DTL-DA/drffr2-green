@@ -1,0 +1,24 @@
+# Comparación de clasificadores clásicos sobre los 14 rasgos escalares de N0, con la misma validación anidada dejando un
+# dron fuera (20 pliegues, 113 capturas) de drffr2.goat_anidado, frente a los rasgos profundos (VGG16 y MobileNetV3).
+# Pregunta: ¿el techo de ~78 % de los rasgos escalares depende del clasificador o de la representación?
+# Diseño, grillas y métricas fijados antes de correr.
+nombre: comparacion_clasificadores
+semilla: 42
+base: configs/goat_anidado.yaml   # caché de rasgos, pliegues internos, N0, Swinney y Dummy
+
+clasificadores:                   # hiperparámetro elegido dentro de cada pliegue externo (3 pliegues internos por dron)
+  logistica: {C: [0.01, 0.1, 1, 10, 100]}           # con estandarización
+  lda: {}                                           # sin hiperparámetros
+  knn: {n_neighbors: [5, 25, 75]}                   # con estandarización
+  svm_rbf: {C: [0.1, 1, 10]}                        # con estandarización, gamma = 'scale'
+  random_forest: {min_samples_leaf: [1, 20, 100]}   # 300 árboles, max_features = 'sqrt'
+  xgboost: {max_depth: [2, 4, 6]}                   # 300 árboles, learning_rate = 0,1, subsample y colsample = 0,8
+  gradient_boosting: {}                             # N0: HistGradientBoosting con los hiperparámetros afinados con GOAT
+
+svm_ventanas_por_captura: 50      # la SVM con probabilidades tarda ~100 s con 20 000 ventanas: entrena con 50 por captura
+
+profundos:                        # rasgos de red preentrenada congelada + clasificador clásico, mismos 20 pliegues
+  mobilenet: reports/redes_preentrenadas/por_segmento.csv   # modelo_eval = procedimiento (MobileNetV3-Small + logística)
+
+metricas: [accuracy, precision_macro, recall_macro, f1_macro, auc_macro_ovr]   # por captura (113)
+reportes: reports/comparacion_clasificadores

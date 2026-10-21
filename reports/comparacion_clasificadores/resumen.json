@@ -1,0 +1,224 @@
+{
+  "capturas": 113,
+  "drones": 20,
+  "clases": [
+    "mavicAir2",
+    "mavicAir2s",
+    "mini4PRO"
+  ],
+  "modelos": {
+    "dummy": {
+      "nombre": "Clase mayoritaria (Dummy)",
+      "representacion": "—",
+      "accuracy": 0.13274336283185842,
+      "precision_macro": 0.060240963855421686,
+      "recall_macro": 0.1111111111111111,
+      "f1_macro": 0.078125,
+      "auc_macro_ovr": 0.0,
+      "accuracy_IC95": [
+        0.04,
+        0.32
+      ],
+      "f1_IC95": [
+        0.026,
+        0.163
+      ]
+    },
+    "logistica": {
+      "nombre": "Regresión logística",
+      "representacion": "14 rasgos escalares",
+      "accuracy": 0.6460176991150443,
+      "precision_macro": 0.6210826210826211,
+      "recall_macro": 0.5988304093567252,
+      "f1_macro": 0.5683261373983024,
+      "auc_macro_ovr": 0.7528148921796577,
+      "accuracy_IC95": [
+        0.485,
+        0.807
+      ],
+      "f1_IC95": [
+        0.459,
+        0.646
+      ]
+    },
+    "lda": {
+      "nombre": "LDA",
+      "representacion": "14 rasgos escalares",
+      "accuracy": 0.6106194690265486,
+      "precision_macro": 0.7341140750379527,
+      "recall_macro": 0.5580896686159844,
+      "f1_macro": 0.5000755716775135,
+      "auc_macro_ovr": 0.6838642495679311,
+      "accuracy_IC95": [
+        0.43,
+        0.797
+      ],
+      "f1_IC95": [
+        0.376,
+        0.625
+      ]
+    },
+    "knn": {
+      "nombre": "kNN",
+      "representacion": "14 rasgos escalares",
+      "accuracy": 0.6991150442477876,
+      "precision_macro": 0.660603371783496,
+      "recall_macro": 0.6594541910331384,
+      "f1_macro": 0.6479253505115574,
+      "auc_macro_ovr": 0.774442372171866,
+      "accuracy_IC95": [
+        0.566,
+        0.833
+      ],
+      "f1_IC95": [
+        0.537,
+        0.711
+      ]
+    },
+    "svm_rbf": {
+      "nombre": "SVM (kernel RBF)",
+      "representacion": "14 rasgos escalares",
+      "accuracy": 0.7168141592920354,
+      "precision_macro": 0.7081897789262129,
+      "recall_macro": 0.6807017543859649,
+      "f1_macro": 0.672266139657444,
+      "auc_macro_ovr": 0.808423511728372,
+      "accuracy_IC95": [
+        0.581,
+        0.846
+      ],
+      "f1_IC95": [
+        0.553,
+        0.745
+      ]
+    },
+    "random_forest": {
+      "nombre": "Random Forest",
+      "representacion": "14 rasgos escalares",
+      "accuracy": 0.7964601769911505,
+      "precision_macro": 0.8088888888888889,
+      "recall_macro": 0.7672514619883041,
+      "f1_macro": 0.7694444444444445,
+      "auc_macro_ovr": 0.9180642349238717,
+      "accuracy_IC95": [
+        0.674,
+        0.908
+      ],
+      "f1_IC95": [
+        0.657,
+        0.838
+      ]
+    },
+    "xgboost": {
+      "nombre": "XGBoost",
+      "representacion": "14 rasgos escalares",
+      "accuracy": 0.7699115044247787,
+      "precision_macro": 0.7666554092086008,
+      "recall_macro": 0.7432748538011696,
+      "f1_macro": 0.7464298797919726,
+      "auc_macro_ovr": 0.9129772201983027,
+      "accuracy_IC95": [
+        0.659,
+        0.874
+      ],
+      "f1_IC95": [
+        0.643,
+        0.8
+      ]
+    },
+    "gradient_boosting": {
+      "nombre": "Gradient boosting (N0)",
+      "representacion": "14 rasgos escalares",
+      "accuracy": 0.7699115044247787,
+      "precision_macro": 0.7754362265000564,
+      "recall_macro": 0.7469785575048733,
+      "f1_macro": 0.752255398405215,
+      "auc_macro_ovr": 0.9176647145858977,
+      "accuracy_IC95": [
+        0.662,
+        0.869
+      ],
+      "f1_IC95": [
+        0.64,
+        0.811
+      ]
+    },
+    "vgg16_knn": {
+      "nombre": "VGG16 + kNN (Swinney y Woods)",
+      "representacion": "Espectrograma de 80 ms",
+      "accuracy": 0.9469026548672567,
+      "precision_macro": 0.9477800072027577,
+      "recall_macro": 0.9514619883040935,
+      "f1_macro": 0.9494931378916993,
+      "auc_macro_ovr": 0.9923277147116156,
+      "accuracy_IC95": [
+        0.879,
+        1.0
+      ],
+      "f1_IC95": [
+        0.864,
+        1.0
+      ]
+    },
+    "mobilenet_logistica": {
+      "nombre": "MobileNetV3-Small + regresión logística",
+      "representacion": "Espectrograma de 80 ms",
+      "accuracy": 0.9823008849557522,
+      "precision_macro": 0.9858156028368795,
+      "recall_macro": 0.9824561403508771,
+      "f1_macro": 0.9837446141793968,
+      "auc_macro_ovr": 0.9961277376447656,
+      "accuracy_IC95": [
+        0.935,
+        1.0
+      ],
+      "f1_IC95": [
+        0.926,
+        1.0
+      ]
+    }
+  },
+  "mcnemar_vs_gradient_boosting": {
+    "logistica": {
+      "solo_acierta_a": 5,
+      "solo_acierta_b": 19,
+      "p_valor": 0.006610751152038574
+    },
+    "lda": {
+      "solo_acierta_a": 5,
+      "solo_acierta_b": 23,
+      "p_valor": 0.0009122341871261597
+    },
+    "knn": {
+      "solo_acierta_a": 7,
+      "solo_acierta_b": 15,
+      "p_valor": 0.13380050659179688
+    },
+    "svm_rbf": {
+      "solo_acierta_a": 7,
+      "solo_acierta_b": 13,
+      "p_valor": 0.26317596435546875
+    },
+    "random_forest": {
+      "solo_acierta_a": 5,
+      "solo_acierta_b": 2,
+      "p_valor": 0.453125
+    },
+    "xgboost": {
+      "solo_acierta_a": 1,
+      "solo_acierta_b": 1,
+      "p_valor": 1.0
+    },
+    "vgg16_knn": {
+      "solo_acierta_a": 24,
+      "solo_acierta_b": 4,
+      "p_valor": 0.00017999112606048584
+    },
+    "mobilenet_logistica": {
+      "solo_acierta_a": 25,
+      "solo_acierta_b": 1,
+      "p_valor": 8.046627044677734e-07
+    }
+  },
+  "minutos": 34.915549311666595
+}

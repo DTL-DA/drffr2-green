@@ -1,0 +1,11 @@
+modelo,representacion,accuracy,precision_macro,recall_macro,f1_macro,auc_macro_ovr
+Clase mayoritaria (Dummy),—,0.133,0.06,0.111,0.078,
+Regresión logística,14 rasgos escalares,0.646,0.621,0.599,0.568,0.753
+LDA,14 rasgos escalares,0.611,0.734,0.558,0.5,0.684
+kNN,14 rasgos escalares,0.699,0.661,0.659,0.648,0.774
+SVM (kernel RBF),14 rasgos escalares,0.717,0.708,0.681,0.672,0.808
+Random Forest,14 rasgos escalares,0.796,0.809,0.767,0.769,0.918
+XGBoost,14 rasgos escalares,0.77,0.767,0.743,0.746,0.913
+Gradient boosting (N0),14 rasgos escalares,0.77,0.775,0.747,0.752,0.918
+VGG16 + kNN (Swinney y Woods),Espectrograma de 80 ms,0.947,0.948,0.951,0.949,0.992
+MobileNetV3-Small + regresión logística,Espectrograma de 80 ms,0.982,0.986,0.982,0.984,0.996
