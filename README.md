@@ -15,7 +15,7 @@ Este trabajo se cataloga como una prueba de concepto con validación experimenta
 |---|---|
 | **N0: identificación del modelo de dron** (14 rasgos y *gradient boosting*, afinado con GOAT; protocolo B, 3 modelos en hover) | **Hecho.** 67,0 % por ventana y 81,0 % por captura en 6 unidades no vistas |
 | **Modelo desplegado: MobileNetV3-Small congelada sobre el espectrograma de 80 ms (calculado con NumPy) + regresión logística** | **Hecho.** 98,2 % por captura en la validación anidada sobre los 20 drones (96,6 % con 80 ms de señal), frente a 94,7 % de la VGG16 de Swinney y Woods; 185 ms por segmento de 80 ms de punta a punta (11,6 veces menos que la VGG16) y 55 veces menos FLOPs, medidos (`reports/espectrograma_numpy/`, `reports/costo/`) |
-| Modelo de 3 rasgos (PAPR, curtosis y C42) elegido por GOAT v2, sin torch | **Hecho.** 78,6 % por captura en las 6 unidades de prueba y 77,9 % en la validación anidada sobre los 20 drones (N0: 81,0 % y 77,0 %); 430 ms por captura frente a 754 ms de N0, medidos con 1 hilo (`reports/costo/`) |
+| Gradient boosting con 3 rasgos (PAPR, curtosis y C42) elegidos por GOAT v2, sin torch | **Hecho.** 78,6 % por captura en las 6 unidades de prueba y 77,9 % en la validación anidada sobre los 20 drones (N0: 81,0 % y 77,0 %); 430 ms por captura frente a 754 ms de N0, medidos con 1 hilo (`reports/costo/`) |
 | **Inferencia `predecir(captura_iq)` y `python -m drffr2.predecir`** | **Hecho y verificado** con las capturas crudas: el modelo por defecto acierta las 42 capturas de prueba, igual que su referencia (`reports/espectrograma_numpy/verificacion_predecir.json`); los modelos de rasgos también reproducen sus cifras (`reports/goat_v2/`, `reports/protocolo_B_goat/`) |
 | Cuadernos de la ruta A del Entregable 1 | Hechos: `notebooks/01_eda.ipynb` (análisis exploratorio) y `notebooks/02_benchmark.ipynb` (modelo base, comparación, nota crítica, curva de aprendizaje y costo) |
 | Referencia de Swinney y Woods (2022) sobre DRFF-R2 | Hecho: 92,9 % por captura en la prueba y 94,7 % en la validación anidada (`reports/protocolo_B_swinney/`, `reports/goat_anidado/`) |
@@ -144,9 +144,11 @@ docker run --rm --network none -v "D:\ruta\a\DRFFR2:/datos:ro" drffr2-green:0.2.
 
 Verificado el 12 de octubre de 2026: 87 pruebas en verde dentro del contenedor y predicción de capturas reales con la red desactivada (`--network none`), unos 0,2 s por segmento de 80 ms.
 
-## Compatibilidad con ARM64 (placas como la Raspberry Pi Zero 2 W con sistema de 64 bits)
+## Compatibilidad con ARM64 (procesadores ARM de 64 bits con Linux)
 
-La inferencia con los modelos de rasgos (`goat3_boosting` y `n0_boosting`) solo necesita NumPy, SciPy y scikit-learn (`requirements-ci.txt`), sin torch. El modelo por defecto necesita torch en esta versión; llevarlo a ARM con ONNX Runtime está pendiente. La imagen ligera se construye y se prueba así:
+El alcance es la clase de procesadores de aplicación ARM de 64 bits (ARMv8-A o posteriores) con Linux. No incluye microcontroladores Cortex-M ni sistemas de 32 bits (no hay paquetes precompilados de torch), y la memoria pico medida en la Raspberry Pi 4 (641 MB el modelo por defecto) descarta las placas de 512 MB, como la Raspberry Pi Zero 2 W. Las decisiones no dependen de la placa; la latencia sí, así que en otra placa se mide el p95 y se aplica la misma regla (sección siguiente).
+
+La inferencia con los modelos de rasgos (`goat3_boosting` y `n0_boosting`) solo necesita NumPy, SciPy y scikit-learn (`requirements-ci.txt`), sin torch. El modelo por defecto necesita torch, que tiene paquetes precompilados para `aarch64` y corre en la imagen completa (medido en la Raspberry Pi 4); exportarlo a ONNX Runtime queda como trabajo futuro. La imagen ligera se construye y se prueba así:
 
 ```
 docker buildx build --platform linux/arm64 -f docker/Dockerfile.ligera -t drffr2-green:ligera-arm64 --load .
@@ -175,7 +177,7 @@ El requisito de latencia quedó registrado el 14 de octubre, con la placa en la 
 
 | Resultado | Valor |
 |---|---|
-| Verificación funcional | 42 de 42 capturas correctas y la misma clase que en x86 en las 42; el modelo de 3 rasgos repite su 78,57 % con la misma clase en las 42 |
+| Verificación funcional | 42 de 42 capturas correctas y la misma clase que en x86 en las 42; el gradient boosting de 3 rasgos repite su 78,57 % con la misma clase en las 42 |
 | p95 por segmento del modelo desplegado (300 segmentos) | 0,514 s con 4 hilos; 0,532 s con 1 |
 | Requisito de 6,75 s (p95) | Cumple: la regla registrada elige 8 segmentos (640 ms de señal), L = 4,75 s y exactitud de 98,2 %; la captura completa (17 segmentos) daría 10,1 s |
 | Costo por captura, 1 hilo | MobileNetV3-Small 7,5 s (0,44 s por segmento) y 641 MB; 3 rasgos 1,2 s y 499 MB; VGG16 de Swinney 108,6 s y 2 057 MB |

@@ -19,7 +19,7 @@ Identificación del modelo de dron con una red preentrenada liviana, apta para A
 - Clasificador: `StandardScaler` y `LogisticRegression` de scikit-learn (C = 10, elegido con los 3 pliegues por dron), entrenado con las 14 unidades de entrenamiento. Archivo de 22 KB.
 - Decisión: promedio de las log-probabilidades de los segmentos de la captura (17 por captura, o los que se pidan con `--segmentos`).
 - Selección: validación anidada sobre los 20 drones entre 3 redes, 2 representaciones y 3 variantes (`configs/redes_preentrenadas.yaml`, `reports/redes_preentrenadas/`).
-- Desempeño por captura en la validación anidada: **98,2 %** [93,5–100] (96,7 % con un solo segmento de 80 ms), frente a 93,8–94,7 % de la VGG16 y 77,9 % del modelo de 3 rasgos.
+- Desempeño por captura en la validación anidada: **98,2 %** [93,5–100] (96,7 % con un solo segmento de 80 ms), frente a 93,8–94,7 % de la VGG16 y 77,9 % del gradient boosting de 3 rasgos.
 - Costo medido (`reports/costo/`, 1 hilo): 819 ms por segmento de punta a punta, de los cuales unos 800 ms son el dibujo con Matplotlib; por eso se reemplazó por la versión con NumPy.
 - Limitaciones: conjunto cerrado (3 modelos de dron); supone que hay un dron transmitiendo; vuelo estacionario a 5,745 GHz con un solo tipo de receptor.
 - Se regenera con `python -m drffr2.redes_preentrenadas exportar` y se verifica con `python -m drffr2.predecir --verificar`.
