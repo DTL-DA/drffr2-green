@@ -8,7 +8,7 @@ Verificado contra el código y, para las figuras, contra las imágenes generadas
 
 | Carpeta | Contenido |
 |---|---|
-| [src/drffr2/](src/drffr2/) | Los 30 scripts del pipeline (uno por experimento o etapa) |
+| [src/drffr2/](src/drffr2/) | Los 31 scripts del pipeline (uno por experimento o etapa) |
 | [configs/](configs/) | Un YAML por experimento: semilla, partición, hiperparámetros — lo que hay que fijar *antes* de correr |
 | [reports/](reports/) | Salida de cada experimento: `resumen.json`, CSVs y figuras `.png`, una subcarpeta por config |
 | [models/](models/) | Los 4 modelos finales entrenados (`.joblib` + `.json` con metadata + `SHA256SUMS`) |
@@ -27,14 +27,15 @@ Verificado contra el código y, para las figuras, contra las imágenes generadas
 | 3. Protocolo A (paridad con los autores) | [n0.py](src/drffr2/n0.py), [n1.py](src/drffr2/n1.py), [n2.py](src/drffr2/n2.py) | `protocolo_A.yaml` | [protocolo_A/](reports/protocolo_A/), [protocolo_A_v2/](reports/protocolo_A_v2/), [protocolo_A_espectro/](reports/protocolo_A_espectro/) |
 | 4. Referencia Swinney y Woods | [referencia_swinney.py](src/drffr2/referencia_swinney.py) | `referencia_swinney.yaml` | [protocolo_B_swinney/](reports/protocolo_B_swinney/) |
 | 4b. Ablación (sin VGG16) | [ablacion_sin_vgg.py](src/drffr2/ablacion_sin_vgg.py) | `ablacion_sin_vgg.yaml` | [protocolo_B_sin_vgg/](reports/protocolo_B_sin_vgg/) |
-| 5. Afinamiento GOAT (L18, 2 respuestas) | [goat_green.py](src/drffr2/goat_green.py) | `goat_green.yaml` | [goat_green/](reports/goat_green/) |
-| 6. Afinamiento GOAT v2 (L9, costo) | [goat_v2.py](src/drffr2/goat_v2.py) | `goat_v2.yaml` | [goat_v2/](reports/goat_v2/) → modelo `goat3_boosting` |
-| 7. Validación anidada del procedimiento GOAT completo | [goat_anidado.py](src/drffr2/goat_anidado.py) | `goat_anidado.yaml` | [goat_anidado/](reports/goat_anidado/) |
+| 5. Afinamiento GOAT (L18, 2 respuestas), fuera del paper | [goat_green.py](src/drffr2/goat_green.py) | `goat_green.yaml` | [goat_green/](reports/goat_green/) |
+| 6. Afinamiento GOAT v2 (L9, costo), fuera del paper | [goat_v2.py](src/drffr2/goat_v2.py) | `goat_v2.yaml` | [goat_v2/](reports/goat_v2/) → modelo `goat3_boosting` |
+| 7. Validación anidada con un dron fuera: pliegues internos, N0, VGG16 + kNN y clase mayoritaria (y el procedimiento GOAT, fuera del paper) | [goat_anidado.py](src/drffr2/goat_anidado.py) | `goat_anidado.yaml` | [goat_anidado/](reports/goat_anidado/) |
 | 8. Espectrograma rápido (NumPy, sin Matplotlib) | [espectrograma_rapido.py](src/drffr2/espectrograma_rapido.py) | `espectrograma_numpy.yaml` | [espectrograma_numpy/](reports/espectrograma_numpy/) |
 | 9. Redes preentrenadas (modelo final) | [redes_preentrenadas.py](src/drffr2/redes_preentrenadas.py) | `redes_preentrenadas.yaml` | [redes_preentrenadas/](reports/redes_preentrenadas/) → modelos `mobilenet_small_*` |
 | 10. Costo (portátil y ARM) | [costo.py](src/drffr2/costo.py) | `costo.yaml`, `costo_arm.yaml` | [costo/](reports/costo/), [costo_arm/](reports/costo_arm/) |
 | 10b. Clasificadores clásicos (logística, LDA, kNN, SVM, Random Forest, XGBoost) frente a rasgos profundos | [comparacion_clasificadores.py](src/drffr2/comparacion_clasificadores.py) | `comparacion_clasificadores.yaml` | [comparacion_clasificadores/](reports/comparacion_clasificadores/) |
 | 10c. Control de H1: MobileNetV3-Small preentrenada frente a pesos aleatorios, píxeles 32 × 32 y PCA de píxeles | [control_representacion.py](src/drffr2/control_representacion.py) | `control_representacion.yaml` | [control_representacion/](reports/control_representacion/) |
+| 10d. Comparaciones múltiples: Friedman, signos por dron con Holm y diferencias con IC (sobre las predicciones de 10b y 10c) | [comparaciones_multiples.py](src/drffr2/comparaciones_multiples.py) | — | [comparacion_clasificadores/comparaciones_multiples.json](reports/comparacion_clasificadores/comparaciones_multiples.json) |
 | 11. Inferencia / despliegue | [predecir.py](src/drffr2/predecir.py) | — | verificación en [arm/](reports/arm/) |
 | 12. Robustez — otros estados/bandas | [generalizacion.py](src/drffr2/generalizacion.py) | `generalizacion.yaml` | [generalizacion/](reports/generalizacion/) |
 | 12b. Robustez — receptor simulado | [receptor_50mhz.py](src/drffr2/receptor_50mhz.py) | `receptor_50mhz.yaml` | [receptor_50mhz/](reports/receptor_50mhz/) |
@@ -51,18 +52,18 @@ Verificado contra el código y, para las figuras, contra las imágenes generadas
 |---|---|
 | Tabla I (distribución de drones) | [data/manifests/particion_por_unidad.csv](data/manifests/particion_por_unidad.csv) + [eda.py](src/drffr2/eda.py) |
 | Figura 1 (esquema del modelo) | Diagrama manual, basado en el pipeline de [espectrograma_rapido.py](src/drffr2/espectrograma_rapido.py) + [redes_preentrenadas.py](src/drffr2/redes_preentrenadas.py) |
-| Figura 2 (exactitud con drones no vistos, IC 95 %) | [reports/figuras_paper/fig2_exactitud.png](reports/figuras_paper/fig2_exactitud.png) ← [figuras_paper.py](src/drffr2/figuras_paper.py), desde los `resumen.json` de [goat_anidado/](reports/goat_anidado/) (gradient boosting con 14 y 3 rasgos, VGG16 + kNN, clase mayoritaria), [redes_preentrenadas/](reports/redes_preentrenadas/) (MobileNetV3-Large + RL) y [espectrograma_numpy/](reports/espectrograma_numpy/) (MobileNetV3-Small + RL) *(verificado: idéntica a la del paper)* |
+| Figura 2 (exactitud con drones no vistos, IC 95 %) | [reports/figuras_paper/fig2_exactitud.png](reports/figuras_paper/fig2_exactitud.png) ← [figuras_paper.py](src/drffr2/figuras_paper.py), desde los `resumen.json` de [goat_anidado/](reports/goat_anidado/) (gradient boosting con 14 rasgos, VGG16 + kNN, clase mayoritaria), [comparacion_clasificadores/](reports/comparacion_clasificadores/) (Random Forest), [redes_preentrenadas/](reports/redes_preentrenadas/) (MobileNetV3-Large + RL) y [espectrograma_numpy/](reports/espectrograma_numpy/) (MobileNetV3-Small + RL) *(verificado: idéntica a la del paper)* |
 | Tabla II (clasificadores clásicos frente a rasgos profundos) | [reports/comparacion_clasificadores/tabla.csv](reports/comparacion_clasificadores/tabla.csv) ← [comparacion_clasificadores.py](src/drffr2/comparacion_clasificadores.py) |
-| Tabla III (procedimiento GOAT) | [goat_green.py](src/drffr2/goat_green.py) (etapas 1-2, L18) + [goat_v2.py](src/drffr2/goat_v2.py) (etapa 3, L9) |
-| Tabla IV (GOAT vs. exhaustiva) | [reports/goat_v2/l9.csv](reports/goat_v2/l9.csv) y [exhaustiva.csv](reports/goat_v2/exhaustiva.csv) ← [goat_v2.py](src/drffr2/goat_v2.py) |
+| Sección V.B (Friedman, Holm y diferencias con IC por drones) | [reports/comparacion_clasificadores/comparaciones_multiples.json](reports/comparacion_clasificadores/comparaciones_multiples.json) ← [comparaciones_multiples.py](src/drffr2/comparaciones_multiples.py) |
 | Figura 3 (curva ROC) | [reports/auditoria/B5_roc_pr.png](reports/auditoria/B5_roc_pr.png) ← [auditoria.py:b5_roc_pr](src/drffr2/auditoria.py) *(verificado: mismos valores de AUC)* |
 | Figura 4 (curva de aprendizaje) | **Solo en** [notebooks/02_benchmark.ipynb](notebooks/02_benchmark.ipynb), sección 6 — no tiene script equivalente en `src/drffr2/` |
-| Tabla V (costo portátil) | [reports/costo/](reports/costo/) ← [costo.py](src/drffr2/costo.py) |
+| Tabla III (costo portátil) | [reports/costo/](reports/costo/) ← [costo.py](src/drffr2/costo.py) |
 | Figura 5 (frontera exactitud-costo) | [reports/figuras_paper/fig5_frontera.png](reports/figuras_paper/fig5_frontera.png) ← [figuras_paper.py](src/drffr2/figuras_paper.py), desde [reports/costo/tabla_costo.csv](reports/costo/tabla_costo.csv) *(verificado: idéntica a la del paper)* |
 | Figura 6 (foto del montaje) | Fotografía, no generada por código (archivo de imagen en la raíz del repo) |
 | Figura 7 (latencia por decisión) | [reports/auditoria/A3_requisito.png](reports/auditoria/A3_requisito.png) ← [auditoria.py:a3_requisito](src/drffr2/auditoria.py) *(verificado: mismos valores)* |
-| Tabla VI (costo en la Pi) | [reports/costo_arm/](reports/costo_arm/) ← [costo.py](src/drffr2/costo.py) con `costo_arm.yaml` |
+| Tabla IV (costo en la Pi) | [reports/costo_arm/](reports/costo_arm/) ← [costo.py](src/drffr2/costo.py) con `costo_arm.yaml` |
 | Figura 8 (robustez) | [reports/auditoria/B1_forest.png](reports/auditoria/B1_forest.png) ← [auditoria.py:b1_forest](src/drffr2/auditoria.py), que combina [generalizacion.py](src/drffr2/generalizacion.py), [receptor_50mhz.py](src/drffr2/receptor_50mhz.py) y [reports/arm/](reports/arm/) *(verificado: mismos valores)* |
+| Tabla V (registros previos) | Los commits que lista la tabla (`git show <hash>`): cada uno fija el diseño y la regla de decisión antes de los resultados |
 
 ## 4. Los 4 modelos finales
 
@@ -70,7 +71,7 @@ Verificado contra el código y, para las figuras, contra las imágenes generadas
 |---|---|---|
 | `mobilenet_small_logistica` | [redes_preentrenadas.py](src/drffr2/redes_preentrenadas.py) (versión Matplotlib) | [models/mobilenet_small_logistica.json](models/mobilenet_small_logistica.json) |
 | `mobilenet_small_numpy_logistica` **(desplegado)** | [redes_preentrenadas.py](src/drffr2/redes_preentrenadas.py) + [espectrograma_rapido.py](src/drffr2/espectrograma_rapido.py) | [models/mobilenet_small_numpy_logistica.json](models/mobilenet_small_numpy_logistica.json) |
-| `goat3_boosting` | [goat_v2.py](src/drffr2/goat_v2.py) (`exportar`) | [models/goat3_boosting.json](models/goat3_boosting.json) |
+| `goat3_boosting` (fuera del paper) | [goat_v2.py](src/drffr2/goat_v2.py) (`exportar`) | [models/goat3_boosting.json](models/goat3_boosting.json) |
 | `n0_boosting` | [n0.py](src/drffr2/n0.py) | [models/n0_boosting.json](models/n0_boosting.json) |
 
 Integridad: [models/SHA256SUMS](models/SHA256SUMS). La inferencia ([predecir.py](src/drffr2/predecir.py)) verifica estos hashes antes de predecir.
@@ -92,7 +93,7 @@ Las redes no se implementan en este repositorio: MobileNetV3 y VGG16 son las de 
 | 7. Carga con verificación SHA-256 de los pesos | [predecir.py:50](src/drffr2/predecir.py#L50) (`cargar_red`) |
 | Modelo entrenado (22 KB) y metadatos | [models/mobilenet_small_numpy_logistica.joblib](models/mobilenet_small_numpy_logistica.joblib), [.json](models/mobilenet_small_numpy_logistica.json) |
 
-**Demás modelos y GOAT:**
+**Demás modelos, comparaciones y GOAT (este último, fuera del paper desde el 26-oct):**
 
 | Modelo o método | Dónde |
 |---|---|
@@ -100,6 +101,7 @@ Las redes no se implementan en este repositorio: MobileNetV3 y VGG16 son las de 
 | Gradient boosting con 14 rasgos (N0) | [n0.py:43](src/drffr2/n0.py#L43), [goat_green.py:237](src/drffr2/goat_green.py#L237) (`HistGradientBoostingClassifier`) |
 | Los 14 rasgos escalares | [rasgos.py](src/drffr2/rasgos.py); versión comentada en [rasgos_explicado.py](rasgos_explicado.py) |
 | Logística, LDA, kNN, SVM, Random Forest y XGBoost (Tabla II) | [comparacion_clasificadores.py:29](src/drffr2/comparacion_clasificadores.py#L29) (`crear`) |
+| Friedman, signos por dron con Holm y diferencias con IC (sección V.B) | [comparaciones_multiples.py:29](src/drffr2/comparaciones_multiples.py#L29) (`holm`), [comparaciones_multiples.py:49](src/drffr2/comparaciones_multiples.py#L49) (`diferencia_bootstrap`), [comparaciones_multiples.py:60](src/drffr2/comparaciones_multiples.py#L60) (`comparar`) |
 | GOAT: arreglo L9, efectos y modelo aditivo | [goat_v2.py:26](src/drffr2/goat_v2.py#L26), [goat_v2.py:115](src/drffr2/goat_v2.py#L115) (`efectos`) |
 | GOAT: L18, S/N de Taguchi, ANOVA y análisis relacional gris | [goat_green.py:275](src/drffr2/goat_green.py#L275) (S/N), [goat_green.py:279-302](src/drffr2/goat_green.py#L279-L302) |
 | GOAT repetido dentro de cada pliegue | [goat_anidado.py:87](src/drffr2/goat_anidado.py#L87) (`procedimiento_goat`) |

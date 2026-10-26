@@ -1,0 +1,204 @@
+{
+  "modelos": [
+    "logistica",
+    "lda",
+    "knn",
+    "svm_rbf",
+    "random_forest",
+    "xgboost",
+    "gradient_boosting",
+    "vgg16_knn",
+    "mobilenet_logistica"
+  ],
+  "drones": 20,
+  "capturas": 113,
+  "friedman": {
+    "chi2": 42.7799862919808,
+    "gl": 8,
+    "p_valor": 9.663239869349278e-07
+  },
+  "propuesto_frente_a": [
+    {
+      "rival": "logistica",
+      "nombre": "Regresión logística",
+      "diferencia_puntos": 33.6283185840708,
+      "IC95": [
+        16.500886855862586,
+        49.60365853658536
+      ],
+      "mcnemar_capturas": {
+        "solo_acierta_a": 39,
+        "solo_acierta_b": 1,
+        "p_valor": 7.457856554538012e-11
+      },
+      "signos_por_dron": {
+        "drones_mejor_a": 12,
+        "drones_mejor_b": 1,
+        "empates": 7,
+        "p_valor": 0.00341796875,
+        "p_holm": 0.02392578125
+      }
+    },
+    {
+      "rival": "lda",
+      "nombre": "LDA",
+      "diferencia_puntos": 37.16814159292036,
+      "IC95": [
+        18.179079956188392,
+        55.55555555555556
+      ],
+      "mcnemar_capturas": {
+        "solo_acierta_a": 43,
+        "solo_acierta_b": 1,
+        "p_valor": 5.115907697472721e-12
+      },
+      "signos_por_dron": {
+        "drones_mejor_a": 11,
+        "drones_mejor_b": 1,
+        "empates": 8,
+        "p_valor": 0.00634765625,
+        "p_holm": 0.025390625
+      }
+    },
+    {
+      "rival": "knn",
+      "nombre": "kNN",
+      "diferencia_puntos": 28.31858407079646,
+      "IC95": [
+        14.285714285714286,
+        41.904761904761905
+      ],
+      "mcnemar_capturas": {
+        "solo_acierta_a": 33,
+        "solo_acierta_b": 1,
+        "p_valor": 4.0745362639427185e-09
+      },
+      "signos_por_dron": {
+        "drones_mejor_a": 11,
+        "drones_mejor_b": 1,
+        "empates": 8,
+        "p_valor": 0.00634765625,
+        "p_holm": 0.025390625
+      }
+    },
+    {
+      "rival": "svm_rbf",
+      "nombre": "SVM (kernel RBF)",
+      "diferencia_puntos": 26.548672566371682,
+      "IC95": [
+        12.16113841113841,
+        39.49605768233219
+      ],
+      "mcnemar_capturas": {
+        "solo_acierta_a": 32,
+        "solo_acierta_b": 2,
+        "p_valor": 6.938353180885315e-08
+      },
+      "signos_por_dron": {
+        "drones_mejor_a": 12,
+        "drones_mejor_b": 1,
+        "empates": 7,
+        "p_valor": 0.00341796875,
+        "p_holm": 0.02392578125
+      }
+    },
+    {
+      "rival": "random_forest",
+      "nombre": "Random Forest",
+      "diferencia_puntos": 18.58407079646018,
+      "IC95": [
+        6.993067226890757,
+        30.485119047619037
+      ],
+      "mcnemar_capturas": {
+        "solo_acierta_a": 22,
+        "solo_acierta_b": 1,
+        "p_valor": 5.7220458984375e-06
+      },
+      "signos_por_dron": {
+        "drones_mejor_a": 10,
+        "drones_mejor_b": 1,
+        "empates": 9,
+        "p_valor": 0.01171875,
+        "p_holm": 0.025390625
+      }
+    },
+    {
+      "rival": "xgboost",
+      "nombre": "XGBoost",
+      "diferencia_puntos": 21.238938053097346,
+      "IC95": [
+        10.617140195621799,
+        32.0818555823521
+      ],
+      "mcnemar_capturas": {
+        "solo_acierta_a": 25,
+        "solo_acierta_b": 1,
+        "p_valor": 8.046627044677734e-07
+      },
+      "signos_por_dron": {
+        "drones_mejor_a": 12,
+        "drones_mejor_b": 1,
+        "empates": 7,
+        "p_valor": 0.00341796875,
+        "p_holm": 0.02392578125
+      }
+    },
+    {
+      "rival": "gradient_boosting",
+      "nombre": "Gradient boosting (N0)",
+      "diferencia_puntos": 21.238938053097346,
+      "IC95": [
+        11.106442577030812,
+        32.433587433587434
+      ],
+      "mcnemar_capturas": {
+        "solo_acierta_a": 25,
+        "solo_acierta_b": 1,
+        "p_valor": 8.046627044677734e-07
+      },
+      "signos_por_dron": {
+        "drones_mejor_a": 13,
+        "drones_mejor_b": 1,
+        "empates": 6,
+        "p_valor": 0.0018310546875,
+        "p_holm": 0.0146484375
+      }
+    },
+    {
+      "rival": "vgg16_knn",
+      "nombre": "VGG16 + kNN (Swinney y Woods)",
+      "diferencia_puntos": 3.5398230088495577,
+      "IC95": [
+        0.0,
+        8.850092777619183
+      ],
+      "mcnemar_capturas": {
+        "solo_acierta_a": 4,
+        "solo_acierta_b": 0,
+        "p_valor": 0.125
+      },
+      "signos_por_dron": {
+        "drones_mejor_a": 2,
+        "drones_mejor_b": 0,
+        "empates": 18,
+        "p_valor": 0.5,
+        "p_holm": 0.5
+      }
+    }
+  ],
+  "familia_H1": {
+    "pruebas": [
+      "signos frente a Random Forest",
+      "signos frente a pesos aleatorios (control)"
+    ],
+    "p_valor": [
+      0.01171875,
+      0.015625
+    ],
+    "p_holm": [
+      0.0234375,
+      0.0234375
+    ]
+  }
+}
