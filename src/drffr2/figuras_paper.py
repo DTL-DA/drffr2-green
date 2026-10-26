@@ -19,7 +19,7 @@ ANCHO = 3.4
 FILAS_FIG2 = [("MobileNetV3-Small + RL (propuesto)", "reports/espectrograma_numpy/resumen.json", "procedimiento", AZUL),
               ("MobileNetV3-Large + RL", "reports/redes_preentrenadas/resumen.json", "mobilenet_v3_large_mejor", AZUL),
               ("VGG16 + kNN (referencia)", "reports/goat_anidado/resumen.json", "swinney", AQUA),
-              ("Gradient boosting, 3 rasgos (GOAT)", "reports/goat_anidado/resumen.json", "goat_v2_fija", NARANJA),
+              ("Random Forest, 14 rasgos", "reports/comparacion_clasificadores/resumen.json", "random_forest", NARANJA),
               ("Gradient boosting, 14 rasgos (N0)", "reports/goat_anidado/resumen.json", "n0", NARANJA),
               ("Clase mayoritaria", "reports/goat_anidado/resumen.json", "dummy", GRIS)]
 
@@ -27,12 +27,12 @@ FILAS_FIG2 = [("MobileNetV3-Small + RL (propuesto)", "reports/espectrograma_nump
 ETIQUETAS_FIG5 = {("MobileNetV3-Small (NumPy)", "segmento 80 ms"): ("Small, NumPy (80 ms)", (4, -9)),
                   ("MobileNetV3-Small (NumPy)", "captura"): ("Small, NumPy (1,4 s)", (-4, 5)),
                   ("VGG16 + kNN (Swinney)", "captura"): ("VGG16 (1,4 s)", (0, -10)),
-                  ("3 rasgos (GOAT v2)", "captura"): ("GB, 3 rasgos (GOAT)", (4, 3)),
                   ("N0 (14 rasgos)", "captura"): ("GB, 14 rasgos (N0)", (4, -8)),
                   ("MobileNetV3-Small", "captura"): ("Small, Matplotlib (1,4 s)", (0, 6)),
                   ("MobileNetV3-Small", "segmento 80 ms"): ("Small, Matplotlib (80 ms)", (0, 5)),
                   ("MobileNetV3-Large", "captura"): ("Large (1,4 s)", (-4, -10)),
                   ("MobileNetV3-Large", "segmento 80 ms"): ("Large (80 ms)", (4, -8))}
+FUERA_FIG5 = {"3 rasgos (GOAT v2)"}   # el paper ya no usa GOAT: sus rasgos escalares son los de la Tabla II
 
 
 def leer(ruta) -> dict:
@@ -85,6 +85,7 @@ def fig5_frontera(ruta):
     plt = estilo()
     t = pd.read_csv(RAIZ / "reports/costo/tabla_costo.csv")
     t = t[(t["hilos"] == 1) & ((t["unidad_decision"] == "captura") | t["exactitud"].notna())]
+    t = t[~t["nombre"].isin(FUERA_FIG5)]
     color = lambda n: AQUA if "VGG16" in n else (NARANJA if "rasgos" in n else AZUL)
     fig, ax = plt.subplots(figsize=(ANCHO, 2.5))
     for _, r in t.iterrows():
