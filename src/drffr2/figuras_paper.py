@@ -1,8 +1,8 @@
-"""Figuras 1, 2 y 5 del paper IEEE, a ancho de columna (3,4 in), desde los reportes ya generados.
+"""Figuras 1, 2, 3 y 5 del paper IEEE, a ancho de columna (3,4 in), desde los reportes ya generados.
 
 Los modelos se nombran por clasificador y representación (RL = regresión logística, GB = gradient boosting).
 
-Uso:  python -m drffr2.figuras_paper          # escribe reports/figuras_paper/fig2_exactitud.png y fig5_frontera.png
+Uso:  python -m drffr2.figuras_paper          # escribe fig2_exactitud.png, fig3_confusion_dron.png y fig5_frontera.png
       python -m drffr2.figuras_paper --fig1   # además fig1_modelo.png (necesita DRFFR2_CACHE con las imágenes)
 """
 import argparse
@@ -110,6 +110,51 @@ def fig5_frontera(ruta):
     plt.close(fig)
 
 
+def fig3_confusion_dron(ruta):
+    """Matriz de confusión por dron del modelo propuesto en la validación anidada: una fila por dron (la unidad de la
+    evaluación), el % de sus segmentos de 80 ms asignado a cada modelo y las capturas que acierta."""
+    import numpy as np
+    from matplotlib.colors import LinearSegmentedColormap
+
+    from drffr2.referencia_swinney import proba_por_captura
+
+    s = pd.read_csv(RAIZ / "reports/espectrograma_numpy/por_segmento.csv")
+    s = s[s["modelo_eval"] == "procedimiento"]
+    clases = ["mavicAir2", "mavicAir2s", "mini4PRO"]
+    P = s[["p0", "p1", "p2"]].to_numpy()
+    s = s.assign(pred=P.argmax(1))
+    drones = sorted(s["unidad"].unique(), key=lambda u: (clases.index(u.rsplit("_", 1)[0]), int(u.rsplit("_", 1)[1])))
+    M, capturas = [], []
+    for u in drones:
+        d = s[s["unidad"] == u]
+        M.append([100 * (d["pred"] == k).mean() for k in range(3)])
+        _, Pc = proba_por_captura(d[["p0", "p1", "p2"]].to_numpy(), d["archivo"].to_numpy())
+        capturas.append((int((Pc.argmax(1) == d["real"].iloc[0]).sum()), len(Pc)))
+    M = np.array(M)
+    plt = estilo()
+    fig, ax = plt.subplots(figsize=(ANCHO, 3.3))
+    ax.imshow(M, cmap=LinearSegmentedColormap.from_list("azul", ["#ffffff", AZUL]), vmin=0, vmax=100, aspect="auto")
+    for i, (bien, total) in enumerate(capturas):
+        for j in range(3):
+            v = M[i, j]
+            ax.text(j, i, f"{v:.1f}".replace(".", ",") if 0 < v < 100 else f"{v:.0f}", ha="center", va="center",
+                    fontsize=6, color="white" if v > 60 else TINTA2)
+        ax.text(3, i, f"{bien}/{total}", ha="center", va="center", fontsize=6, color=NARANJA if bien < total else TINTA2)
+    for y in (7.5, 14.5):
+        ax.axhline(y, color=TINTA2, linewidth=0.6)
+    ax.set_xticks(range(4), clases + ["Capturas\nacertadas"], fontsize=6.5)
+    ax.set_yticks(range(len(drones)), drones, fontsize=6)
+    ax.set_xlim(-0.5, 3.5)
+    ax.tick_params(length=0)
+    ax.set_xlabel("Modelo asignado (% de los segmentos de 80 ms de cada dron)", fontsize=6.5)
+    ax.xaxis.set_label_position("top")
+    ax.xaxis.tick_top()
+    for borde in ax.spines.values():
+        borde.set_visible(False)
+    fig.savefig(ruta, bbox_inches="tight", facecolor="white")
+    plt.close(fig)
+
+
 def fig1_modelo(ruta, esquema, imagenes):
     """Esquema del modelo (diagrama manual, `esquema`) y debajo el espectrograma de 80 ms del primer segmento de una
     captura de cada modelo, tal como entra a la red (imágenes de drffr2.espectrograma_rapido en `imagenes`)."""
@@ -149,6 +194,7 @@ def main(argv=None):
     salida = RAIZ / a.salida
     salida.mkdir(parents=True, exist_ok=True)
     fig2_exactitud(salida / "fig2_exactitud.png")
+    fig3_confusion_dron(salida / "fig3_confusion_dron.png")
     fig5_frontera(salida / "fig5_frontera.png")
     if a.fig1:
         from drffr2.config import dir_cache
