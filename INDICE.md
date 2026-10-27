@@ -8,7 +8,7 @@ Verificado contra el código y, para las figuras, contra las imágenes generadas
 
 | Carpeta | Contenido |
 |---|---|
-| [src/drffr2/](src/drffr2/) | Los 31 scripts del pipeline (uno por experimento o etapa) |
+| [src/drffr2/](src/drffr2/) | Los 32 scripts del pipeline (uno por experimento o etapa) |
 | [configs/](configs/) | Un YAML por experimento: semilla, partición, hiperparámetros — lo que hay que fijar *antes* de correr |
 | [reports/](reports/) | Salida de cada experimento: `resumen.json`, CSVs y figuras `.png`, una subcarpeta por config |
 | [models/](models/) | Los 4 modelos finales entrenados (`.joblib` + `.json` con metadata + `SHA256SUMS`) |
@@ -42,7 +42,8 @@ Verificado contra el código y, para las figuras, contra las imágenes generadas
 | 12c. Robustez — modelos no vistos | [modelos_no_vistos.py](src/drffr2/modelos_no_vistos.py) | `modelos_no_vistos.yaml` | [modelos_no_vistos/](reports/modelos_no_vistos/) |
 | 13. Verificación de fuga | [lodo.py](src/drffr2/lodo.py) | — | — |
 | 14. Auditoría final (figuras del paper) | [auditoria.py](src/drffr2/auditoria.py) | `auditoria.yaml` | [auditoria/](reports/auditoria/) |
-| 14b. Figuras 2 y 5 del paper | [figuras_paper.py](src/drffr2/figuras_paper.py) | — | [figuras_paper/](reports/figuras_paper/) |
+| 14b. Figuras 1, 2 y 5 del paper | [figuras_paper.py](src/drffr2/figuras_paper.py) | — | [figuras_paper/](reports/figuras_paper/) |
+| 14c. Sobreajuste (entrenamiento frente a fuera de pliegue) y matriz de confusión del modelo propuesto | [sobreajuste.py](src/drffr2/sobreajuste.py) | `espectrograma_numpy.yaml` | [espectrograma_numpy/sobreajuste.json](reports/espectrograma_numpy/sobreajuste.json) |
 
 **Fuera del pipeline reportado (exploratorio / trabajo futuro):** [deteccion_datos.py](src/drffr2/deteccion_datos.py), [deteccion_eval.py](src/drffr2/deteccion_eval.py), [deteccion_sondas.py](src/drffr2/deteccion_sondas.py), [deteccion_v2.py](src/drffr2/deteccion_v2.py) — detección dron/no-dron a 2,4 GHz. El paper la deja explícitamente como trabajo futuro (sección VII), así que estos scripts no corresponden a ninguna tabla o figura del documento actual.
 
@@ -51,7 +52,8 @@ Verificado contra el código y, para las figuras, contra las imágenes generadas
 | Elemento del paper | De dónde sale |
 |---|---|
 | Tabla I (distribución de drones) | [data/manifests/particion_por_unidad.csv](data/manifests/particion_por_unidad.csv) + [eda.py](src/drffr2/eda.py) |
-| Figura 1 (esquema del modelo) | Diagrama manual, basado en el pipeline de [espectrograma_rapido.py](src/drffr2/espectrograma_rapido.py) + [redes_preentrenadas.py](src/drffr2/redes_preentrenadas.py) |
+| Figura 1 (esquema del modelo y espectrograma de cada modelo) | [reports/figuras_paper/fig1_modelo.png](reports/figuras_paper/fig1_modelo.png) ← `python -m drffr2.figuras_paper --fig1`: el esquema manual ([fig1_esquema.png](reports/figuras_paper/fig1_esquema.png)) arriba y, abajo, el primer segmento de 80 ms de una captura de cada modelo desde la caché de [espectrograma_rapido.py](src/drffr2/espectrograma_rapido.py) |
+| Secciones IV.C y V.D (sobreajuste) y V.A (matriz de confusión) | [reports/espectrograma_numpy/sobreajuste.json](reports/espectrograma_numpy/sobreajuste.json) ← [sobreajuste.py](src/drffr2/sobreajuste.py); C elegido por pliegue en [elecciones.csv](reports/espectrograma_numpy/elecciones.csv) |
 | Figura 2 (exactitud con drones no vistos, IC 95 %) | [reports/figuras_paper/fig2_exactitud.png](reports/figuras_paper/fig2_exactitud.png) ← [figuras_paper.py](src/drffr2/figuras_paper.py), desde los `resumen.json` de [goat_anidado/](reports/goat_anidado/) (gradient boosting con 14 rasgos, VGG16 + kNN, clase mayoritaria), [comparacion_clasificadores/](reports/comparacion_clasificadores/) (Random Forest), [redes_preentrenadas/](reports/redes_preentrenadas/) (MobileNetV3-Large + RL) y [espectrograma_numpy/](reports/espectrograma_numpy/) (MobileNetV3-Small + RL) *(verificado: idéntica a la del paper)* |
 | Tabla II (clasificadores clásicos frente a rasgos profundos) | [reports/comparacion_clasificadores/tabla.csv](reports/comparacion_clasificadores/tabla.csv) ← [comparacion_clasificadores.py](src/drffr2/comparacion_clasificadores.py) |
 | Sección V.B (Friedman, Holm y diferencias con IC por drones) | [reports/comparacion_clasificadores/comparaciones_multiples.json](reports/comparacion_clasificadores/comparaciones_multiples.json) ← [comparaciones_multiples.py](src/drffr2/comparaciones_multiples.py) |

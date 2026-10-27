@@ -1,8 +1,9 @@
-"""Figuras 2 y 5 del paper IEEE, a ancho de columna (3,4 in), desde los reportes ya generados.
+"""Figuras 1, 2 y 5 del paper IEEE, a ancho de columna (3,4 in), desde los reportes ya generados.
 
 Los modelos se nombran por clasificador y representación (RL = regresión logística, GB = gradient boosting).
 
-Uso:  python -m drffr2.figuras_paper      # escribe reports/figuras_paper/fig2_exactitud.png y fig5_frontera.png
+Uso:  python -m drffr2.figuras_paper          # escribe reports/figuras_paper/fig2_exactitud.png y fig5_frontera.png
+      python -m drffr2.figuras_paper --fig1   # además fig1_modelo.png (necesita DRFFR2_CACHE con las imágenes)
 """
 import argparse
 import json
@@ -109,14 +110,50 @@ def fig5_frontera(ruta):
     plt.close(fig)
 
 
+def fig1_modelo(ruta, esquema, imagenes):
+    """Esquema del modelo (diagrama manual, `esquema`) y debajo el espectrograma de 80 ms del primer segmento de una
+    captura de cada modelo, tal como entra a la red (imágenes de drffr2.espectrograma_rapido en `imagenes`)."""
+    import io
+
+    import numpy as np
+    from PIL import Image
+
+    plt = estilo()
+    fig, ejes = plt.subplots(1, 3, figsize=(ANCHO, 1.45))
+    for ax, modelo in zip(ejes, ("mavicAir2", "mavicAir2s", "mini4PRO")):
+        archivo = sorted(Path(imagenes).glob(f"{modelo}_1_hover_*.npz"))[0]
+        ax.imshow(np.load(archivo)["espectrograma_numpy"][0], extent=(0, 80, 0, 50), aspect="auto")
+        ax.set_title(modelo, fontsize=7, color=TINTA, pad=3)
+        ax.set_xlabel("Tiempo (ms)", fontsize=6.5)
+        ax.tick_params(labelsize=6, length=2)
+    ejes[0].set_ylabel("Frecuencia (MHz)", fontsize=6.5)
+    for ax in ejes[1:]:
+        ax.set_yticklabels([])
+    buf = io.BytesIO()
+    fig.savefig(buf, dpi=250, bbox_inches="tight", facecolor="white")
+    plt.close(fig)
+    arriba = Image.open(esquema).convert("RGB")
+    abajo = Image.open(buf).convert("RGB")
+    abajo = abajo.resize((arriba.width, round(abajo.height * arriba.width / abajo.width)), Image.LANCZOS)
+    hoja = Image.new("RGB", (arriba.width, arriba.height + 12 + abajo.height), "white")
+    hoja.paste(arriba, (0, 0))
+    hoja.paste(abajo, (0, arriba.height + 12))
+    hoja.save(ruta)
+
+
 def main(argv=None):
-    ap = argparse.ArgumentParser(description="Figuras 2 y 5 del paper desde los reportes")
+    ap = argparse.ArgumentParser(description="Figuras 1, 2 y 5 del paper desde los reportes")
     ap.add_argument("--salida", default="reports/figuras_paper")
+    ap.add_argument("--fig1", action="store_true", help="también la Fig. 1 (necesita DRFFR2_CACHE)")
     a = ap.parse_args(argv)
     salida = RAIZ / a.salida
     salida.mkdir(parents=True, exist_ok=True)
     fig2_exactitud(salida / "fig2_exactitud.png")
     fig5_frontera(salida / "fig5_frontera.png")
+    if a.fig1:
+        from drffr2.config import dir_cache
+
+        fig1_modelo(salida / "fig1_modelo.png", salida / "fig1_esquema.png", dir_cache() / "referencia_numpy" / "imagenes")
     print(f"Figuras en {salida}")
 
 
