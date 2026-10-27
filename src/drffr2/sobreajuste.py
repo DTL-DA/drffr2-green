@@ -1,4 +1,5 @@
-"""Diagnóstico de sobreajuste del modelo propuesto (sección V.D del paper) y su matriz de confusión por captura (V.A).
+"""Diagnóstico de sobreajuste del modelo propuesto (sección V.D del paper), su matriz de confusión por captura (V.A) y
+la redundancia de sus 576 rasgos, que justifica la regularización L2 (IV.C).
 
 En cada uno de los 20 pliegues de la validación anidada se reentrena la regresión logística con el C que eligió el
 procedimiento (reports/espectrograma_numpy/elecciones.csv), sobre los rasgos en caché de MobileNetV3-Small con el
@@ -55,6 +56,21 @@ def diagnosticar(X, y, unidad, archivo, elegido, semilla=42) -> dict:
             "matriz_confusion_captura": confusion_matrix(reales, decididas).tolist(), "pliegues": pliegues}
 
 
+def redundancia(X) -> dict:
+    """Correlación entre los rasgos (estandarizados): media de |r| entre pares, % de pares con |r| > 0,8, componentes
+    principales para el 90, 95 y 99 % de la varianza y número de condición de la covarianza."""
+    X = np.asarray(X, dtype=float)
+    X = X[:, X.std(0) > 1e-8]
+    Z = (X - X.mean(0)) / X.std(0)
+    r = np.abs(np.corrcoef(Z, rowvar=False)[np.triu_indices(Z.shape[1], 1)])
+    valores = np.linalg.eigvalsh(np.cov(Z, rowvar=False))[::-1]
+    acumulada = np.cumsum(valores) / valores.sum()
+    return {"rasgos": int(Z.shape[1]), "correlacion_media_abs": float(r.mean()),
+            "pares_r_mayor_0_8_pct": float(100 * (r > 0.8).mean()),
+            "componentes": {str(q): int(np.searchsorted(acumulada, q / 100) + 1) for q in (90, 95, 99)},
+            "numero_condicion": float(valores[0] / max(valores[-1], 1e-12))}
+
+
 def main(argv=None):
     from drffr2.config import cargar_config
     from drffr2.redes_preentrenadas import Datos
@@ -67,12 +83,16 @@ def main(argv=None):
     X = np.asarray(d.X("mobilenet_v3_small", "espectrograma_numpy", "global"))
     salida = RAIZ / cfg["reportes"]
     elegido = pd.read_csv(salida / "elecciones.csv").set_index("unidad_fuera")["hiper"].to_dict()
-    res = {"clases": d.clases, **diagnosticar(X, d.y, d.unidad, d.archivo, elegido, cfg["semilla"])}
+    res = {"clases": d.clases, **diagnosticar(X, d.y, d.unidad, d.archivo, elegido, cfg["semilla"]),
+           "redundancia_rasgos": redundancia(X)}
     (salida / "sobreajuste.json").write_text(json.dumps(res, indent=2, ensure_ascii=False), encoding="utf-8")
     e, f = res["entrenamiento"], res["fuera_de_pliegue"]
     print(f"Entrenamiento: {100 * e['segmento']:.1f} % por segmento, {100 * e['captura']:.1f} % por captura")
     print(f"Fuera de pliegue: {100 * f['segmento']:.1f} % por segmento, {100 * f['captura']:.1f} % por captura")
     print("Matriz de confusión por captura (filas reales):", res["matriz_confusion_captura"])
+    rd = res["redundancia_rasgos"]
+    print(f"Rasgos: |r| medio {rd['correlacion_media_abs']:.2f}; componentes para el 95 %: {rd['componentes']['95']}; "
+          f"número de condición {rd['numero_condicion']:.1e}")
 
 
 if __name__ == "__main__":

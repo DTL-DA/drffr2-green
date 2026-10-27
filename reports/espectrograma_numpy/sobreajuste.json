@@ -154,5 +154,16 @@
       "entrenamiento_segmento": 1.0,
       "entrenamiento_captura": 1.0
     }
-  ]
+  ],
+  "redundancia_rasgos": {
+    "rasgos": 576,
+    "correlacion_media_abs": 0.20256210740057926,
+    "pares_r_mayor_0_8_pct": 0.04045893719806763,
+    "componentes": {
+      "90": 67,
+      "95": 125,
+      "99": 286
+    },
+    "numero_condicion": 107268.36796265596
+  }
 }

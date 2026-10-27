@@ -11,6 +11,14 @@ def test_por_captura_promedia_los_segmentos_de_cada_captura():
     assert reales.tolist() == [0, 1] and decididas.tolist() == [0, 1]
 
 
+def test_redundancia_detecta_columnas_repetidas():
+    rng = np.random.default_rng(0)
+    base = rng.normal(size=(500, 3))
+    X = np.hstack([base, base + 1e-3 * rng.normal(size=(500, 3))])   # 6 rasgos que en realidad son 3
+    rd = so.redundancia(X)
+    assert rd["componentes"]["95"] == 3 and rd["pares_r_mayor_0_8_pct"] > 0
+
+
 def test_diagnostico_con_clases_separables_no_tiene_brecha():
     rng = np.random.default_rng(0)
     unidad = np.repeat([f"u{k}" for k in range(6)], 20)
