@@ -1,0 +1,5 @@
+# Lo que se construye o se regenera con `python -m drffr2.encapsular` (los pesos se verifican con SHA256SUMS)
+dist/
+__pycache__/
+*.egg-info/
+identificador_dron/modelo/*.pth
