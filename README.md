@@ -261,4 +261,6 @@ Zheng et al. (2026). DRFF-R2. Science Data Bank. https://doi.org/10.57760/scienc
 
 ## Licencia
 
-Por definir.
+El código de este repositorio se distribuye con la licencia MIT (ver [LICENSE](LICENSE)). La licencia no cubre los
+datos: el conjunto DRFF-R2 es de sus autores y se distribuye con su propia licencia, CC BY 4.0. Los pesos de
+MobileNetV3-Small y VGG16 son los de torchvision, con su licencia.
