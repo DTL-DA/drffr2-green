@@ -1,0 +1,72 @@
+elemento,afirmacion,articulo,repositorio,archivo,commit,estado
+"V.A, Fig. 3",Exactitud por captura del modelo propuesto (%),98.2,98.2,reports/espectrograma_numpy/resumen.json,475804d,coincide
+"V.A, VII",Exactitud por segmento de 80 ms (%),96.6,96.6,reports/espectrograma_numpy/sobreajuste.json,67e6674,coincide
+V.A,Exactitud promedio por dron (%),96.7,96.7,reports/comparacion_clasificadores/por_captura.csv,d1f6fd3,coincide
+"V.A, VI.A",Límite inferior del IC 95 % por captura (%),93.5,93.5,reports/comparacion_clasificadores/resumen.json,d1f6fd3,coincide
+Tabla III,F1 macro del modelo propuesto,0.984,0.984,reports/comparacion_clasificadores/resumen.json,d1f6fd3,coincide
+Tabla III,Exactitud de VGG16 + kNN (referencia),0.947,0.947,reports/comparacion_clasificadores/resumen.json,d1f6fd3,coincide
+Tabla III,Exactitud de Random Forest (14 rasgos),0.796,0.796,reports/comparacion_clasificadores/resumen.json,d1f6fd3,coincide
+Tabla III,Exactitud de la regresión logística (14 rasgos),0.646,0.646,reports/comparacion_clasificadores/resumen.json,d1f6fd3,coincide
+"Tabla III, V.A",Exactitud de la clase mayoritaria,0.133,0.133,reports/comparacion_clasificadores/resumen.json,d1f6fd3,coincide
+V.B,"Friedman, chi cuadrado (9 modelos, 8 g.l.)",42.8,42.8,reports/comparacion_clasificadores/comparaciones_multiples.json,d11f6d7,coincide
+V.B,Frente a la VGG16: capturas que acierta solo el propuesto,4,4.0,reports/comparacion_clasificadores/comparaciones_multiples.json,d11f6d7,coincide
+V.B,Frente a la VGG16: capturas que acierta solo la referencia,0,0.0,reports/comparacion_clasificadores/comparaciones_multiples.json,d11f6d7,coincide
+V.B,"Frente a la VGG16: McNemar, p",0.125,0.125,reports/comparacion_clasificadores/comparaciones_multiples.json,d11f6d7,coincide
+V.B,"Frente a la VGG16: signos por dron con Holm, p",0.5,0.5,reports/comparacion_clasificadores/comparaciones_multiples.json,d11f6d7,coincide
+V.B,Frente a la VGG16: diferencia (puntos),3.5,3.5,reports/comparacion_clasificadores/comparaciones_multiples.json,d11f6d7,coincide
+V.B,"Frente a la VGG16: IC 95 % de la diferencia, superior",8.9,8.9,reports/comparacion_clasificadores/comparaciones_multiples.json,d11f6d7,coincide
+V.B,"Holm frente a los 7 de rasgos escalares, p mínimo",0.015,0.015,reports/comparacion_clasificadores/comparaciones_multiples.json,d11f6d7,coincide
+V.B,"Holm frente a los 7 de rasgos escalares, p máximo",0.025,0.025,reports/comparacion_clasificadores/comparaciones_multiples.json,d11f6d7,coincide
+V.B,Frente a Random Forest: capturas a favor,22,22.0,reports/comparacion_clasificadores/comparaciones_multiples.json,d11f6d7,coincide
+V.B,Frente a Random Forest: diferencia (puntos),18.6,18.6,reports/comparacion_clasificadores/comparaciones_multiples.json,d11f6d7,coincide
+"V.A, control de H1",MobileNetV3-Small con pesos aleatorios (%),86.7,86.7,reports/control_representacion/resumen.json,05a37db,coincide
+"V.A, control de H1",Píxeles reducidos a 32 x 32 (%),78.8,78.8,reports/control_representacion/resumen.json,05a37db,coincide
+"V.A, control de H1",PCA de los píxeles (%),61.9,61.9,reports/control_representacion/resumen.json,05a37db,coincide
+"V.A, control de H1",Capturas que acierta solo la red preentrenada,13,13.0,reports/control_representacion/resumen.json,05a37db,coincide
+"V.A, control de H1","Signos por dron frente a la aleatoria, p",0.016,0.016,reports/control_representacion/resumen.json,05a37db,coincide
+V.C,"N0 en la tarea de DRFF-R2, partición de los autores (%)",59.3,59.3,reports/protocolo_A_v2/n0_estado_dron_fuera.json,fe05e94,coincide
+V.C,"N0 en la tarea de DRFF-R2, con el dron fuera (%)",7.7,7.7,reports/protocolo_A_v2/n0_estado_dron_fuera.json,fe05e94,coincide
+V.C,"Azar en la tarea de DRFF-R2, 26 clases (%)",3.8,3.8,reports/protocolo_A_v2/n0_estado_dron_fuera.json,fe05e94,coincide
+V.C,"Logística sobre PSD, unidades nuevas (%)",51.3,,,,sin_respaldo
+V.C,"Logística sobre PSD, capturas nuevas de drones ya vistos (%)",62.0,,,,sin_respaldo
+V.C,"Logística sobre PSD, ventanas mezcladas de la misma captura (%)",64.7,,,,sin_respaldo
+"V.D, Fig. 5",Curva de aprendizaje: un dron por tipo (%),88.8,88.8,reports/curva_aprendizaje/resumen.json,c16cb36,coincide
+"V.D, Fig. 5",Curva de aprendizaje: 5 drones (%),90.9,90.9,reports/curva_aprendizaje/resumen.json,c16cb36,coincide
+"V.D, Fig. 5",Curva de aprendizaje: 14 drones (%),97.4,97.4,reports/curva_aprendizaje/resumen.json,c16cb36,coincide
+"V.D, Fig. 5",Curva de aprendizaje: 19 drones (%),98.2,98.2,reports/curva_aprendizaje/resumen.json,c16cb36,coincide
+"V.D, Fig. 5",Curva con C = 10: 5 drones (%),94.1,94.1,reports/curva_aprendizaje/resumen.json,c16cb36,coincide
+Tabla IV,Tiempo por segmento del propuesto (ms),184.5,184.5,reports/costo/tabla_costo.csv,475804d,coincide
+Tabla IV,Tiempo por segmento de la VGG16 (ms),2142.5,2142.5,reports/costo/tabla_costo.csv,475804d,coincide
+Tabla IV,GFLOPs por segmento del propuesto,0.56,0.56,reports/costo/tabla_costo.csv,475804d,coincide
+Tabla IV,GFLOPs por segmento de la VGG16,31.21,31.21,reports/costo/tabla_costo.csv,475804d,coincide
+"V.E, VII",Veces menos tiempo de punta a punta,11.6,11.6,reports/costo/tabla_costo.csv,475804d,coincide
+"V.E, VII",Veces menos operaciones,55,55.0,reports/costo/tabla_costo.csv,475804d,coincide
+Tabla IV,Memoria pico del propuesto (MB),574,574.0,reports/costo/tabla_costo.csv,475804d,coincide
+Tabla IV,Memoria pico de la VGG16 (MB),2003,2003.0,reports/costo/tabla_costo.csv,475804d,coincide
+Tabla IV,Disco del propuesto (MB),3.6,3.6,reports/costo/tabla_costo.csv,475804d,coincide
+Tabla IV,Disco de la VGG16 (MB),171.7,171.7,reports/costo/tabla_costo.csv,475804d,coincide
+Tabla IV,Tiempo por segmento con Matplotlib (ms),818.7,818.7,reports/costo/tabla_costo.csv,475804d,coincide
+V.E,NumPy frente a Matplotlib: capturas discordantes,0,0.0,reports/espectrograma_numpy/resumen.json,475804d,coincide
+V.E,"F1 por captura con NumPy (criterio: al menos 0,964)",0.984,0.984,reports/espectrograma_numpy/resumen.json,475804d,coincide
+V.F,Capturas de prueba con la misma clase en la placa,42,42.0,reports/arm/verificacion.csv,2286a4e,coincide
+V.F,p95 por segmento con 4 hilos (s),0.514,0.514,reports/auditoria/resumen.json,a36f17a,coincide
+V.F,p95 por segmento con 1 hilo (s),0.532,0.532,reports/auditoria/resumen.json,a36f17a,coincide
+"V.F, Fig. 8",Unidad de decisión elegida (segmentos),8,8.0,reports/costo_arm/requisito.json,2286a4e,coincide
+"V.F, Fig. 8",Latencia de la decisión con 8 segmentos (s),4.75,4.75,reports/costo_arm/requisito.json,2286a4e,coincide
+"V.F, Fig. 8","Latencia con la captura completa, 17 segmentos (s)",10.1,10.1,reports/costo_arm/requisito.json,2286a4e,coincide
+Fig. 8,Exactitud con 1 segmento (%),96.6,96.6,reports/costo_arm/requisito.json,2286a4e,coincide
+Fig. 8,Exactitud con 2 segmentos (%),97.8,97.8,reports/costo_arm/requisito.json,2286a4e,coincide
+Tabla V,Tiempo por captura del propuesto en la placa (s),7.5,7.5,reports/costo_arm/tabla_costo.csv,2286a4e,coincide
+Tabla V,Tiempo por captura de la VGG16 en la placa (s),108.6,108.6,reports/costo_arm/tabla_costo.csv,2286a4e,coincide
+Tabla V,Veces menos tiempo de CPU en la placa,14.5,14.5,reports/costo_arm/tabla_costo.csv,2286a4e,coincide
+Tabla V,Memoria pico del propuesto en la placa (MB),641,641.0,reports/costo_arm/tabla_costo.csv,2286a4e,coincide
+Tabla V,Memoria pico de la VGG16 en la placa (MB),2057,2057.0,reports/costo_arm/tabla_costo.csv,2286a4e,coincide
+"V.G, Fig. 9","dataset1, otros estados de vuelo (%)",91.0,91.0,reports/generalizacion/resumen.json,6c3df57,coincide
+"V.G, Fig. 9","dataset1, capturas",78,78.0,reports/generalizacion/resumen.json,6c3df57,coincide
+"V.G, Fig. 9","dataset4, doble frecuencia (%)",79.2,79.2,reports/generalizacion/resumen.json,6c3df57,coincide
+"V.G, Fig. 9","dataset6, 2,437 GHz con Wi-Fi (%)",68.8,68.8,reports/generalizacion/resumen.json,6c3df57,coincide
+"V.G, Fig. 9",Receptor simulado de 50 MHz (%),97.3,97.3,reports/receptor_50mhz/resumen.json,2f57a0f,coincide
+V.C (auditoría),AUC macro por segmento,0.994,0.994,reports/auditoria/trazabilidad.csv,a36f17a,coincide
+V.C (auditoría),Error de calibración esperado por segmento,0.014,0.014,reports/auditoria/resumen.json,a36f17a,coincide
+V.C (auditoría),Error de calibración esperado por captura,0.023,0.023,reports/auditoria/resumen.json,a36f17a,coincide
+V.C (auditoría),Exactitud con etiquetas barajadas (%),29.3,29.3,reports/espectrograma_numpy/resumen.json,475804d,coincide

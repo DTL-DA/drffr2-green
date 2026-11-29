@@ -8,7 +8,7 @@ Verificado contra el código y, para las figuras, contra las imágenes generadas
 
 | Carpeta | Contenido |
 |---|---|
-| [src/drffr2/](src/drffr2/) | Los 32 scripts del pipeline (uno por experimento o etapa) |
+| [src/drffr2/](src/drffr2/) | Los scripts del pipeline (uno por experimento o etapa) |
 | [configs/](configs/) | Un YAML por experimento: semilla, partición, hiperparámetros — lo que hay que fijar *antes* de correr |
 | [reports/](reports/) | Salida de cada experimento: `resumen.json`, CSVs y figuras `.png`, una subcarpeta por config |
 | [models/](models/) | Los 4 modelos finales entrenados (`.joblib` + `.json` con metadata + `SHA256SUMS`) |
@@ -42,30 +42,46 @@ Verificado contra el código y, para las figuras, contra las imágenes generadas
 | 12c. Robustez — modelos no vistos | [modelos_no_vistos.py](src/drffr2/modelos_no_vistos.py) | `modelos_no_vistos.yaml` | [modelos_no_vistos/](reports/modelos_no_vistos/) |
 | 13. Verificación de fuga | [lodo.py](src/drffr2/lodo.py) | — | — |
 | 14. Auditoría final (figuras del paper) | [auditoria.py](src/drffr2/auditoria.py) | `auditoria.yaml` | [auditoria/](reports/auditoria/) |
-| 14b. Figuras 1, 2 y 5 del paper | [figuras_paper.py](src/drffr2/figuras_paper.py) | — | [figuras_paper/](reports/figuras_paper/) |
+| 14b. Figuras 2 a 6 del artículo final | [figuras_paper.py](src/drffr2/figuras_paper.py) | — | [figuras_paper/](reports/figuras_paper/) |
 | 14c. Sobreajuste (entrenamiento frente a fuera de pliegue) y matriz de confusión del modelo propuesto | [sobreajuste.py](src/drffr2/sobreajuste.py) | `espectrograma_numpy.yaml` | [espectrograma_numpy/sobreajuste.json](reports/espectrograma_numpy/sobreajuste.json) |
+| 14d. Curva de aprendizaje (Fig. 5 del artículo final) | [curva_aprendizaje.py](src/drffr2/curva_aprendizaje.py) | `espectrograma_numpy.yaml` (C elegido por pliegue) | [curva_aprendizaje/](reports/curva_aprendizaje/) |
+| 14e. Balance de clases: EDA del desbalance y de los vecinos de SMOTE/ADASYN (sustenta que no se aplicó balanceo, sección IV.B) | [pipeline_etapas.py](src/drffr2/pipeline_etapas.py) | `pipeline_etapas.yaml` | [pipeline_etapas/](reports/pipeline_etapas/) (solo el EDA; la comparación de las 19 combinaciones no se corrió) |
+| 14f. Trazabilidad: cada cifra del artículo final contra su reporte | [trazabilidad_articulo.py](src/drffr2/trazabilidad_articulo.py) | — | [auditoria/trazabilidad_articulo.csv](reports/auditoria/trazabilidad_articulo.csv) |
+| 15. Paquete autónomo del modelo desplegado | [encapsular.py](src/drffr2/encapsular.py) | — | [paquete/identificador_dron/](paquete/identificador_dron/) (los pesos de la red se regeneran y se verifican con su `SHA256SUMS`) |
 
 **Fuera del pipeline reportado (exploratorio / trabajo futuro):** [deteccion_datos.py](src/drffr2/deteccion_datos.py), [deteccion_eval.py](src/drffr2/deteccion_eval.py), [deteccion_sondas.py](src/drffr2/deteccion_sondas.py), [deteccion_v2.py](src/drffr2/deteccion_v2.py) — detección dron/no-dron a 2,4 GHz. El paper la deja explícitamente como trabajo futuro (sección VII), así que estos scripts no corresponden a ninguna tabla o figura del documento actual.
 
-## 3. De cada tabla/figura del paper a su origen
+## 3. De cada tabla/figura del artículo a su origen
 
-| Elemento del paper | De dónde sale |
+Numeración del artículo final (entregado el 12/11/2026). Los archivos de `reports/figuras_paper/` conservan los nombres de
+una versión anterior (`fig1_*` a `fig5_*`); esta tabla da la correspondencia. **Cada cifra** del artículo, no solo las
+figuras, está enlazada a su reporte y a su commit en
+[reports/auditoria/trazabilidad_articulo.csv](reports/auditoria/trazabilidad_articulo.csv) ←
+[trazabilidad_articulo.py](src/drffr2/trazabilidad_articulo.py), y la prueba
+[test_trazabilidad_articulo.py](tests/test_trazabilidad_articulo.py) falla si alguna deja de coincidir.
+
+| Elemento del artículo final | De dónde sale |
 |---|---|
-| Tabla I (distribución de drones) | [data/manifests/particion_por_unidad.csv](data/manifests/particion_por_unidad.csv) + [eda.py](src/drffr2/eda.py) |
-| Figura 1 (esquema del modelo y espectrograma de cada modelo) | [reports/figuras_paper/fig1_modelo.png](reports/figuras_paper/fig1_modelo.png) ← `python -m drffr2.figuras_paper --fig1`: el esquema manual ([fig1_esquema.png](reports/figuras_paper/fig1_esquema.png)) arriba y, abajo, el primer segmento de 80 ms de una captura de cada modelo desde la caché de [espectrograma_rapido.py](src/drffr2/espectrograma_rapido.py) |
-| Secciones IV.C y V.D (sobreajuste) y V.A (matriz de confusión) | [reports/espectrograma_numpy/sobreajuste.json](reports/espectrograma_numpy/sobreajuste.json) ← [sobreajuste.py](src/drffr2/sobreajuste.py); C elegido por pliegue en [elecciones.csv](reports/espectrograma_numpy/elecciones.csv) |
-| Figura 2 (exactitud con drones no vistos, IC 95 %) | [reports/figuras_paper/fig2_exactitud.png](reports/figuras_paper/fig2_exactitud.png) ← [figuras_paper.py](src/drffr2/figuras_paper.py), desde los `resumen.json` de [goat_anidado/](reports/goat_anidado/) (gradient boosting con 14 rasgos, VGG16 + kNN, clase mayoritaria), [comparacion_clasificadores/](reports/comparacion_clasificadores/) (Random Forest), [redes_preentrenadas/](reports/redes_preentrenadas/) (MobileNetV3-Large + RL) y [espectrograma_numpy/](reports/espectrograma_numpy/) (MobileNetV3-Small + RL) *(verificado: idéntica a la del paper)* |
-| Tabla II (clasificadores clásicos frente a rasgos profundos) | [reports/comparacion_clasificadores/tabla.csv](reports/comparacion_clasificadores/tabla.csv) ← [comparacion_clasificadores.py](src/drffr2/comparacion_clasificadores.py) |
-| Sección V.B (Friedman, Holm y diferencias con IC por drones) | [reports/comparacion_clasificadores/comparaciones_multiples.json](reports/comparacion_clasificadores/comparaciones_multiples.json) ← [comparaciones_multiples.py](src/drffr2/comparaciones_multiples.py) |
-| Figura 3 (matriz de confusión por dron) | [reports/figuras_paper/fig3_confusion_dron.png](reports/figuras_paper/fig3_confusion_dron.png) ← [figuras_paper.py](src/drffr2/figuras_paper.py), desde [espectrograma_numpy/por_segmento.csv](reports/espectrograma_numpy/por_segmento.csv). La curva ROC que antes ocupaba la Fig. 3 sigue en [reports/auditoria/B5_roc_pr.png](reports/auditoria/B5_roc_pr.png) y sus AUC están en el texto |
-| Figura 4 (curva de aprendizaje) | **Solo en** [notebooks/02_benchmark.ipynb](notebooks/02_benchmark.ipynb), sección 6 — no tiene script equivalente en `src/drffr2/` |
-| Tabla III (costo portátil) | [reports/costo/](reports/costo/) ← [costo.py](src/drffr2/costo.py) |
-| Figura 5 (frontera exactitud-costo) | [reports/figuras_paper/fig5_frontera.png](reports/figuras_paper/fig5_frontera.png) ← [figuras_paper.py](src/drffr2/figuras_paper.py), desde [reports/costo/tabla_costo.csv](reports/costo/tabla_costo.csv) *(verificado: idéntica a la del paper)* |
-| Figura 6 (foto del montaje) | Fotografía, no generada por código (archivo de imagen en la raíz del repo) |
-| Figura 7 (latencia por decisión) | [reports/auditoria/A3_requisito.png](reports/auditoria/A3_requisito.png) ← [auditoria.py:a3_requisito](src/drffr2/auditoria.py) *(verificado: mismos valores)* |
-| Tabla IV (costo en la Pi) | [reports/costo_arm/](reports/costo_arm/) ← [costo.py](src/drffr2/costo.py) con `costo_arm.yaml` |
-| Figura 8 (robustez) | [reports/auditoria/B1_forest.png](reports/auditoria/B1_forest.png) ← [auditoria.py:b1_forest](src/drffr2/auditoria.py), que combina [generalizacion.py](src/drffr2/generalizacion.py), [receptor_50mhz.py](src/drffr2/receptor_50mhz.py) y [reports/arm/](reports/arm/) *(verificado: mismos valores)* |
-| Tabla V (registros previos) | Los commits que lista la tabla (`git show <hash>`): cada uno fija el diseño y la regla de decisión antes de los resultados |
+| Tabla I (distribución de drones y capturas) | [data/manifests/particion_por_unidad.csv](data/manifests/particion_por_unidad.csv) + [eda.py](src/drffr2/eda.py) |
+| Figura 1 (dos representaciones de la señal: espectrograma de 80 ms y los 14 rasgos de una ventana) | Figura ilustrativa: su generador no está en el repositorio. Los rasgos salen de [rasgos.py](src/drffr2/rasgos.py) y el espectrograma de [espectrograma_rapido.py](src/drffr2/espectrograma_rapido.py) |
+| Tabla II (etapas que aprenden de los datos y dónde se ajustan) | Tabla de diseño, no de resultados: [configs/redes_preentrenadas.yaml](configs/redes_preentrenadas.yaml), [configs/espectrograma_numpy.yaml](configs/espectrograma_numpy.yaml) y [redes_preentrenadas.py](src/drffr2/redes_preentrenadas.py) (`anidada`) |
+| Figura 2 (esquema del modelo y espectrograma de cada tipo de dron) | [reports/figuras_paper/fig1_modelo.png](reports/figuras_paper/fig1_modelo.png) ← `python -m drffr2.figuras_paper --fig1`: el esquema ([fig1_esquema.png](reports/figuras_paper/fig1_esquema.png)) arriba y, abajo, el primer segmento de 80 ms de una captura de cada tipo desde la caché de [espectrograma_rapido.py](src/drffr2/espectrograma_rapido.py) |
+| Figura 3 (exactitud con drones no vistos, IC 95 %) | [reports/figuras_paper/fig2_exactitud.png](reports/figuras_paper/fig2_exactitud.png) ← [figuras_paper.py](src/drffr2/figuras_paper.py), desde los `resumen.json` de [goat_anidado/](reports/goat_anidado/), [comparacion_clasificadores/](reports/comparacion_clasificadores/), [redes_preentrenadas/](reports/redes_preentrenadas/) y [espectrograma_numpy/](reports/espectrograma_numpy/) |
+| Tabla III (clasificadores sobre rasgos escalares frente a redes preentrenadas) | [reports/comparacion_clasificadores/tabla.csv](reports/comparacion_clasificadores/tabla.csv) y [resumen.json](reports/comparacion_clasificadores/resumen.json) ← [comparacion_clasificadores.py](src/drffr2/comparacion_clasificadores.py) |
+| Sección V.B (Friedman, signos por dron con Holm, McNemar y diferencias con IC) | [reports/comparacion_clasificadores/comparaciones_multiples.json](reports/comparacion_clasificadores/comparaciones_multiples.json) ← [comparaciones_multiples.py](src/drffr2/comparaciones_multiples.py) |
+| Control de H1 (pesos aleatorios, píxeles 32 × 32 y PCA) | [reports/control_representacion/](reports/control_representacion/) ← [control_representacion.py](src/drffr2/control_representacion.py) |
+| Figura 4 (matriz de confusión por dron) | [reports/figuras_paper/fig3_confusion_dron.png](reports/figuras_paper/fig3_confusion_dron.png) ← [figuras_paper.py](src/drffr2/figuras_paper.py), desde [espectrograma_numpy/por_segmento.csv](reports/espectrograma_numpy/por_segmento.csv). La curva ROC sigue en [reports/auditoria/B5_roc_pr.png](reports/auditoria/B5_roc_pr.png) |
+| Sección V.C (cuánto infla la partición): N0 en la tarea de DRFF-R2, 59,3 % → 7,7 % | [reports/protocolo_A_v2/n0_estado_dron_fuera.json](reports/protocolo_A_v2/n0_estado_dron_fuera.json) ← [n0.py](src/drffr2/n0.py) |
+| Sección V.C: logística sobre PSD, 51,3 / 62,0 / 64,7 % | **Sin reporte versionado**: el script original no se conservó (queda marcado `sin_respaldo` en la trazabilidad) |
+| Secciones IV.C y V.D (sobreajuste) | [reports/espectrograma_numpy/sobreajuste.json](reports/espectrograma_numpy/sobreajuste.json) ← [sobreajuste.py](src/drffr2/sobreajuste.py) |
+| Figura 5 (curva de aprendizaje) | [reports/figuras_paper/fig4_aprendizaje.png](reports/figuras_paper/fig4_aprendizaje.png) ← [figuras_paper.py](src/drffr2/figuras_paper.py), desde [reports/curva_aprendizaje/resumen.json](reports/curva_aprendizaje/resumen.json) ← [curva_aprendizaje.py](src/drffr2/curva_aprendizaje.py) |
+| Tabla IV (costo por segmento en el portátil) | [reports/costo/tabla_costo.csv](reports/costo/tabla_costo.csv) ← [costo.py](src/drffr2/costo.py) |
+| Figura 6 (frontera exactitud-costo) | [reports/figuras_paper/fig5_frontera.png](reports/figuras_paper/fig5_frontera.png) ← [figuras_paper.py](src/drffr2/figuras_paper.py), desde [reports/costo/tabla_costo.csv](reports/costo/tabla_costo.csv) |
+| Figura 7 (foto del montaje) | Fotografía, no generada por código |
+| Figura 8 (latencia por decisión en la Raspberry Pi 4) | [reports/auditoria/A3_requisito.png](reports/auditoria/A3_requisito.png) ← [auditoria.py:a3_requisito](src/drffr2/auditoria.py), desde [reports/costo_arm/requisito.json](reports/costo_arm/requisito.json) |
+| Tabla V (costo en la Raspberry Pi 4) | [reports/costo_arm/tabla_costo.csv](reports/costo_arm/tabla_costo.csv) ← [costo.py](src/drffr2/costo.py) con `costo_arm.yaml` |
+| Figura 9 (robustez fuera de la validación) | [reports/auditoria/B1_forest.png](reports/auditoria/B1_forest.png) ← [auditoria.py:b1_forest](src/drffr2/auditoria.py), que combina [generalizacion.py](src/drffr2/generalizacion.py), [receptor_50mhz.py](src/drffr2/receptor_50mhz.py) y [reports/arm/](reports/arm/) |
+| Tabla VI (registros previos) | Los commits que lista la tabla (`git show <hash>`): cada uno fija el diseño y la regla de decisión antes de los resultados; la versión del artículo lleva la etiqueta `articulo-final` |
 
 ## 4. Los 4 modelos finales
 
@@ -119,4 +135,9 @@ Demostración en vivo: `python -m drffr2.predecir ruta/a/captura.mat` devuelve e
 
 ## Nota de trazabilidad
 
-La Figura 4 (curva de aprendizaje) solo existe ensamblada en `notebooks/02_benchmark.ipynb`, no como salida directa de un script de `src/drffr2/` (la Figura 2 ya sale de [figuras_paper.py](src/drffr2/figuras_paper.py); la versión del cuaderno conserva los nombres anteriores de los modelos). Es la misma brecha que señalé en las recomendaciones MLOps: un índice de modelos/resultados centralizado (`models/REGISTRO.csv` o similar) cerraría esto. Mientras tanto, este archivo es la referencia más cercana a ese índice.
+Desde el 29/11/2026 la curva de aprendizaje (Fig. 5 del artículo final) sale de un script propio,
+[curva_aprendizaje.py](src/drffr2/curva_aprendizaje.py), y no solo del cuaderno. Las cifras del artículo final se
+verifican una a una contra sus reportes en
+[reports/auditoria/trazabilidad_articulo.csv](reports/auditoria/trazabilidad_articulo.csv): 68 de 68 cifras con reporte
+coinciden; las 3 de la logística sobre PSD de la sección V.C quedan marcadas `sin_respaldo`, porque el script original
+de ese experimento no se conservó. La versión del repositorio que respalda el artículo lleva la etiqueta `articulo-final`.
