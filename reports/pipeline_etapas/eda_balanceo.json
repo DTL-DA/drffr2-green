@@ -1,0 +1,129 @@
+{
+  "niveles": {
+    "ventanas": {
+      "mavicAir2": 8353,
+      "mavicAir2s": 7600,
+      "mini4PRO": 5234
+    },
+    "capturas": {
+      "mavicAir2": 45,
+      "mavicAir2s": 38,
+      "mini4PRO": 30
+    },
+    "drones": {
+      "mavicAir2": 8,
+      "mavicAir2s": 7,
+      "mini4PRO": 5
+    }
+  },
+  "razon_desbalance": {
+    "ventanas": 1.6,
+    "capturas": 1.5,
+    "drones": 1.6
+  },
+  "proporcion_por_nivel_%": {
+    "ventanas": {
+      "mavicAir2": 39.4,
+      "mavicAir2s": 35.9,
+      "mini4PRO": 24.7
+    },
+    "capturas": {
+      "mavicAir2": 39.8,
+      "mavicAir2s": 33.6,
+      "mini4PRO": 26.5
+    },
+    "drones": {
+      "mavicAir2": 40.0,
+      "mavicAir2s": 35.0,
+      "mini4PRO": 25.0
+    }
+  },
+  "por_pliegue": {
+    "razon_min": 1.45,
+    "razon_max": 2.66,
+    "pliegue_mas_desbalanceado": "mini4PRO_1"
+  },
+  "concentracion_por_dron": {
+    "mavicAir2": {
+      "drones": 8,
+      "dron_mayor": "mavicAir2_1",
+      "peso_mayor": 0.239,
+      "drones_efectivos": 5.987
+    },
+    "mavicAir2s": {
+      "drones": 7,
+      "dron_mayor": "mavicAir2s_2",
+      "peso_mayor": 0.237,
+      "drones_efectivos": 5.511
+    },
+    "mini4PRO": {
+      "drones": 5,
+      "dron_mayor": "mini4PRO_1",
+      "peso_mayor": 0.401,
+      "drones_efectivos": 3.63
+    }
+  },
+  "dependencia": {
+    "icc_por_captura": {
+      "snr_dB": 0.584,
+      "papr_dB": 0.168,
+      "curtosis_amplitud": 0.006,
+      "desbalance_IQ_dB": 0.047,
+      "C20": 0.024,
+      "C40": 0.002,
+      "C41": 0.002,
+      "C42": 0.004,
+      "C60": 0.002,
+      "C63": 0.001,
+      "centroide_MHz": 0.218,
+      "ancho_banda_99_MHz": 0.525,
+      "planitud": 0.494,
+      "entropia_espectral": 0.152
+    },
+    "ventanas": 21187,
+    "capturas": 113,
+    "ventanas_por_captura_media": 187.5,
+    "icc_mediana": 0.035,
+    "efecto_de_diseno_mediana": 7.6,
+    "ventanas_efectivas_mediana": 2800.7,
+    "icc_maximo": 0.584,
+    "efecto_de_diseno_maximo": 110.0,
+    "ventanas_efectivas_maximo": 192.6,
+    "rasgo_icc_maximo": "snr_dB"
+  },
+  "vecinos_smote_%": {
+    "mavicAir2": {
+      "misma_captura": 42.3,
+      "otra_captura_mismo_dron": 8.7,
+      "otro_dron": 48.9
+    },
+    "mavicAir2s": {
+      "misma_captura": 33.6,
+      "otra_captura_mismo_dron": 14.8,
+      "otro_dron": 51.6
+    },
+    "mini4PRO": {
+      "misma_captura": 48.4,
+      "otra_captura_mismo_dron": 5.6,
+      "otro_dron": 46.0
+    }
+  },
+  "dificultad_adasyn": {
+    "mavicAir2": {
+      "r_media": 0.22,
+      "porcentaje_r_cero": 58.709,
+      "porcentaje_r_uno": 5.292
+    },
+    "mavicAir2s": {
+      "r_media": 0.325,
+      "porcentaje_r_cero": 25.803,
+      "porcentaje_r_uno": 3.237
+    },
+    "mini4PRO": {
+      "r_media": 0.476,
+      "porcentaje_r_cero": 19.068,
+      "porcentaje_r_uno": 9.572
+    }
+  },
+  "nota": "Descriptivo, con los 20 drones: no elige técnica; la elige la validación anidada."
+}

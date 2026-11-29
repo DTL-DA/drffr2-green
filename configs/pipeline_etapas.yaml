@@ -1,0 +1,37 @@
+# Pipeline por etapas sobre los 14 rasgos escalares de N0 (protocolo B: 3 modelos DJI, 20 drones, 113 capturas).
+# Etapa 1: modelos base. Etapa 2: técnicas de balanceo. Cada modelo se cruza con cada técnica (producto, no suma):
+# 5 x 4 = 20 combinaciones, menos KNN con class_weight, que no existe (19). La etapa 3 (métodos de optimización de
+# hiperparámetros) se agrega después sobre este mismo esqueleto; por ahora cada combinación usa búsqueda en malla.
+# Diseño, grillas, métricas y comparación fijados antes de correr.
+nombre: pipeline_etapas
+semilla: 42
+base: configs/goat_anidado.yaml   # caché de los 14 rasgos (ventanas de 16 384), partición por unidad, pliegues internos
+
+etapa1_modelos:                   # grilla elegida dentro de cada pliegue externo con 3 pliegues internos por dron
+  knn: {n_neighbors: [5, 25, 75]}                  # la grilla de la Tabla II
+  naive_bayes: {}                                  # GaussianNB: sin hiperparámetros que afinar
+  logistica: {C: [0.01, 0.1, 1, 10, 100], l1_ratio: [0, 1]}   # l1_ratio 0 = L2, 1 = L1; saga con tol = 1e-3
+  arbol: {max_depth: [3, 6, 12]}
+  random_forest: {min_samples_leaf: [1, 20, 100]}  # la grilla de la Tabla II: 300 árboles, max_features = 'sqrt'
+
+etapa2_balanceo:                  # se aplica después de estandarizar y solo con los drones de entrenamiento del pliegue
+  sin_balanceo: {}                # línea base
+  smote: {k_neighbors: 5}         # todas las clases minoritarias hasta el tamaño de la mayoritaria
+  adasyn: {n_neighbors: 5}
+  class_weight: {}                # 'balanced'; en Naive Bayes equivale a previas uniformes; KNN no tiene pérdida que ponderar
+no_aplica: [[knn, class_weight]]
+
+procesos: 10                      # pliegues externos en paralelo; cada modelo usa un hilo (resultado igual con 1 o 10)
+logistica_tol: 0.001              # saga con tol 1e-4 tarda 3 veces más y cambia la exactitud de ajuste en < 0,01 %
+
+metrica_seleccion: f1_macro_por_captura   # las tres clases pesan igual: confundir cualquier modelo de dron cuesta igual
+metricas: [accuracy, precision_macro, recall_macro, f1_macro, auc_macro_ovr, recall_por_clase]   # recall macro = balanced accuracy
+variabilidad: exactitud por dron (media ± DE de los 20 pliegues externos) e IC del 95 % por bootstrap de drones
+comparacion_balanceo: >
+  Cada técnica frente a sin_balanceo del mismo modelo (14 pares): diferencia de exactitud por captura con IC del 95 %
+  por bootstrap de drones, McNemar exacta sobre las 113 capturas y prueba de signos sobre la exactitud por dron (la
+  unidad independiente), con los valores p de signos ajustados por Holm en la familia de los 14 pares.
+control: sin_balanceo de KNN y de Random Forest usan la grilla, los pliegues y la semilla de la Tabla II, así que deben
+  reproducir sus cifras (kNN 0,699 y Random Forest 0,796 de exactitud por captura).
+
+reportes: reports/pipeline_etapas
