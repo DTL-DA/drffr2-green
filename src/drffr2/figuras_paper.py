@@ -1,8 +1,8 @@
-"""Figuras 1, 2, 3 y 5 del paper IEEE, a ancho de columna (3,4 in), desde los reportes ya generados.
+"""Figuras 1 a 5 del paper IEEE, a ancho de columna (3,4 in), desde los reportes ya generados.
 
 Los modelos se nombran por clasificador y representación (RL = regresión logística, GB = gradient boosting).
 
-Uso:  python -m drffr2.figuras_paper          # escribe fig2_exactitud.png, fig3_confusion_dron.png y fig5_frontera.png
+Uso:  python -m drffr2.figuras_paper          # escribe las figuras 2, 3, 4 (fig4_aprendizaje.png) y 5
       python -m drffr2.figuras_paper --fig1   # además fig1_modelo.png (necesita DRFFR2_CACHE con las imágenes)
 """
 import argparse
@@ -15,6 +15,7 @@ RAIZ = Path(__file__).resolve().parents[2]
 AZUL, NARANJA, AQUA, GRIS = "#2a78d6", "#eb6834", "#1baf7a", "#898781"
 TINTA, TINTA2, REJILLA = "#0b0b0b", "#52514e", "#e1e0d9"
 ANCHO = 3.4
+REPORTE_FIG4 = "reports/curva_aprendizaje/resumen.json"
 
 # Fig. 2: (etiqueta, reporte, clave del modelo, color)
 FILAS_FIG2 = [("MobileNetV3-Small + RL (propuesto)", "reports/espectrograma_numpy/resumen.json", "procedimiento", AZUL),
@@ -24,15 +25,16 @@ FILAS_FIG2 = [("MobileNetV3-Small + RL (propuesto)", "reports/espectrograma_nump
               ("Gradient boosting, 14 rasgos (N0)", "reports/goat_anidado/resumen.json", "n0", NARANJA),
               ("Clase mayoritaria", "reports/goat_anidado/resumen.json", "dummy", GRIS)]
 
-# Fig. 5: (nombre en reports/costo/tabla_costo.csv, unidad de decisión) -> (etiqueta, desplazamiento en puntos)
-ETIQUETAS_FIG5 = {("MobileNetV3-Small (NumPy)", "segmento 80 ms"): ("Small, NumPy (80 ms)", (4, -9)),
-                  ("MobileNetV3-Small (NumPy)", "captura"): ("Small, NumPy (1,4 s)", (-4, 5)),
-                  ("VGG16 + kNN (Swinney)", "captura"): ("VGG16 (1,4 s)", (0, -10)),
-                  ("N0 (14 rasgos)", "captura"): ("GB, 14 rasgos (N0)", (4, -8)),
-                  ("MobileNetV3-Small", "captura"): ("Small, Matplotlib (1,4 s)", (0, 6)),
-                  ("MobileNetV3-Small", "segmento 80 ms"): ("Small, Matplotlib (80 ms)", (0, 5)),
-                  ("MobileNetV3-Large", "captura"): ("Large (1,4 s)", (-4, -10)),
-                  ("MobileNetV3-Large", "segmento 80 ms"): ("Large (80 ms)", (4, -8))}
+# Fig. 5: (nombre en reports/costo/tabla_costo.csv, unidad de decisión) -> (etiqueta, "arriba" o "abajo").
+# Cada etiqueta va centrada sobre su punto; la forma del marcador ya dice si decide con 80 ms o con la captura.
+ETIQUETAS_FIG5 = {("MobileNetV3-Small (NumPy)", "segmento 80 ms"): ("Small,\nNumPy", "abajo"),
+                  ("MobileNetV3-Small", "segmento 80 ms"): ("Small,\nMatplotlib", "arriba"),
+                  ("MobileNetV3-Large", "segmento 80 ms"): ("Large", "abajo"),
+                  ("MobileNetV3-Small (NumPy)", "captura"): ("Small,\nNumPy", "arriba"),
+                  ("MobileNetV3-Small", "captura"): ("Small,\nMatplotlib", "arriba"),
+                  ("MobileNetV3-Large", "captura"): ("Large", "abajo"),
+                  ("VGG16 + kNN (Swinney)", "captura"): ("VGG16\n(referencia)", "abajo"),
+                  ("N0 (14 rasgos)", "captura"): ("GB, 14 rasgos (N0)", "arriba")}
 FUERA_FIG5 = {"3 rasgos (GOAT v2)"}   # el paper ya no usa GOAT: sus rasgos escalares son los de la Tabla II
 
 
@@ -81,6 +83,34 @@ def fig2_exactitud(ruta):
     plt.close(fig)
 
 
+def fig4_aprendizaje(ruta):
+    """Curva de aprendizaje del modelo propuesto: exactitud de entrenamiento y con el dron no visto según los drones de
+    entrenamiento; la banda marca los percentiles 5 y 95 de las repeticiones en la exactitud por captura."""
+    filas = leer(REPORTE_FIG4)["drones"]
+    x = [f["drones"] for f in filas]
+    plt = estilo()
+    fig, ax = plt.subplots(figsize=(ANCHO, 2.3))
+    ax.fill_between(x, [f["val_exactitud_captura_p5"] for f in filas], [f["val_exactitud_captura_p95"] for f in filas],
+                    color=AZUL, alpha=0.15, linewidth=0)
+    series = [("ent_exactitud_captura", "-^", NARANJA, "Entrenamiento", 4), ("val_exactitud_captura", "-o", AZUL,
+              "Dron no visto, por captura", 4), ("val_exactitud_segmento", "--s", AZUL, "Dron no visto, por segmento", -9)]
+    for col, formato, color, etiqueta, dy in series:
+        ax.plot(x, [f[col] for f in filas], formato, color=color, markersize=3, linewidth=1.2, label=etiqueta)
+        for f, alineado, desfase in ((filas[0], "right", (-4, -2.5)), (filas[-1], "right", (0, dy))):
+            if col != "ent_exactitud_captura" or f is filas[-1]:
+                ax.annotate(f"{f[col]:.1f}".replace(".", ",").replace(",0", "") + " %", (f["drones"], f[col]), xytext=desfase,
+                            textcoords="offset points", ha=alineado, fontsize=6.5, color=TINTA2)
+    ax.set_xticks((3, 5, 8, 11, 14, 17, 19))
+    ax.set_xlim(0.4, 19.8)
+    ax.set_ylim(83, 102.5)
+    ax.set_xlabel("Drones de entrenamiento")
+    ax.set_ylabel("Exactitud (%)")
+    ax.legend(frameon=False, fontsize=6.5, loc="lower right")
+    limpiar(ax)
+    fig.savefig(ruta, bbox_inches="tight", facecolor="white")
+    plt.close(fig)
+
+
 def fig5_frontera(ruta):
     """Frontera exactitud-costo con 1 hilo en el portátil: círculos deciden con 80 ms, cuadrados con la captura."""
     plt = estilo()
@@ -94,12 +124,14 @@ def fig5_frontera(ruta):
         ax.scatter(ms, ex, marker="o" if u != "captura" else "s", s=18, color=color(n), edgecolor="white",
                    linewidth=0.8, zorder=3)
         if (n, u) in ETIQUETAS_FIG5:
-            texto, d = ETIQUETAS_FIG5[(n, u)]
-            ax.annotate(texto, (ms, ex), xytext=d, textcoords="offset points", fontsize=6.3, color=TINTA2,
-                        ha="right" if d[0] < 0 else ("center" if d[0] == 0 else "left"))
+            texto, lado = ETIQUETAS_FIG5[(n, u)]
+            ax.annotate(texto, (ms, ex), xytext=(0, 4 if lado == "arriba" else -4), textcoords="offset points",
+                        fontsize=6.3, color=TINTA2, ha="center", linespacing=0.95,
+                        va="bottom" if lado == "arriba" else "top")
     ax.set_xscale("log")
     ax.set_xlim(90, 80000)
-    ax.set_ylim(74, 101.5)
+    ax.set_ylim(74, 103)
+    ax.set_yticks(range(75, 101, 5))
     ax.set_xlabel("Tiempo por decisión (ms, 1 hilo, escala logarítmica)")
     ax.set_ylabel("Exactitud con drones no vistos (%)")
     ax.scatter([], [], marker="o", color=GRIS, s=14, label="decide con 80 ms")
@@ -146,7 +178,7 @@ def fig3_confusion_dron(ruta):
     ax.set_yticks(range(len(drones)), drones, fontsize=6)
     ax.set_xlim(-0.5, 3.5)
     ax.tick_params(length=0)
-    ax.set_xlabel("Modelo asignado (% de los segmentos de 80 ms de cada dron)", fontsize=6.5)
+    ax.set_xlabel("Tipo asignado (% de los segmentos de 80 ms de cada dron)", fontsize=6.5)
     ax.xaxis.set_label_position("top")
     ax.xaxis.tick_top()
     for borde in ax.spines.values():
@@ -187,7 +219,7 @@ def fig1_modelo(ruta, esquema, imagenes):
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(description="Figuras 1, 2 y 5 del paper desde los reportes")
+    ap = argparse.ArgumentParser(description="Figuras 1 a 5 del paper desde los reportes")
     ap.add_argument("--salida", default="reports/figuras_paper")
     ap.add_argument("--fig1", action="store_true", help="también la Fig. 1 (necesita DRFFR2_CACHE)")
     a = ap.parse_args(argv)
@@ -195,6 +227,7 @@ def main(argv=None):
     salida.mkdir(parents=True, exist_ok=True)
     fig2_exactitud(salida / "fig2_exactitud.png")
     fig3_confusion_dron(salida / "fig3_confusion_dron.png")
+    fig4_aprendizaje(salida / "fig4_aprendizaje.png")
     fig5_frontera(salida / "fig5_frontera.png")
     if a.fig1:
         from drffr2.config import dir_cache

@@ -13,3 +13,8 @@ def test_cada_fila_de_la_fig2_tiene_su_modelo_en_el_reporte():
     for _, reporte, clave, _ in fp.FILAS_FIG2:
         m = fp.leer(reporte)["modelos"][clave]
         assert 0 <= m["accuracy_IC95"][0] <= m["accuracy"] <= m["accuracy_IC95"][1] <= 1
+
+
+def test_fig4_usa_la_curva_que_reproduce_la_validacion_anidada():
+    r = fp.leer(fp.REPORTE_FIG4)
+    assert r["reproduce_sobreajuste"] and r["drones"][-1]["drones"] == 19
