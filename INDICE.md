@@ -15,6 +15,7 @@ Verificado contra el código y, para las figuras, contra las imágenes generadas
 | [data/manifests/](data/manifests/) | Manifiestos CSV: qué archivo es qué dron, y la partición fija train/prueba |
 | [tests/](tests/) | Un `test_<script>.py` por script de `src/drffr2/`, más pruebas de integridad transversales |
 | [notebooks/](notebooks/) | `01_eda.ipynb` y `02_benchmark.ipynb` — donde se ensamblan las comparaciones finales entre modelos |
+| [scripts/](scripts/) | `curva_en_vivo.py` (recalcula y dibuja la curva de aprendizaje sin escribir en `reports/`) y `corrida_pi.sh` (corrida en la Raspberry Pi 4) |
 | [docker/](docker/) | `Dockerfile` (completo, con torch) y `Dockerfile.ligera` (sin torch, para ARM) |
 
 ## 2. El pipeline en orden lógico
@@ -30,7 +31,7 @@ Verificado contra el código y, para las figuras, contra las imágenes generadas
 | 5. Afinamiento GOAT (L18, 2 respuestas), fuera del paper | [goat_green.py](src/drffr2/goat_green.py) | `goat_green.yaml` | [goat_green/](reports/goat_green/) |
 | 6. Afinamiento GOAT v2 (L9, costo), fuera del paper | [goat_v2.py](src/drffr2/goat_v2.py) | `goat_v2.yaml` | [goat_v2/](reports/goat_v2/) → modelo `goat3_boosting` |
 | 7. Validación anidada con un dron fuera: pliegues internos, N0, VGG16 + kNN y clase mayoritaria (y el procedimiento GOAT, fuera del paper) | [goat_anidado.py](src/drffr2/goat_anidado.py) | `goat_anidado.yaml` | [goat_anidado/](reports/goat_anidado/) |
-| 8. Espectrograma rápido (NumPy, sin Matplotlib) | [espectrograma_rapido.py](src/drffr2/espectrograma_rapido.py) | `espectrograma_numpy.yaml` | [espectrograma_numpy/](reports/espectrograma_numpy/) |
+| 8. Espectrograma rápido (NumPy, sin Matplotlib); imágenes con `python -m drffr2.espectrograma_rapido` | [espectrograma_rapido.py](src/drffr2/espectrograma_rapido.py) | `espectrograma_numpy.yaml` | [espectrograma_numpy/](reports/espectrograma_numpy/) |
 | 9. Redes preentrenadas (modelo final) | [redes_preentrenadas.py](src/drffr2/redes_preentrenadas.py) | `redes_preentrenadas.yaml` | [redes_preentrenadas/](reports/redes_preentrenadas/) → modelos `mobilenet_small_*` |
 | 10. Costo (portátil y ARM) | [costo.py](src/drffr2/costo.py) | `costo.yaml`, `costo_arm.yaml` | [costo/](reports/costo/), [costo_arm/](reports/costo_arm/) |
 | 10b. Clasificadores clásicos (logística, LDA, kNN, SVM, Random Forest, XGBoost) frente a rasgos profundos | [comparacion_clasificadores.py](src/drffr2/comparacion_clasificadores.py) | `comparacion_clasificadores.yaml` | [comparacion_clasificadores/](reports/comparacion_clasificadores/) |
@@ -44,7 +45,7 @@ Verificado contra el código y, para las figuras, contra las imágenes generadas
 | 14. Auditoría final (figuras del paper) | [auditoria.py](src/drffr2/auditoria.py) | `auditoria.yaml` | [auditoria/](reports/auditoria/) |
 | 14b. Figuras 2 a 6 del artículo final | [figuras_paper.py](src/drffr2/figuras_paper.py) | — | [figuras_paper/](reports/figuras_paper/) |
 | 14c. Sobreajuste (entrenamiento frente a fuera de pliegue) y matriz de confusión del modelo propuesto | [sobreajuste.py](src/drffr2/sobreajuste.py) | `espectrograma_numpy.yaml` | [espectrograma_numpy/sobreajuste.json](reports/espectrograma_numpy/sobreajuste.json) |
-| 14d. Curva de aprendizaje (Fig. 5 del artículo final) | [curva_aprendizaje.py](src/drffr2/curva_aprendizaje.py) | `espectrograma_numpy.yaml` (C elegido por pliegue) | [curva_aprendizaje/](reports/curva_aprendizaje/) |
+| 14d. Curva de aprendizaje (Fig. 5 del artículo final); verificación en vivo con [scripts/curva_en_vivo.py](scripts/curva_en_vivo.py) (README, "Reproducir la curva de aprendizaje") | [curva_aprendizaje.py](src/drffr2/curva_aprendizaje.py) | `espectrograma_numpy.yaml` (C elegido por pliegue) | [curva_aprendizaje/](reports/curva_aprendizaje/) |
 | 14e. Balance de clases: EDA del desbalance y de los vecinos de SMOTE/ADASYN (sustenta que no se aplicó balanceo, sección IV.B) | [pipeline_etapas.py](src/drffr2/pipeline_etapas.py) | `pipeline_etapas.yaml` | [pipeline_etapas/](reports/pipeline_etapas/) (solo el EDA; la comparación de las 19 combinaciones no se corrió) |
 | 14f. Trazabilidad: cada cifra del artículo final contra su reporte | [trazabilidad_articulo.py](src/drffr2/trazabilidad_articulo.py) | — | [auditoria/trazabilidad_articulo.csv](reports/auditoria/trazabilidad_articulo.csv) |
 | 15. Paquete autónomo del modelo desplegado | [encapsular.py](src/drffr2/encapsular.py) | — | [paquete/identificador_dron/](paquete/identificador_dron/) (los pesos de la red se regeneran y se verifican con su `SHA256SUMS`) |

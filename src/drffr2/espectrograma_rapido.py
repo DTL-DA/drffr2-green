@@ -7,6 +7,10 @@ arriba, escala de color entre el mínimo y el máximo de la imagen y mapa viridi
 de Matplotlib: por eso su exactitud se vuelve a validar antes de usarla.
 
 Solo necesita numpy y scipy; la tabla de colores (viridis) viaja como lista en los metadatos del modelo.
+
+Uso:  python -m drffr2.espectrograma_rapido   # imágenes de los 17 segmentos de las 113 capturas en la caché
+      (necesita DRFFR2_DATA, DRFFR2_CACHE y el segmentos.csv de `python -m drffr2.referencia_swinney rasgos`, que fija
+      el orden de los segmentos; las imágenes que ya existen se omiten)
 """
 import numpy as np
 from scipy import fft as sfft
@@ -95,3 +99,19 @@ def imagen_espectrograma(x, nfft=1024, traslape=120, pixeles=224, colores=None) 
     norma = (Z - vmin) / max(vmax - vmin, 1e-12)
     colores = tabla_viridis() if colores is None else np.asarray(colores, dtype=np.uint8)
     return colores[np.clip((norma * 256).astype(int), 0, 255)]
+
+
+def main(argv=None):
+    import argparse
+    from pathlib import Path
+
+    from drffr2.config import cargar_config
+
+    ap = argparse.ArgumentParser(description="Imágenes del espectrograma de 80 ms calculadas con NumPy")
+    ap.add_argument("--config", default="configs/espectrograma_numpy.yaml")
+    a = ap.parse_args(argv)
+    extraer(cargar_config(Path(__file__).resolve().parents[2] / a.config))
+
+
+if __name__ == "__main__":
+    main()

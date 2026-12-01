@@ -129,6 +129,30 @@ pytest -q
 
 Las pruebas verifican los hashes de los modelos, que el modelo N0 carga con 14 entradas y 3 clases, que la partición por unidad no mezcla unidades entre entrenamiento y prueba, y que la selección de cortes del protocolo A es idéntica a la lógica de `process.py` de los autores.
 
+## Reproducir la curva de aprendizaje (Fig. 5)
+
+La curva se comprueba en tres niveles, de menos a más exigente. `INDICE.md` (fila 14d) enlaza el script, su config y sus reportes.
+
+1. **Sin datos, unos 5 s.** `pytest tests/test_curva_aprendizaje.py` verifica la lógica: el dron excluido nunca entra al entrenamiento, cada subconjunto tiene al menos un dron de cada tipo y la curva es reproducible con la misma semilla.
+2. **Con la caché de rasgos** (`DRFFR2_CACHE` con la subcarpeta `redes_numpy`). `scripts/curva_en_vivo.py` recalcula la curva con `curva_drones`, la semilla 42 y el C que eligió la validación anidada en cada pliegue (`reports/espectrograma_numpy/elecciones.csv`), la compara punto por punto con `reports/curva_aprendizaje/resumen.json` y la dibuja, sin escribir en `reports/`:
+
+   ```
+   python scripts/curva_en_vivo.py rapida     # k = 3 y k = 19 sobre la curva publicada, unos 10 s
+   python scripts/curva_en_vivo.py            # los 9 tamaños de la figura, unos 3 min
+   ```
+
+   `python -m drffr2.curva_aprendizaje` rehace la corrida completa del artículo, que incluye además las curvas de segmentos, iteraciones y regularización, y sobrescribe `reports/curva_aprendizaje/`; `git diff` muestra si algo cambió.
+3. **Desde los datos crudos** (subconjunto hover, 58,9 GB, con `DRFFR2_DATA` y `DRFFR2_CACHE` definidos). La caché se genera en este orden:
+
+   ```
+   python -m drffr2.referencia_swinney imagenes     # segmentos de 80 ms e imágenes de Matplotlib del método de referencia
+   python -m drffr2.referencia_swinney rasgos       # rasgos VGG16 y segmentos.csv, que fija el orden de los segmentos
+   python -m drffr2.espectrograma_rapido            # imágenes del espectrograma calculadas con NumPy
+   python -m drffr2.redes_preentrenadas extraer --config configs/espectrograma_numpy.yaml   # 576 rasgos por segmento
+   python -m drffr2.redes_preentrenadas anidada --config configs/espectrograma_numpy.yaml   # validación anidada (98,2 %) y elecciones.csv
+   python -m drffr2.curva_aprendizaje
+   ```
+
 ## Entorno
 
 - Python 3.14.7 (el de las corridas originales). Las versiones fijas están en `requirements.txt`.
